@@ -110,7 +110,10 @@ def level_numbers():
     """{slug: number shown to the player}, from the "slug" of every level.json."""
     out = {}
     for n in LEVELS:
-        slug = json.loads((ROOT / "LeanCraftGame" / f"L{n}" / "level.json").read_text(encoding="utf-8")).get("slug")
+        f = ROOT / "LeanCraftGame" / f"L{n}" / "level.json"
+        if not f.exists():          # a level still being written
+            continue
+        slug = json.loads(f.read_text(encoding="utf-8")).get("slug")
         if slug:
             out[slug] = LEVELS.index(n) + 1
     return out
