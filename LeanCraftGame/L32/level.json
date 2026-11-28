@@ -9,20 +9,28 @@
     {"test": "{0, 1} is not an additive submonoid", "statement": "`{0, 1}` is an additive submonoid of ℕ."}
   ],
   "public": ["the even numbers are an additive submonoid of ℕ"],
+  "questions": [
+    {"answer": "q1", "text": "True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊔ K` is `H ∪ K`, that is `((H ⊔ K : Subgroup G) : Set G) = (H : Set G) ∪ K`."},
+    {"answer": "q2", "text": "True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊓ K` is `H ∩ K`."},
+    {"answer": "q3", "text": "For `H : Subgroup G`, what is an element `x : ↥H`?",
+     "choices": ["a pair: an element of `G` and a proof that it is in `H`", "an element of `G`, with nothing attached", "a subset of `H`", "a coset `x • H`"]}
+  ],
   "checks": [
-    {"lean": "#check (fun (s : Set ℕ) => L32.AddSubmonoid₁.mk (M := ℕ) s)\n#check (L32.evens : Set ℕ)\n#check (L32.multiplesOf : ℕ → Set ℕ)",
-     "message": "Keep `carrier : Set M` as the first field of `AddSubmonoid₁` (the axioms come after it), and the names and types of `evens` and `multiplesOf`."}
+    {"lean": "#check (fun (s : Set ℕ) => L32.AddSubmonoid₁.mk (M := ℕ) s)\n#check (L32.junk : Set ℤ)\n#check (L32.q1 : Bool)\n#check (L32.q2 : Bool)\n#check (L32.q3 : Fin 4)",
+     "message": "Keep `carrier : Set M` as the first field of `AddSubmonoid₁` (the axioms come after it), `junk : Set ℤ` and the three answer lines."}
   ],
   "hints": [
-    {"match": "evens contains", "hint": "`{n | n % 2 = 0}`."},
-    {"match": "multiplesOf 3 contains", "hint": "`{n | k ∣ n}` (the bar is `\\mid`), or `{n | n % k = 0}`."},
-    {"match": "≥ 1", "steps": ["Which element is in every additive submonoid?"],
-     "hint": "Add `zero_mem : (0 : M) ∈ carrier`."},
+    {"match": "≥ 1", "steps": ["Which element is in every additive submonoid?"], "hint": "Add `zero_mem : (0 : M) ∈ carrier`."},
     {"match": "{0, 1}", "steps": ["What is 1 + 1? Do your axioms mention addition?"],
      "hint": "Add `add_mem {a b} : a ∈ carrier → b ∈ carrier → a + b ∈ carrier`."},
     {"match": "odd numbers", "hint": "1 + 1 = 2 is even, and 0 isn't odd. One of your axioms should catch this."},
     {"match": "other than 2", "hint": "1 + 1 = 2, so closure under `+` rules this set out."},
     {"match": "an additive submonoid of", "steps": ["The report names the axiom a real submonoid fails. Is it true of every additive submonoid?"],
-     "hint": "Ask only for `0 ∈ carrier` and closure under `+`, nothing about `*` or `≤`."}
+     "hint": "Ask only for `0 ∈ carrier` and closure under `+`, nothing about `*`, `-` or `≤`."},
+    {"match": "junk", "steps": ["Which sets of integers contain 0 and stay closed under `+`, but contain some `a` without `-a`?"],
+     "hint": "`{n | 0 ≤ n}`: the natural numbers inside ℤ."},
+    {"match": "Question 1", "hint": "In ℤ, `2ℤ ∪ 3ℤ` holds 2 and 3 but not 5. `⊔` is the subgroup generated, here all of ℤ."},
+    {"match": "Question 2", "hint": "An intersection of subgroups is a subgroup, and it is the largest one inside both."},
+    {"match": "Question 3", "hint": "`↥H` is the subtype `{x : G // x ∈ H}`: a value together with a membership proof."}
   ]
 }

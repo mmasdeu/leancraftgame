@@ -22,7 +22,7 @@
   "hints": [
     {"match": "exists_eig", "steps": ["Start with `{V : Type*} [AddCommGroup V] [Module ℂ V]`. Which two hypotheses on `V` does the theorem need?", "Is the zero space `{0}` a counterexample without one of them? Is an infinite-dimensional space?", "The conclusion: `∃ c : ℂ, f.HasEigenvalue c`, for `(f : Module.End ℂ V)`."],
      "hint": "`statement exists_eig {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V] (f : Module.End ℂ V) : ∃ c : ℂ, f.HasEigenvalue c`."},
-    {"match": "rotM sends", "steps": ["`rotM *ᵥ ![1, 0]` is column 0 of `rotM`. Is that a row or a column of `!![a, b; c, d]`?"],
+    {"match": "rotM sends", "steps": ["`rotM.mulVec ![1, 0]` is column 0 of `rotM`. Is that a row or a column of `!![a, b; c, d]`?"],
      "hint": "The columns are the images `![0, 1]` and `![-1, 0]`: `!![0, -1; 1, 0]`."},
     {"match": "rotM ^ 4", "hint": "Four quarter turns make a full turn. Check `rotM` first."},
     {"match": "Question 1", "hint": "Row 1 is the second row, `7 8`; column 0 is its first entry."},

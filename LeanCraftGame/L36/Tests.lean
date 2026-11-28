@@ -21,8 +21,8 @@ open L36
   L36.exists_eig ↔ ∀ {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     [Nontrivial V] (f : Module.End ℂ V), ∃ c : ℂ, f.HasEigenvalue c
   using fun f => Module.End.exists_eigenvalue f
-#expect_true "rotM sends ![1, 0] to ![0, 1]" unfolding rotM : rotM *ᵥ ![1, 0] = ![0, 1]
-#expect_true "rotM sends ![0, 1] to ![-1, 0]" unfolding rotM : rotM *ᵥ ![0, 1] = ![-1, 0]
+#expect_true "rotM sends ![1, 0] to ![0, 1]" unfolding rotM : rotM.mulVec ![1, 0] = ![0, 1]
+#expect_true "rotM sends ![0, 1] to ![-1, 0]" unfolding rotM : rotM.mulVec ![0, 1] = ![-1, 0]
 #expect_true "rotM ^ 4 is the identity" unfolding rotM : rotM ^ 4 = 1
 
 #level_report

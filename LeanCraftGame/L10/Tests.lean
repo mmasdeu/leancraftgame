@@ -17,11 +17,11 @@ import LeanCraftGame.L10.Player
   L10.FnUb (fun x => min x 0) 0
 
 #expect_true "x ↦ x² is monotone on [0, ∞)" unfolding L10.MonotoneOn' :
-  L10.MonotoneOn' (fun x => x ^ 2) (Set.Ici 0)
+  L10.MonotoneOn' (fun x => x ^ 2) {x | 0 ≤ x}
 #expect_true "x ↦ -x² is monotone on (-∞, 0]" unfolding L10.MonotoneOn' :
-  L10.MonotoneOn' (fun x => -x ^ 2) (Set.Iic 0)
+  L10.MonotoneOn' (fun x => -x ^ 2) {x | x ≤ 0}
 #expect_false "x ↦ x² is monotone on (-∞, 0]" unfolding L10.MonotoneOn' :
-  L10.MonotoneOn' (fun x => x ^ 2) (Set.Iic 0)
+  L10.MonotoneOn' (fun x => x ^ 2) {x | x ≤ 0}
 #expect_true "every function is monotone on the empty set" unfolding L10.MonotoneOn' :
   ∀ f : ℝ → ℝ, L10.MonotoneOn' f ∅
 #expect_equiv "MonotoneOn' is Mathlib's MonotoneOn" unfolding L10.MonotoneOn' :

@@ -2,7 +2,8 @@
 # Integrals and measures
 
 *The last project before the audit: integrals. Noor wants the fundamental theorem of
-calculus in the library, and everyone able to read Mathlib's dominated convergence.*
+calculus in the library, and a warning list of the places where Mathlib's integral says
+less than it seems.*
 
 Mathlib's **interval integral** is the integral of a first calculus course:
 
@@ -18,49 +19,56 @@ Mathlib's **interval integral** is the integral of a first calculus course:
 
 ## The fundamental theorem of calculus
 
-Mathlib's version (`intervalIntegral.integral_eq_sub_of_hasDerivAt`), for `f f' : ℝ → ℝ`:
+*If `f` has derivative `f'(x)` at every point `x` between `a` and `b`, and `f'` is
+integrable there, then `∫ₐᵇ f'(x) dx = f(b) - f(a)`.* No order between `a` and `b` is
+assumed: the integral is oriented. Two names you need:
 
-> if `f` has derivative `f' x` at every `x` of `Set.uIcc a b` (the interval between `a`
-> and `b`, in either order), and `f'` is integrable on it, then
-> `∫ y in a..b, f' y = f b - f a`.
-
-"`f'` is integrable between `a` and `b`" is
-`IntervalIntegrable f' MeasureTheory.volume a b`.
+* `Set.uIcc a b` (written `[[a, b]]` after `open Interval`) is the closed interval between
+  `a` and `b`, in either order: `Set.Icc (min a b) (max a b)`.
+* `IntervalIntegrable f' MeasureTheory.volume a b` says that `f'` is integrable between
+  `a` and `b`.
 
 ## Measures
 
 Behind the integral is a **measure**. On `ℝ` it's `MeasureTheory.volume`, the length.
-Measures take values in `ENNReal`, the numbers in `[0, ∞]`, since a set can have infinite
-measure. So `volume (Set.Icc a b)` is the real `b - a` turned into an `ENNReal`,
-`ENNReal.ofReal (b - a)`. A numeral such as `2` can be written directly as an `ENNReal`.
+Measures take values in `ENNReal` (also written `ℝ≥0∞`), the numbers in `[0, ∞]`, since a
+set can have infinite measure. A numeral such as `2` can be written directly as an
+`ENNReal`.
 
 * `MeasurableSet s`: `s` is one of the sets the measure is defined on.
 * `∀ᵐ x ∂μ, P x`: `P x` holds for almost every `x` (`∂μ` reads "with respect to `μ`").
-  It's the filter statement `∀ᶠ x in ae μ, P x`, like "eventually" in level 43. The
-  filter `ae μ` holds the sets whose complement has measure `0`.
 * `∫ x, f x ∂μ`: the integral of `f` over the whole space with respect to `μ`.
 
-**Dominated convergence** says that under a bound, the limit of the integrals is the
-integral of the limit. Read the `Tendsto` lines as in level 43. Here is
-`MeasureTheory.tendsto_integral_of_dominated_convergence`, slightly shortened:
+:::more Integral junk
+Where `f` is not integrable, `∫ x in a..b, f x` is `0`: `intervalIntegral.integral_undef`
+(and `MeasureTheory.integral_undef` for `∫ x, f x ∂μ`). So a conclusion of the form
+`∫ … = c` proves little unless integrability is assumed or follows from the hypotheses.
+Mathlib's `intervalIntegral.integral_eq_sub_of_hasDerivAt` is the theorem of this level.
+:::
 
-```lean
-theorem tendsto_integral_of_dominated_convergence {F : ℕ → α → ℝ} {f : α → ℝ}
-    (bound : α → ℝ)
-    (F_measurable : ∀ n, AEStronglyMeasurable (F n) μ)
-    (bound_integrable : Integrable bound μ)
-    (h_bound : ∀ n, ∀ᵐ a ∂μ, ‖F n a‖ ≤ bound a)
-    (h_lim : ∀ᵐ a ∂μ, Tendsto (fun n => F n a) atTop (𝓝 (f a))) :
-    Tendsto (fun n => ∫ a, F n a ∂μ) atTop (𝓝 (∫ a, f a ∂μ))
-```
+:::more `ℝ≥0∞` arithmetic
+`ENNReal` has `⊤ = ∞`, with `⊤ + x = ⊤` and `0 * ⊤ = 0`. Converting back to `ℝ` is
+another junk value: `ENNReal.toReal ⊤ = 0` (`ENNReal.toReal_top`). Mathlib's
+`MeasureTheory.Measure.real` (`μ.real s`) is `(μ s).toReal`, so it is `0` for a set of
+infinite measure.
+:::
+
+:::more Almost everywhere
+`∀ᵐ x ∂μ, P x` is the filter statement `∀ᶠ x in ae μ, P x`, like "eventually" in
+{{level:filters}}. The filter `ae μ` holds the sets whose complement has measure `0`.
+Mathlib's dominated convergence theorem,
+`MeasureTheory.tendsto_integral_of_dominated_convergence`, is stated with it: the bound
+`‖F n a‖ ≤ bound a` and the pointwise limit are only asked for almost every `a`.
+:::
 
 ## Your task
 
 1. `I2`: the integral of `x ↦ x²` from `0` to `1`, written with `∫`.
 2. `vol`: the measure of the closed interval `[0, 2]` of `ℝ`, written with
    `MeasureTheory.volume`.
-3. `ftc`: the fundamental theorem of calculus as above, with the binders in this order:
-   `(f f' : ℝ → ℝ) (a b : ℝ)`, the derivative hypothesis, the integrability hypothesis.
+3. `ftc`: the fundamental theorem of calculus, as stated above. The referee compares the
+   variables in order, so start with `(f f' : ℝ → ℝ) (a b : ℝ)`; the hypotheses may come
+   in any order.
 4. Answer the questions below the lesson.
 -/
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
@@ -76,6 +84,5 @@ statement ftc : sorry
 
 def q1 : Bool := sorry
 def q2 : Fin 4 := sorry
-def q3 : Fin 4 := sorry
 
 end L41

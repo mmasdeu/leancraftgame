@@ -44,8 +44,8 @@ column `j`, both counted from 0. The notation `!![a, b; c, d]` lists the rows, s
 by `;`.
 
 * `A * B` is the product, `A ^ n` a power, and `1` the identity matrix.
-* `A *ᵥ v` (or `A.mulVec v`) multiplies `A` by the column vector `v : Fin 2 → ℚ`. For
-  example `!![1, 2; 3, 4] *ᵥ ![1, 0] = ![1, 3]`.
+* `A.mulVec v` (written `A *ᵥ v` after `open Matrix`) multiplies `A` by the column
+  vector `v : Fin 2 → ℚ`. For example `!![1, 2; 3, 4].mulVec ![1, 0] = ![1, 3]`.
 
 ## Dimension
 

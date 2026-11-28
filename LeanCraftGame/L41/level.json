@@ -16,7 +16,7 @@
   "questions": [
     {
       "answer": "q1",
-      "text": "True or false: Lean refuses to write `∫ x in (0:ℝ)..1, 1 / x`, because this integral diverges."
+      "text": "True or false: `∫ x in (0:ℝ)..1, 1 / x = 0` is a theorem of Mathlib."
     },
     {
       "answer": "q2",
@@ -27,22 +27,12 @@
         "`f x = 0` for some `x`",
         "`∫ x, f x ∂μ = 0`"
       ]
-    },
-    {
-      "answer": "q3",
-      "text": "In the dominated convergence theorem shown in the lesson, which hypothesis says that the functions `F n` are dominated by `bound`?",
-      "choices": [
-        "`F_measurable`",
-        "`bound_integrable`",
-        "`h_bound`",
-        "`h_lim`"
-      ]
     }
   ],
   "checks": [
     {
-      "lean": "#check (L41.I2 : ℝ)\n#check (L41.vol : ENNReal)\n#check (L41.ftc : Prop)\n#check (L41.q1 : Bool)\n#check (L41.q2 : Fin 4)\n#check (L41.q3 : Fin 4)",
-      "message": "Keep the names and kinds: `I2 : ℝ`, `vol : ENNReal`, the `statement ftc`, `q1 : Bool`, `q2 q3 : Fin 4`."
+      "lean": "#check (L41.I2 : ℝ)\n#check (L41.vol : ENNReal)\n#check (L41.ftc : Prop)\n#check (L41.q1 : Bool)\n#check (L41.q2 : Fin 4)",
+      "message": "Keep the names and kinds: `I2 : ℝ`, `vol : ENNReal`, the `statement ftc`, `q1 : Bool`, `q2 : Fin 4`."
     }
   ],
   "hints": [
@@ -64,21 +54,18 @@
     {
       "match": "ftc",
       "steps": [
+        "Which interval do the points `x` range over, when `a` and `b` may come in either order?",
         "Which is subtracted from which: `f b - f a` or `f a - f b`? Integrability is about `f'`, not `f`."
       ],
       "hint": "`statement ftc (f f' : ℝ → ℝ) (a b : ℝ) (hderiv : ∀ x ∈ Set.uIcc a b, HasDerivAt f (f' x) x) (hint : IntervalIntegrable f' MeasureTheory.volume a b) : ∫ y in a..b, f' y = f b - f a`."
     },
     {
       "match": "Question 1",
-      "hint": "The integral is a total function, like `deriv` and `/`. What's its value on a function that isn't integrable?"
+      "hint": "`1 / x` is not integrable near `0`. The integral is a total function, like `deriv` and `/`: what's its value on a function that isn't integrable?"
     },
     {
       "match": "Question 2",
       "hint": "\"Almost every\" means the exceptions form a set of measure zero."
-    },
-    {
-      "match": "Question 3",
-      "hint": "Domination is an inequality `‖F n a‖ ≤ bound a`."
     }
   ]
 }

@@ -13,13 +13,13 @@ open L19
 #no_sorry q4
 #level_start "Types versus sets"
 
-#expect_true "n % 3 is injective on {0, 1, 2}" unfolding InjOnSub :
+#expect_true "n % 3 is injective on {0, 1, 2}" unfolding InjOnSub Function.Injective :
   InjOnSub (fun n => n % 3) {0, 1, 2}
-#expect_true "n % 3 is injective on {1, 5, 9}" unfolding InjOnSub :
+#expect_true "n % 3 is injective on {1, 5, 9}" unfolding InjOnSub Function.Injective :
   InjOnSub (fun n => n % 3) {1, 5, 9}
-#expect_false "n % 3 is not injective on {0, 3}" unfolding InjOnSub :
+#expect_false "n % 3 is not injective on {0, 3}" unfolding InjOnSub Function.Injective :
   InjOnSub (fun n => n % 3) {0, 3}
-#expect_false "a constant is not injective on {1, 2}" unfolding InjOnSub :
+#expect_false "a constant is not injective on {1, 2}" unfolding InjOnSub Function.Injective :
   InjOnSub (fun _ => 0) {1, 2}
 #expect_true "2 ∈ PosSet" unfolding PosSet : (2 : ℝ) ∈ PosSet
 #expect_false "0 ∉ PosSet" unfolding PosSet : (0 : ℝ) ∈ PosSet

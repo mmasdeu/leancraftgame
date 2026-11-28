@@ -47,6 +47,9 @@ Remember that on ℕ, subtraction stops at zero (see {{level:numbers-casts}}).
 3. `schroeder_bernstein`: if there are injections `α → β` and `β → α`, there is a bijection
    `α → β`. For any two types `α` and `β`.
 4. `sq_injOn`: squaring, `fun x : ℝ => x ^ 2`, is injective on `[0, ∞)`.
+
+The referee compares your statements with the intended ones by shape, and it does not unfold
+Mathlib's names: say "bijection" with `Function.Bijective`, and write squaring as `x ^ 2`.
 5. Answer the three questions.
 
 :::more Applying an injectivity hypothesis

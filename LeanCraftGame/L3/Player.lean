@@ -76,6 +76,8 @@ Nat.cast_le   : (m : α) ≤ n ↔ m ≤ n
 ```
 :::
 -/
+import Mathlib.Algebra.Order.Floor.Semifield
+
 namespace L3
 
 -- `(-7 : ℤ) / 2`

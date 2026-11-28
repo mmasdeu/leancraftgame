@@ -4,6 +4,9 @@ import LeanCraftGame.L3.Player
 
 open L3
 
+-- a `halfDown` written with `⌊(n : ℝ) / 2⌋₊` is right: let the referee compute such floors
+attribute [simp] Nat.floor_div_ofNat Nat.floor_div_eq_div
+
 #no_sorry q1
 #no_sorry q2
 #no_sorry q3

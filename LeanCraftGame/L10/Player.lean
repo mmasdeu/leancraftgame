@@ -28,9 +28,9 @@ def PosOnPos (f : ℝ → ℝ) : Prop := ∀ x > 0, 0 < f x
 Drop the hypothesis and you get `FnPos f`, a much stronger claim.
 
 A **set** of reals has type `Set ℝ`. For `s : Set ℝ`, `x ∈ s` (type `\in`) is the
-statement "`x` belongs to `s`", and `∀ x ∈ s, …` works like `∀ x > 0, …`. Two sets you
-can use now: `Set.Ici a` is `[a, ∞)`, and `∅` is the empty set. Sets get their own world
-later ({{level:sets}}).
+statement "`x` belongs to `s`", and `∀ x ∈ s, …` works like `∀ x > 0, …`. The set
+`{x | 0 ≤ x}` is `[0, ∞)`, the reals `x` with `0 ≤ x`, and `∅` is the empty set. Sets get
+their own world later ({{level:sets}}).
 
 ## Implicit variables
 

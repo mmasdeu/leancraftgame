@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 50: Integrals and measures. -/
+/- Hidden test battery: Integrals and measures. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L41.Player
 
@@ -7,7 +7,6 @@ import LeanCraftGame.L41.Player
 #no_sorry L41.ftc
 #no_sorry L41.q1
 #no_sorry L41.q2
-#no_sorry L41.q3
 #level_start "Integrals and measures"
 
 #expect_false "In Mathlib, ∫ x in (1:ℝ)..0, x = 1 / 2" :
@@ -20,8 +19,7 @@ import LeanCraftGame.L41.Player
   L41.ftc ↔ ∀ (f f' : ℝ → ℝ) (a b : ℝ), (∀ x ∈ Set.uIcc a b, HasDerivAt f (f' x) x) →
     IntervalIntegrable f' MeasureTheory.volume a b → ∫ y in a..b, f' y = f b - f a
   using fun _ _ _ _ => intervalIntegral.integral_eq_sub_of_hasDerivAt
-#expect_choice "Question 1: integrals that diverge" : L41.q1 = false
+#expect_choice "Question 1: the integral of 1 / x from 0 to 1" : L41.q1 = true
 #expect_choice "Question 2: what ∀ᵐ means" : L41.q2 = 1
-#expect_choice "Question 3: the domination hypothesis" : L41.q3 = 2
 
 #level_report
