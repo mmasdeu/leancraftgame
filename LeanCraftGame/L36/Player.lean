@@ -1,74 +1,99 @@
 /-
-# Endomorphisms
+# Endomorphisms, matrices, dimension
 
-*Noor wants a classic theorem stated, with every hypothesis it needs: an endomorphism of a
-finite-dimensional complex vector space has an eigenvalue. The quarter turn of level 39
-is a good test case.*
+*Noor wants a classic theorem stated with every hypothesis it needs: an endomorphism of a
+finite-dimensional complex vector space has an eigenvalue. Then the quarter turn of
+{{level:linear-maps}} as a matrix.*
 
-Linear maps from a space to itself are **endomorphisms** (`K` and `V` as in level 39):
+## Endomorphisms
+
+A linear map from a space to itself is an **endomorphism**. Mathlib's type for them:
 
 ```lean
 abbrev Module.End (R : Type*) (M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] :=
   M →ₗ[R] M
 ```
 
-`abbrev` is a `def` that Lean unfolds freely. You can compose endomorphisms (`f * g` is
-`f ∘ g`) and add them, so `Module.End K V` is a ring. The vocabulary:
+`abbrev` is a `def` that Lean unfolds freely. The eigen-vocabulary, for
+`f : Module.End K V`:
 
 ```lean
-#check (Module.End.eigenspace f μ : Submodule K V)   -- {x | f x = μ • x}
-def Module.End.HasEigenvector (f : Module.End R M) (μ : R) (x : M) : Prop :=
-  x ∈ eigenspace f μ ∧ x ≠ 0
-def Module.End.HasEigenvalue (f : Module.End R M) (a : R) : Prop :=
-  eigenspace f a ≠ ⊥
-#check (minpoly K f : K[X])   -- the minimal polynomial: monic, of least degree, kills f
+Module.End.eigenspace f μ : Submodule K V     -- {x | f x = μ • x}
+Module.End.HasEigenvector f μ x : Prop        -- x ∈ eigenspace f μ ∧ x ≠ 0
+Module.End.HasEigenvalue f μ : Prop           -- eigenspace f μ ≠ ⊥
 ```
 
-`HasEigenvalue f a` says the eigenspace isn't the zero subspace `⊥`.
+With `f : Module.End K V`, the dot notation `f.HasEigenvalue μ` works too.
 
-## A theorem to state
+## Hypotheses that are classes
 
-Mathlib proves that an endomorphism of a finite-dimensional complex vector space has an
-eigenvalue. Every hypothesis matters. For example, the zero space `{0}` has no
-eigenvectors, so the space must be `Nontrivial`: it has two different elements.
+Some hypotheses about a space are written as instance binders, although they are plain
+propositions:
 
-Type-class hypotheses go in square brackets: `[FiniteDimensional ℂ V]` (`V` has a finite
-basis over `ℂ`, the complex numbers) and `[Nontrivial V]`.
+* `[FiniteDimensional K V]`: `V` has a finite basis over `K`.
+* `[Nontrivial V]`: `V` has two different elements.
+
+A statement about "a complex vector space" starts with the type and its structure,
+`{V : Type*} [AddCommGroup V] [Module ℂ V]`, and then lists the hypotheses on `V`.
 
 ## Matrices
 
-`!![2, 1; 0, 3]` is the 2 × 2 matrix with rows `2 1` and `0 3`. `A *ᵥ v` (or
-`A.mulVec v`) is the matrix times the column vector `v`. For example
-`!![1, 2; 3, 4] *ᵥ ![1, 0] = ![1, 3]`. An eigenpair is `c` and `v ≠ 0` with
-`A *ᵥ v = c • v`.
+`Matrix m n R` is the type of matrices with rows indexed by `m`, columns by `n`, and
+entries in `R`. A matrix is a function of two indices: `M i j` is the entry in row `i`,
+column `j`, both counted from 0. The notation `!![a, b; c, d]` lists the rows, separated
+by `;`.
+
+* `A * B` is the product, `A ^ n` a power, and `1` the identity matrix.
+* `A *ᵥ v` (or `A.mulVec v`) multiplies `A` by the column vector `v : Fin 2 → ℚ`. For
+  example `!![1, 2; 3, 4] *ᵥ ![1, 0] = ![1, 3]`.
+
+## Dimension
+
+`Module.finrank K V : ℕ` is the dimension of `V` over `K`. The plane `Fin 2 → ℚ` has
+`finrank` 2. Like `Nat.card`, it is a natural number, so it has a value on every space.
+
+:::more `Module.End K V` is a ring
+Endomorphisms can be added and composed, and `Module.End K V` is a ring with
+`f * g = f ∘ g`: `Module.End.mul_apply` says `(f * g) x = f (g x)`, so `g` acts first,
+as for permutations. `f ^ n` is the `n`-th iterate, and `1` is the identity map.
+:::
+
+:::more Matrices are functions
+`Matrix m n R` is by definition `m → n → R`, so `M i j` is function application.
+`!![a, b; c, d]` is `Matrix.of ![![a, b], ![c, d]]`. `Matrix.toLin'` turns a matrix into
+the linear map `v ↦ A *ᵥ v` on `n → R`, and `LinearMap.toMatrix'` goes back. In both,
+column `j` of `A` is the image of the `j`-th basis vector.
+:::
+
+:::more `finrank` and `FiniteDimensional`
+`Module.finrank` is the natural-number shadow of `Module.rank`, which is a cardinal and
+can be infinite. Lemmas about `finrank` usually assume `[FiniteDimensional K V]`; read the
+hypotheses before you trust a dimension count. `Module.finrank_of_not_finite` says what
+happens without it.
+:::
 
 ## Your task
 
-1. Answer the questions below the lesson.
-2. State `exists_eig`: for every type `V : Type` with `[AddCommGroup V] [Module ℂ V]`,
-   finite-dimensional over `ℂ` and nontrivial, every `f : Module.End ℂ V` has some
-   eigenvalue `c : ℂ`. Write the binders in this order: `{V : Type}` (implicit), the four
-   instances, then `(f : Module.End ℂ V)`.
-3. Give the two eigenvalues of `A = !![2, 1; 0, 3]` (`ev₁ < ev₂`), each with an
-   eigenvector.
+1. `exists_eig`: state *every endomorphism of a finite-dimensional complex vector space
+   has an eigenvalue*, with every hypothesis it needs. After `{V : Type*}` and its two
+   structure instances, the hypotheses may come in any order.
+2. `rotM`: the matrix of the counterclockwise quarter turn, which sends `![1, 0]` to
+   `![0, 1]` and `![0, 1]` to `![-1, 0]`.
+3. Answer the questions below the lesson.
 -/
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 namespace L36
 
-def q1 : Fin 4 := sorry
-def q2 : Bool := sorry
-def q3 : Fin 4 := sorry
-def q4 : Bool := sorry
-
 statement exists_eig : sorry
 
-def A : Matrix (Fin 2) (Fin 2) ℚ := !![2, 1; 0, 3]
+def rotM : Matrix (Fin 2) (Fin 2) ℚ := sorry
 
-def ev₁ : ℚ := sorry
-def vec₁ : Fin 2 → ℚ := sorry
-def ev₂ : ℚ := sorry
-def vec₂ : Fin 2 → ℚ := sorry
+def q1 : Fin 4 := sorry
+def q2 : Bool := sorry
+def q3 : Bool := sorry
+def q4 : Bool := sorry
 
 end L36

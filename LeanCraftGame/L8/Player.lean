@@ -1,65 +1,102 @@
 /-
-# Generic statements
+# The right generality
 
 *Noor reads your AM-GM statements: "Why only `ℝ`? Half of these hold in every ring, or
-every ordered type." Mathlib states a theorem once, for every type where it makes sense.*
+every ordered type." Mathlib states a theorem once, for every type where it makes sense,
+and no fewer.*
+
+## A type and a class
 
 ```lean
-variable {R : Type*} [CommRing R]
-
-theorem add_sq' (a b : R) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring
+statement inf_le_sup' {α : Type*} [Lattice α] (a b : α) : a ⊓ b ≤ a ⊔ b
 ```
 
-* `{R : Type*}`: `R` is any type, given implicitly (Lean reads it off `a` and `b`). Read
-  `Type*` as "a type".
-* `[CommRing R]`: an instance argument, the assumption "`R` is a commutative ring". It
-  makes `+`, `-`, `*`, `0`, `1` and `^` available on `R`, with their laws.
+* `{α : Type*}`: `α` is any type, implicit (Lean reads it off `a` and `b`).
+* `[Lattice α]`: an instance argument, the assumption "`α` is a lattice": it has `≤`,
+  a greatest lower bound `a ⊓ b` (`\inf`) and a least upper bound `a ⊔ b` (`\sup`).
 
-The theorem then applies to `ℤ`, `ℚ` (the rationals), `ℝ` and many more. Other common
-classes:
+The statement then holds for sets (`⊓` is `∩`, `⊔` is `∪`) and for every linear order
+(`⊓` is `min`, `⊔` is `max`).
 
-| Class | Gives | Example |
-|---|---|---|
-| `[CommRing R]` | `+ - * 0 1` with the ring laws | `ℤ`, `ℝ` |
-| `[PartialOrder α]` | `≤`, reflexive, transitive, antisymmetric | sets under `⊆` |
-| `[LinearOrder α]` | a partial order where any two elements compare; also `min`, `max` | `ℝ` |
-| `[Lattice α]` | a partial order with `⊓` (greatest lower bound) and `⊔` (least upper bound) | sets with `∩`, `∪` |
-| `[MetricSpace X]` | a distance `dist x y : ℝ`, symmetric, zero only when `x = y`, with the triangle inequality | `ℝ`, `ℝ²` |
+## The classes of this level
+
+Each class gives operations and the laws they satisfy.
+
+* `Monoid M`: `*` and `1`, with `*` associative. Example: square matrices.
+* `Group G`: a monoid where every `x` has an inverse `x⁻¹` (`\inv`). Example: the
+  permutations of `{0, 1, 2}`, `Equiv.Perm (Fin 3)`, under composition.
+* `CommGroup G`: a group with `a * b = b * a`.
+* `CommSemiring R`: `+`, `*`, `0`, `1`, both operations commutative, no subtraction.
+* `CommRing R`: a commutative semiring with `-`. Examples: ℤ, ℚ, ℝ.
+* `Field K`: a commutative ring with `/`. Examples: ℚ, ℝ, ℂ.
+* `LinearOrder α`: `≤`, where any two elements compare; gives `min` and `max`.
+* `Lattice α`: as above.
+
+They are linked by `extends`. Mathlib declares, for instance,
+`class Field (K : Type*) extends CommRing K, …` and
+`class CommRing (R : Type*) extends Ring R, CommMonoid R`, so every field is a
+commutative ring, and so on down. Lean follows these links when it searches for an
+instance.
 
 ## Choosing the class
 
-Pick a class just strong enough for the statement to make sense. A stronger one makes the
-theorem say less. Level 2's `am` was over `ℝ`. To make it generic, note that it divides by
-2, so it needs a **field**. With `[CommRing K]` Lean finds no division on `K`, while
+Take the weakest class that makes the statement true.
 
-```lean
-def am {K : Type*} [Field K] (a b : K) : K := (a + b) / 2
-```
+* Too weak, and the statement may not compile: with `[Monoid M]` there is no `⁻¹`, and
+  Lean says `failed to synthesize Inv M`. Or it compiles and is false.
+* Too strong, and nothing complains. The statement is still true, but it no longer applies
+  where it should: `inf_le_sup'` with `[LinearOrder α]` says nothing about sets.
 
-works for `ℚ` and `ℝ`. If Lean says it can't find an instance (`failed to synthesize`),
-your class doesn't provide an operation you used.
-
-In this game, write the type and the class inside each statement:
-`statement foo {R : Type*} [CommRing R] (a b : R) : …`, not a `variable` line.
+The referee uses your statements the way a Mathlib user would: `foo 3 2` at ℕ, `foo σ τ`
+for two permutations. So follow Mathlib's convention: the type implicit, the class an
+instance argument, the elements explicit.
 
 ## Your task
 
-1. `sq_sub_sq'`: in every commutative ring, `(a + b) * (a - b) = a ^ 2 - b ^ 2`.
-2. `absorb`: in every lattice, `x ⊓ (x ⊔ y) = x` (type `⊓` as `\inf`, `⊔` as `\sup`).
-3. `max_comm'`: in every linear order, `max a b = max b a`.
-4. `dist_triangle'`: in every metric space, `dist x z ≤ dist x y + dist y z`.
+1. `add_sq'`: `(a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2`.
+2. `mul_inv_rev'`: `(a * b)⁻¹ = b⁻¹ * a⁻¹`.
+3. `max_cases'`: `max a b = a ∨ max a b = b`.
+4. `add_div'`: `(a + b) / c = a / c + b / c`.
 
-As in Mathlib, make the type implicit, the class an instance argument, and the elements
-explicit. A user should be able to write `sq_sub_sq' 3 2` for integers.
+For each, choose the type and the weakest class of the list above under which it holds.
+Then answer the questions below the lesson.
+
+:::more The hierarchy, roughly
+Algebra: `Semiring → Ring → CommRing → Field`, with `CommSemiring` between `Semiring` and
+`CommRing`, and `Monoid → Group → CommGroup`; each arrow adds operations or laws. Order is
+a separate branch: `Preorder → PartialOrder → Lattice → LinearOrder` (roughly: Mathlib puts
+`DistribLattice` in between). The two branches meet in mixins such as `IsOrderedRing`,
+which say that `+` and `*` respect `≤`. ℂ is a field with no `LinearOrder` that fits its
+arithmetic.
+:::
+
+:::more `extends` and instances you never declared
+`class Field (K : Type*) extends CommRing K, DivisionRing K` creates functions such as
+`Field.toCommRing`, which Lean uses as instances. From the one declaration `Field ℝ`, the
+search reaches `CommRing ℝ`, `Ring ℝ`, `AddCommGroup ℝ`, `Monoid ℝ` and many more. To test
+whether Lean finds a class, write `#synth CommRing ℤ` in the editor: it prints the
+instance, or fails.
+:::
+
+:::more Odd classes in order lemmas
+Order lemmas carry small classes such as `PosMulMono α` (multiplying by a nonnegative
+element is monotone), `IsOrderedRing α` and `ZeroLEOneClass α`. They split "ordered field"
+into the pieces each lemma needs, so that a lemma also applies to types with fewer laws.
+For ℝ, ℚ and ℤ Lean finds all of them; for your own type, `#synth` tells you.
+:::
 -/
 namespace L8
 
-statement sq_sub_sq' : sorry
+statement add_sq' : sorry
 
-statement absorb : sorry
+statement mul_inv_rev' : sorry
 
-statement max_comm' : sorry
+statement max_cases' : sorry
 
-statement dist_triangle' : sorry
+statement add_div' : sorry
+
+def q1 : Bool := sorry
+def q2 : Bool := sorry
+def q3 : Bool := sorry
 
 end L8

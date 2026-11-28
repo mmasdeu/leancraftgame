@@ -1,51 +1,81 @@
 /-
-# ∃
+# ∃, ∃! and connectives
 
-*`FnUb f a` from level 8 names one bound. Usually Noor only cares that some bound exists.
-Meanwhile Sam wrote "`f` takes both signs" with a single `∃`, and no function satisfies it.*
+*Sam wrote "`f` takes both signs" with a single `∃`, and no function satisfies it.
+Meanwhile the Prover sent five statements with an `∃` in them, each with the sentence it
+was asked to formalize. Noor wants to know which ones say what they claim.*
 
-`∃ x, P x` says "there is an `x` with `P x`". For example, "`f` has a zero":
+`∃ x, P x` says "there is an `x` with `P x`". For example, "`f` has an upper bound",
+with `FnUb` from {{level:forall}}:
 
 ```lean
-def HasZero (f : ℝ → ℝ) : Prop :=
-  ∃ x, f x = 0
+def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
+def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a, FnUb f a
 ```
 
-To show an `∃` statement, you give a **witness**. For `fun x ↦ 2 * x - 6`, the witness is
-`3`. A definition can also use earlier ones: `FnUb` and `FnLb` from level 8 are given in
-the template.
+To prove an `∃` statement you give a **witness**: for `FnHasUb (fun x ↦ min x 3)`, the
+witness `3` works, since `min x 3` (the smaller of `x` and `3`) is at most `3`.
+
+## Connectives
+
+* `P ∧ Q` (type `\and`): both hold.
+* `P ∨ Q` (type `\or`): at least one holds.
+* `¬ P` (type `\not`): `P` fails. `x ≠ y` (type `\ne`) is `¬ (x = y)`.
+* `P ↔ Q` (type `\iff`): `P` if and only if `Q`.
+
+From tightest to loosest: `¬`, then `∧`, then `∨`, then `→` and `↔`. So `¬ P ∧ Q` is
+`(¬ P) ∧ Q`, and `P ∨ Q → R` is `(P ∨ Q) → R`. `→` groups to the right:
+`P → Q → R` is `P → (Q → R)`.
 
 ## The scope of ∃
 
-`∃ x, P x ∧ Q x` says one `x` satisfies both `P` and `Q`. `(∃ x, P x) ∧ (∃ x, Q x)` says
-some `x` satisfies `P` and some `x`, maybe another, satisfies `Q`. "Some natural number is
-even and some is odd" is the second kind: no number is both.
+`∃` (like `∀`) reaches as far right as it can. In `∃ x, P x ∧ Q x` both `P` and `Q` are
+about the same `x`. "Some natural number is even and some is odd" needs two of them:
+`(∃ n, Even n) ∧ (∃ n, Odd n)`. Parentheses end the scope.
 
-The scope of `∃` (and `∀`) reaches as far right as possible, so in `∃ x, P x ∧ Q x` both
-`P` and `Q` are under it.
+`∃ x > 0, P x` is short for `∃ x, x > 0 ∧ P x`, and `∃ x ∈ s, P x` for
+`∃ x, x ∈ s ∧ P x`. With `∀` the same short forms use `→` (as in {{level:forall}}).
+
+## Exactly one
+
+`∃! x, P x` (type `\exists!`) says there is exactly one `x` with `P x`. It means
+`∃ x, P x ∧ ∀ y, P y → y = x`: a witness, and every other candidate equals it. You may
+write either form.
 
 ## Your task
 
-Write:
+1. `TakesBothSigns f`: `f` takes a positive value and a negative value.
+2. `HasZeroIn f a b`: `f` has a zero in the closed interval `[a, b]`.
+3. `HasUniqueZero f`: `f` has exactly one zero.
+4. Answer the five questions below the lesson: is the Prover's statement a faithful
+   formalization of its sentence? `f : ℝ → ℝ` is fixed. `|t|` is the absolute value.
 
-* `FnHasUb f`: `f` has an upper bound; `FnHasLb f`: `f` has a lower bound;
-* `bound`: a number that is an upper bound of `fun x ↦ min x 3` (a witness, of type `ℝ`);
-* `root`: a zero of `x ↦ x² - 4x + 4` (a witness);
-* `TakesBothSigns f`: `f` takes a positive value and also a negative value.
+:::more Bounded ∃ and its friends
+`∃ x ∈ s, P x` unfolds to `∃ x, x ∈ s ∧ P x`, and Mathlib's lemmas about it are the
+ones about `∃` and `∧` (`exists_prop`, `and_assoc`). `∃ x y, P x y` is
+`∃ x, ∃ y, P x y`, with no claim that `x ≠ y`. For "at most one", Mathlib has
+`Set.Subsingleton s`: any two members of `s` are equal. `∃! x, P x` is `ExistsUnique P`.
+:::
+
+:::more Prop against data
+`∃ x, P x` is a `Prop`: a proof of it does not let a definition compute with the witness.
+`Classical.choose h` picks one anyway, without computing it, and
+`Classical.choose_spec h` says it satisfies `P`. The same split shows up in `Nonempty α`
+(a `Prop`: `α` has an element) against `Inhabited α` (data: a chosen element).
+:::
 -/
 namespace L11
 
-def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnLb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, a ≤ f x
-
-def FnHasUb (f : ℝ → ℝ) : Prop := sorry
-
-def FnHasLb (f : ℝ → ℝ) : Prop := sorry
-
-def bound : ℝ := sorry
-
-def root : ℝ := sorry
-
 def TakesBothSigns (f : ℝ → ℝ) : Prop := sorry
+
+def HasZeroIn (f : ℝ → ℝ) (a b : ℝ) : Prop := sorry
+
+def HasUniqueZero (f : ℝ → ℝ) : Prop := sorry
+
+def q1 : Bool := sorry
+def q2 : Bool := sorry
+def q3 : Bool := sorry
+def q4 : Bool := sorry
+def q5 : Bool := sorry
 
 end L11

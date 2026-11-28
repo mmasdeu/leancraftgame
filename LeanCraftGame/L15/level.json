@@ -1,22 +1,31 @@
 {
   "slug": "audit-definitions",
   "world": "Logic",
-  "title": "Spot the bug: logic",
-  "skill": "reading",
-  "exercise": "Refute",
+  "title": "Audit: Sam's definitions",
+  "skill": "auditing definitions",
+  "exercise": "Audit",
   "public": "all",
+  "questions": [
+    {"answer": "q1", "text": "`ConvergesA` (\"`u` converges to `a`\") is", "choices": ["too strong", "too weak", "correct"]},
+    {"answer": "q2", "text": "`ConvergesB` (\"`u` converges to `a`\") is", "choices": ["too strong", "too weak", "correct"]},
+    {"answer": "q3", "text": "`ConvergesC` (\"`u` converges to `a`\") is", "choices": ["too strong", "too weak", "correct"]},
+    {"answer": "q4", "text": "`SomePositive` (\"some term of `u` is positive\") is", "choices": ["too strong", "too weak", "correct"]},
+    {"answer": "q5", "text": "`BoundedAbove` (\"`f` is bounded above\") is", "choices": ["too strong", "too weak", "correct"]}
+  ],
   "checks": [
-    {"lean": "#check (L15.seqA : ℕ → ℝ)\n#check (L15.limA : ℝ)\n#check (L15.seqB : ℕ → ℝ)\n#check (L15.limB : ℝ)\n#check (L15.seqC : ℕ → ℝ)\n#check (L15.funD : ℝ → ℝ)",
-     "message": "Keep the names and types: sequences `ℕ → ℝ`, limits `ℝ`, `funD : ℝ → ℝ`."}
+    {"lean": "#check (L15.q1 : Fin 3)\n#check (L15.q2 : Fin 3)\n#check (L15.q3 : Fin 3)\n#check (L15.q4 : Fin 3)\n#check (L15.q5 : Fin 3)\n#check (L15.seqA : ℕ → ℝ)\n#check (L15.limA : ℝ)\n#check (L15.seqB : ℕ → ℝ)\n#check (L15.limB : ℝ)\n#check (L15.seqC : ℕ → ℝ)\n#check (L15.limC : ℝ)\n#check (L15.seqD : ℕ → ℝ)\n#check (L15.funE : ℝ → ℝ)",
+     "message": "Keep the names and types: verdicts `q1` … `q5 : Fin 3`, sequences `ℕ → ℝ`, limits `ℝ`, `funE : ℝ → ℝ`."}
   ],
   "hints": [
-    {"match": "seqA converges", "hint": "Any convergent sequence will do, such as the constant `fun _ ↦ 0` with limit `0`."},
-    {"match": "ConvergesA rejects", "steps": ["What does `ConvergesA` ask for when `ε = 0`?"], "hint": "With `ε = 0` it needs `|u n - a| < 0`, which never holds: `ConvergesA` rejects *every* sequence."},
-    {"match": "seqB does not", "hint": "Try `blink` from level 12, which keeps returning to 0 and leaving again: `fun n ↦ if n % 2 = 0 then 0 else 1`, limit `0`."},
-    {"match": "ConvergesB accepts", "hint": "`ConvergesB` only needs one close term for each `ε`. `0, 1, 0, 1, …` has many terms equal to `0`."},
-    {"match": "no term of seqC", "hint": "Every term must be `≤ 0`: a constant such as `fun _ ↦ -1`."},
-    {"match": "SomePositive accepts", "steps": ["Which `n` makes the implication `n > 0 → u n > 0` true for free?"], "hint": "`n = 0`: the hypothesis `0 > 0` is false, so the implication holds, whatever `u` is."},
-    {"match": "funD is not bounded", "hint": "The identity `fun x ↦ x` is not bounded above."},
-    {"match": "BoundedAbove accepts", "hint": "For each `x`, `BoundedAbove` may choose `M = f x`: every function passes."}
+    {"match": "Question 1", "steps": ["What does `ConvergesA` ask for when `ε = 0`, or `ε = -1`?"], "hint": "With `ε = 0` it needs `|u n - a| < 0`, which never holds: `ConvergesA` rejects every sequence. Too strong."},
+    {"match": "Question 2", "steps": ["Is one close term per `ε` enough to converge? Look at `blink`."], "hint": "`∃ n` asks for a single close term. `blink` has infinitely many terms equal to `0` and doesn't converge. Too weak."},
+    {"match": "Question 3", "steps": ["Does `≤ ε` in place of `< ε` change anything, when it must hold for every `ε > 0`?", "Is a real threshold `N` any different from the natural number just above it?"], "hint": "Both changes are harmless: `|x| ≤ ε/2 < ε`, and `n ≥ ⌈N⌉` is the same as `n ≥ N` for natural `n`. Correct."},
+    {"match": "Question 4", "steps": ["Which index does `n > 0` leave out?"], "hint": "`u 0` is a term too: a sequence whose only positive term is `u 0` is rejected. Too strong."},
+    {"match": "Question 5", "steps": ["In `∀ x, ∃ M, f x ≤ M`, may `M` depend on `x`?"], "hint": "`M = f x` works for every `x`, so every function passes. Too weak."},
+    {"match": "ConvergesA backs", "hint": "Any convergent sequence: `fun _ ↦ 0` with limit `0`."},
+    {"match": "ConvergesB backs", "hint": "`blink`: `fun n ↦ if n % 2 = 0 then 0 else 1`, limit `0`."},
+    {"match": "ConvergesC backs", "hint": "If you judged `ConvergesC` wrong, your example has to show it. Compare it with `ConvergesTo` once more."},
+    {"match": "SomePositive backs", "hint": "Too strong: a sequence whose only positive term is `u 0`, such as `fun n ↦ if n = 0 then 1 else 0`."},
+    {"match": "BoundedAbove backs", "hint": "Too weak: a function that is not bounded above, such as `fun x ↦ x`."}
   ]
 }

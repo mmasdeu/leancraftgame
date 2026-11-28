@@ -1,31 +1,33 @@
 {
   "slug": "matrices",
   "world": "Linear Algebra",
-  "title": "Endomorphisms",
+  "title": "Endomorphisms, matrices, dimension",
   "skill": "reading and writing statements",
-  "exercise": "Read",
-  "public": "all",
+  "exercise": "Write",
+  "predict": [
+    {"test": "rotM ^ 4 is the identity", "statement": "`rotM ^ 4 = 1`, where `1` is the identity matrix."}
+  ],
+  "public": ["rotM sends ![1, 0] to ![0, 1]"],
   "questions": [
-    {"answer": "q1", "text": "What is `Module.End K V`?",
-     "choices": ["the matrices with entries in `K`", "the elements of `V` fixed by every linear map", "the linear maps from `V` to itself", "the field automorphisms of `K`"]},
-    {"answer": "q2", "text": "True or false: by Mathlib's definition, `0` is an eigenvector of every endomorphism, for every `μ`."},
-    {"answer": "q3", "text": "What is the type of `minpoly K f`?",
-     "choices": ["`K`", "`K[X]`, the polynomials over `K`", "`Module.End K V`", "`ℕ`, its degree"]},
-    {"answer": "q4", "text": "True or false: every endomorphism of a nontrivial finite-dimensional *real* vector space has a real eigenvalue."}
+    {"answer": "q1", "text": "For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M 1 0`?",
+     "choices": ["`5`", "`6`", "`7`", "`8`"]},
+    {"answer": "q2", "text": "True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement."},
+    {"answer": "q3", "text": "True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement."},
+    {"answer": "q4", "text": "True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`."}
   ],
   "checks": [
-    {"lean": "#check (L36.exists_eig : Prop)\n#check (L36.ev₁ : ℚ)\n#check (L36.vec₁ : Fin 2 → ℚ)\n#check (L36.ev₂ : ℚ)\n#check (L36.vec₂ : Fin 2 → ℚ)",
-     "message": "Keep `exists_eig` a `statement`, `ev₁ ev₂ : ℚ` and `vec₁ vec₂ : Fin 2 → ℚ`."}
+    {"lean": "#check (L36.exists_eig : Prop)\n#check (L36.rotM : Matrix (Fin 2) (Fin 2) ℚ)",
+     "message": "Keep the names and types: `exists_eig` is a statement, `rotM : Matrix (Fin 2) (Fin 2) ℚ`."}
   ],
   "hints": [
-    {"match": "Question 1", "hint": "`Module.End R M` is an abbreviation for `M →ₗ[R] M`."},
-    {"match": "Question 2", "hint": "`HasEigenvector f μ x` is `x ∈ eigenspace f μ ∧ x ≠ 0`."},
-    {"match": "Question 3", "hint": "The minimal polynomial is a polynomial: `K[X]`."},
-    {"match": "Question 4", "hint": "The quarter turn `(x, y) ↦ (-y, x)` of `ℝ²` sends no nonzero vector to a multiple of itself."},
-    {"match": "exists_eig", "steps": ["In order: the type `V`, its additive group, the `ℂ`-module structure, finite dimension, nontriviality, then the endomorphism `f`.", "The conclusion is `∃ c : ℂ, f.HasEigenvalue c`."],
-     "hint": "`statement exists_eig {V : Type} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V] (f : Module.End ℂ V) : ∃ c : ℂ, f.HasEigenvalue c`."},
-    {"match": "ev₁ •", "steps": ["`A` is upper triangular, so its eigenvalues are on the diagonal."], "hint": "`ev₁ = 2` with `vec₁ = ![1, 0]`."},
-    {"match": "ev₂ •", "steps": ["For `ev₂ = 3` solve `2x + y = 3x`, that is `y = x`."], "hint": "`ev₂ = 3` with `vec₂ = ![1, 1]`."},
-    {"match": "zero vector", "hint": "An eigenvector can't be `0`. `A *ᵥ 0 = c • 0` holds for every `c`, so it tells you nothing."}
+    {"match": "exists_eig", "steps": ["Start with `{V : Type*} [AddCommGroup V] [Module ℂ V]`. Which two hypotheses on `V` does the theorem need?", "Is the zero space `{0}` a counterexample without one of them? Is an infinite-dimensional space?", "The conclusion: `∃ c : ℂ, f.HasEigenvalue c`, for `(f : Module.End ℂ V)`."],
+     "hint": "`statement exists_eig {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V] (f : Module.End ℂ V) : ∃ c : ℂ, f.HasEigenvalue c`."},
+    {"match": "rotM sends", "steps": ["`rotM *ᵥ ![1, 0]` is column 0 of `rotM`. Is that a row or a column of `!![a, b; c, d]`?"],
+     "hint": "The columns are the images `![0, 1]` and `![-1, 0]`: `!![0, -1; 1, 0]`."},
+    {"match": "rotM ^ 4", "hint": "Four quarter turns make a full turn. Check `rotM` first."},
+    {"match": "Question 1", "hint": "Row 1 is the second row, `7 8`; column 0 is its first entry."},
+    {"match": "Question 2", "hint": "In the zero space, is any vector nonzero? Then can any `μ` have a nonzero eigenvector?"},
+    {"match": "Question 3", "hint": "The quarter turn of the real plane: does it fix any line?"},
+    {"match": "Question 4", "hint": "`ℕ → ℝ` is infinite-dimensional. `finrank` is a natural number: which value does Mathlib give it then?"}
   ]
 }

@@ -1,55 +1,33 @@
 {
   "slug": "structures",
   "world": "Structures and Classes",
-  "title": "Defining structures",
+  "title": "Structures",
   "skill": "structures",
   "exercise": "Write",
   "predict": [
-    {
-      "test": "(1, 1, -1) is not in the simplex",
-      "statement": "The point (1, 1, -1) belongs to the standard 2-simplex"
-    }
+    {"test": "(1, 1, -1) is not in the simplex", "statement": "The point (1, 1, -1) belongs to the standard 2-simplex."},
+    {"test": "the norm is multiplicative (all parts in [-2, 2])", "statement": "With `mul` defined coordinate by coordinate, `⟨a * c, b * d⟩`, the norm would still be multiplicative."}
   ],
-  "public": [
-    "p123 has coordinates (1, 2, 3)",
-    "(1/2, 1/2, 0) is in the simplex"
+  "public": ["(1/2, 1/2, 0) is in the simplex", "the norm of 3 + 4i is 25"],
+  "questions": [
+    {"answer": "q1", "text": "`GaussInt` is declared with `@[ext]`. What does the attribute add?",
+     "choices": ["a lemma `GaussInt.ext`: two Gaussian integers with equal `re` and equal `im` are equal", "a lemma saying that every `z` equals `⟨z.re, z.im⟩`", "an axiom saying that `GaussInt` is the type `ℤ × ℤ`", "a second constructor `GaussInt.ext : ℤ → ℤ → GaussInt`"]}
   ],
   "checks": [
-    {
-      "lean": "#check (L27.origin : L27.Point)\n#check (L27.p123 : L27.Point)\n#check (L27.Point.add : L27.Point → L27.Point → L27.Point)\n#check (L27.Point.smul : ℝ → L27.Point → L27.Point)\n#check (L27.Point.mk : ℝ → ℝ → ℝ → L27.Point)",
-      "message": "Keep `Point` as given, and the names and types of `origin`, `p123`, `Point.add` and `Point.smul`."
-    },
-    {
-      "lean": "example := fun (x y z : ℝ) => L27.StandardTwoSimplex.mk x y z\nexample : ∀ s : L27.StandardTwoSimplex, 0 ≤ s.x ∧ 0 ≤ s.y ∧ 0 ≤ s.z := fun s => ⟨s.x_nonneg, s.y_nonneg, s.z_nonneg⟩\nexample := fun s : L27.StandardTwoSimplex => s.sum_eq",
-      "message": "`StandardTwoSimplex` must start with the fields `x`, `y`, `z : ℝ`, then have the fields `x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq`."
-    }
+    {"lean": "#check (fun (x y z : ℝ) => L27.StandardTwoSimplex.mk x y z)\n#check (L27.GaussInt.mk : ℤ → ℤ → L27.GaussInt)\n#check (L27.GaussInt.mul : L27.GaussInt → L27.GaussInt → L27.GaussInt)\n#check (L27.GaussInt.norm : L27.GaussInt → ℤ)\n#check (L27.q1 : Fin 4)",
+     "message": "Keep `x`, `y`, `z : ℝ` as the first three fields of `StandardTwoSimplex`, `GaussInt` as given, and the names and types of `GaussInt.mul`, `GaussInt.norm` and `q1`."}
   ],
   "hints": [
-    {
-      "match": "origin",
-      "hint": "`{ x := 0, y := 0, z := 0 }`."
-    },
-    {
-      "match": "p123",
-      "hint": "`⟨1, 2, 3⟩`."
-    },
-    {
-      "match": "add",
-      "steps": [
-        "Each coordinate of the sum uses the same coordinate of `a` and of `b`."
-      ],
-      "hint": "`⟨a.x + b.x, a.y + b.y, a.z + b.z⟩`."
-    },
-    {
-      "match": "smul",
-      "hint": "`⟨r * a.x, r * a.y, r * a.z⟩`."
-    },
-    {
-      "match": "simplex",
-      "steps": [
-        "Which property says a coordinate can't be negative? Do you have one for each coordinate?"
-      ],
-      "hint": "`x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq : x + y + z = 1`."
-    }
+    {"match": "simplex", "steps": ["Which property says a coordinate can't be negative? Do you have one for each coordinate? Is the sum condition an equation?"],
+     "hint": "`x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq : x + y + z = 1`."},
+    {"match": "i · i", "steps": ["Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"],
+     "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
+    {"match": "-4 + 7i", "steps": ["Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"],
+     "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
+    {"match": "(2 + i)(2 - i)", "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
+    {"match": "norm of", "hint": "`z.re ^ 2 + z.im ^ 2`."},
+    {"match": "multiplicative", "steps": ["Check your `mul` on `i · i`: is the result `-1`?"],
+     "hint": "The norm is multiplicative for the true product `⟨ac - bd, ad + bc⟩`, not for the coordinate-wise one."},
+    {"match": "Question 1", "hint": "Extensionality: an object is determined by its components. Here, by `re` and `im`."}
   ]
 }

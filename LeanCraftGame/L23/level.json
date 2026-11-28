@@ -4,35 +4,83 @@
   "title": "The AI proved the infinitude of primes!",
   "skill": "auditing",
   "exercise": "Audit",
-  "public": ["Toy world: every number is 'prime'"],
+  "public": [
+    "Toy world: every number is 'prime'"
+  ],
   "predict": [
-    {"test": "Toy world: the 'primes' are 2 and 3", "statement": "With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'."},
-    {"test": "Your fakePrime: the Prover's IsPrime accepts it", "statement": "The Prover's `IsPrime` accepts some number that is not prime."}
+    {
+      "test": "Toy world: the 'primes' are 2 and 3",
+      "statement": "With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'."
+    },
+    {
+      "test": "Your fakePrime: the Prover's IsPrime accepts it",
+      "statement": "The Prover's `IsPrime` accepts some number that is not prime."
+    }
   ],
   "questions": [
-    {"answer": "q1", "text": "Why does Lean accept the recursive call `digitSum (n / 10)`?",
-     "choices": ["it calls itself on `n - 1`, like `fac` in level 22", "`termination_by n` and `decreasing_by` show that `n / 10 < n` in that branch", "Lean evaluates `digitSum` on every number first"]},
-    {"answer": "q2", "text": "True or false: `digitSum 1234 = 10`."}
+    {
+      "answer": "q1",
+      "text": "True or false: `{p : ℕ | p.Prime}.Infinite` and `∀ n, ∃ p, n ≤ p ∧ p.Prime` are equivalent: each implies the other."
+    }
   ],
   "checks": [
-    {"lean": "#check (L23.Unbounded : (ℕ → Prop) → Prop)\n#check (L23.smallWorld : ℕ → Prop)\n#check (L23.fakePrime : ℕ)\n#check (L23.q1 : Fin 3)\n#check (L23.q2 : Bool)",
-     "message": "Keep the names and types: `Unbounded : (ℕ → Prop) → Prop`, `smallWorld : ℕ → Prop`, `fakePrime : ℕ`, and the answer lines."}
+    {
+      "lean": "#check (L23.Unbounded : (ℕ → Prop) → Prop)\n#check (L23.smallWorld : ℕ → Prop)\n#check (L23.fakePrime : ℕ)\n#check (L23.q1 : Bool)",
+      "message": "Keep the names and types: `Unbounded : (ℕ → Prop) → Prop`, `smallWorld : ℕ → Prop`, `fakePrime : ℕ`, and the answer line `q1 : Bool`."
+    }
   ],
   "hints": [
-    {"match": "every number is 'prime'", "steps": ["Is your statement `∀ n, ∃ p, …` or `∃ p, ∀ n, …`?"],
-     "hint": "`∀ n, ∃ p, n < p ∧ P p`: for every bound, a bigger 'prime'."},
-    {"match": "nothing is 'prime'", "steps": ["Did you combine `P p` and the bound with `→` under `∃`?"],
-     "hint": "`∃ p, P p → n < p` is true for every `P` (take any `p` that is not 'prime'). Under `∃`, use `∧`."},
-    {"match": "2 and 3", "steps": ["For every `n` there is a 'prime' different from `n`: is that infinitely many?"],
-     "hint": "`p ≠ n` only needs two 'primes'. Ask for `n < p` (or `n ≤ p`)."},
-    {"match": "odd numbers", "hint": "Odd numbers go on forever: `2 n + 1` is odd and bigger than `n`."},
-    {"match": "Your world", "steps": ["How many 'primes' does a world need so that every `n` has a 'prime' different from it?"],
-     "hint": "`fun p => p = 2 ∨ p = 3`."},
-    {"match": "fakePrime", "steps": ["Try the borders: `0`, `1`, `2`. Which divisors does `1` have?"],
-     "hint": "`1`: its only divisor is `1`, but `Nat.Prime` asks for `2 ≤ p`."},
-    {"match": "euclid says", "hint": "`statement euclid : ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p`."},
-    {"match": "euclid_mod4", "hint": "`statement euclid_mod4 : ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3`."},
-    {"match": "Question 1", "hint": "The call is on `n / 10`, not `n - 1`. That's what the `termination_by` and `decreasing_by` lines are for."},
-    {"match": "Question 2", "hint": "`4 + 3 + 2 + 1`."}
+    {
+      "match": "every number is 'prime'",
+      "steps": [
+        "Is your statement `∀ n, ∃ p, …` or `∃ p, ∀ n, …`?"
+      ],
+      "hint": "`∀ n, ∃ p, n < p ∧ P p`: for every bound, a bigger 'prime'."
+    },
+    {
+      "match": "nothing is 'prime'",
+      "steps": [
+        "Did you combine `P p` and the bound with `→` under `∃`?"
+      ],
+      "hint": "`∃ p, P p → n < p` is true for every `P` (take any `p` that is not 'prime'). Under `∃`, use `∧`."
+    },
+    {
+      "match": "2 and 3",
+      "steps": [
+        "For every `n` there is a 'prime' different from `n`: is that infinitely many?"
+      ],
+      "hint": "`p ≠ n` only needs two 'primes'. Ask for `n < p` (or `n ≤ p`)."
+    },
+    {
+      "match": "odd numbers",
+      "hint": "Odd numbers go on forever: `2 n + 1` is odd and bigger than `n`."
+    },
+    {
+      "match": "Your world",
+      "steps": [
+        "How many 'primes' does a world need so that every `n` has a 'prime' different from it?",
+        "Keep the rule short, built from `=` and `∨`, so the referee can check it number by number."
+      ],
+      "hint": "`fun p => p = 2 ∨ p = 3`."
+    },
+    {
+      "match": "fakePrime",
+      "steps": [
+        "Try the borders: `0`, `1`, `2`. Which divisors does `1` have?"
+      ],
+      "hint": "`1`: its only divisor is `1`, but `Nat.Prime` asks for `2 ≤ p`."
+    },
+    {
+      "match": "euclid says",
+      "hint": "`statement euclid : ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p`."
+    },
+    {
+      "match": "euclid_mod4",
+      "hint": "`statement euclid_mod4 : ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3`."
+    },
+    {
+      "match": "Question 1",
+      "hint": "A set of naturals is infinite exactly when it has no upper bound: for every `n`, some member is at least `n`."
+    }
   ]
 }

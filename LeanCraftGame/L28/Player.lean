@@ -10,7 +10,7 @@ A **group** is a set with an associative product, an element `one` with
 symmetries of a triangle: a reflection followed by a rotation differs from the rotation
 followed by the reflection.
 
-Like `StandardTwoSimplex` in level 28, an algebraic structure has the operations and the
+Like `StandardTwoSimplex` in {{level:structures}}, an algebraic structure has the operations and the
 axioms as fields. Here is a monoid (a group without inverses):
 
 ```lean
@@ -30,6 +30,20 @@ identity with left inverses does give a group. Mixed sides don't.
 
 So ask of any axioms: do they allow **junk models**? Look for a small model that satisfies
 them and breaks a property every group has.
+
+:::more Mathlib's group axioms
+Mathlib's `Group G` asks for `mul_assoc`, `one_mul`, `mul_one` and `inv_mul_cancel`
+(`a⁻¹ * a = 1`), plus some data fields for powers and division that have default values.
+Fewer axioms suffice when they are on the same side: `Group.ofLeftAxioms` builds a group
+from associativity, a left identity `1 * a = a` and a left inverse `a⁻¹ * a = 1`. Sam's
+version mixes the sides, and that is the whole bug.
+:::
+
+:::more Proof irrelevance
+Two proofs of the same proposition are equal in Lean, by definition. So two models of
+`Group'` with the same `mul`, `one` and `inv` are equal, whatever proofs of the axioms they
+carry. Only the data distinguish models, which is why Part A asks for the data only.
+:::
 -/
 import Mathlib.Tactic
 

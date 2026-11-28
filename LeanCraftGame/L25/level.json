@@ -1,27 +1,32 @@
 {
   "slug": "big-operators",
   "world": "Counting",
-  "title": "Big operators and counting",
-  "skill": "sums and products",
+  "title": "Big operators and casts",
+  "skill": "sums and casts",
   "exercise": "Write",
   "predict": [
-    {"test": "∏ i ∈ Finset.range 4, i is 0", "statement": "`∏ i ∈ Finset.range 4, i = 0`"},
-    {"test": "the empty product ∏ i ∈ Finset.range 0, i is 1", "statement": "`∏ i ∈ Finset.range 0, i = 1` (a product of nothing)"}
+    {"test": "Sam's samH 3 is 1", "statement": "Sam's `samH 3 = 1`"}
   ],
-  "public": ["gauss 4 = 10", "fact 5 = 120", "pairsLt 4 = 6"],
+  "public": ["H 3 = 11/6", "pairsLt 4 = 6"],
+  "questions": [
+    {"answer": "q1", "text": "In `statement s (n : ℕ) : ∑ i ∈ Finset.range n, (i : ℝ) = n * (n - 1) / 2`, what does Lean read for `n - 1`?",
+     "choices": ["`↑n - 1`: a subtraction in ℝ", "`↑(n - 1)`: a subtraction in ℕ, then a cast", "nothing: mixing ℕ and ℝ is an error", "`n - 1` in ℕ, and the whole right side stays in ℕ"]}
+  ],
   "checks": [
-    {"lean": "#check (L25.gauss : ℕ → ℕ)\n#check (L25.fact : ℕ → ℕ)\n#check (L25.pairsLt : ℕ → ℕ)\n#check (L25.gauss_formula : Prop)\n#check (L25.nicomachus : Prop)",
-     "message": "Keep the names and types: `gauss`, `fact`, `pairsLt : ℕ → ℕ`, and the two statements."}
+    {"lean": "#check (L25.H : ℕ → ℚ)\n#check (L25.pairsLt : ℕ → ℕ)\n#check (L25.gauss_formula : Prop)\n#check (L25.odd_sum : Prop)\n#check (L25.q1 : Fin 4)",
+     "message": "Keep the names and types: `H : ℕ → ℚ`, `pairsLt : ℕ → ℕ`, the two statements and the answer line."}
   ],
   "hints": [
-    {"match": "gauss 4", "steps": ["Is `n` itself in `Finset.range n`?"], "hint": "`∑ i ∈ Finset.range (n + 1), i`."},
-    {"match": "gauss 100", "hint": "`∑ i ∈ Finset.range (n + 1), i`."},
-    {"match": "fact", "steps": ["What is `∏ i ∈ Finset.range n, i` when the range contains 0?"],
-     "hint": "`∏ i ∈ Finset.Icc 1 n, i`, or `∏ i ∈ Finset.range n, (i + 1)`."},
-    {"match": "pairsLt", "steps": ["Build all pairs with `Finset.range n ×ˢ Finset.range n`, then keep the right ones with `filter`, then count with `card`."],
-     "hint": "`((Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 < p.2)).card`."},
-    {"match": "gauss_formula", "steps": ["The variable `n` goes before the colon: `statement gauss_formula (n : ℕ) : …`."],
+    {"match": "samH", "hint": "Sam's sum is computed in ℕ, where `1 / 2 = 0` and `1 / 3 = 0`: `1 + 0 + 0 = 1`, then cast to ℚ."},
+    {"match": "H 1", "steps": ["Does your index start at 1? Is `n` itself included?"], "hint": "`∑ i ∈ Finset.Icc 1 n, (1 / i : ℚ)`."},
+    {"match": "H 3", "steps": ["Is each term computed in ℚ, or in ℕ and then cast? Does the index run from 1 to `n`?"], "hint": "`∑ i ∈ Finset.Icc 1 n, (1 / i : ℚ)`."},
+    {"match": "H 4", "hint": "`∑ i ∈ Finset.Icc 1 n, (1 / i : ℚ)`."},
+    {"match": "pairsLt", "steps": ["Build all pairs with `Finset.range n ×ˢ Finset.range n`, keep the right ones with `filter`, then count with `card`."],
+     "hint": "`((Finset.range n ×ˢ Finset.range n).filter (fun p => p.1 < p.2)).card`, or `(Finset.powersetCard 2 (Finset.range n)).card`."},
+    {"match": "gauss_formula", "steps": ["Is `n` itself in `Finset.range n`?"],
      "hint": "`statement gauss_formula (n : ℕ) : ∑ i ∈ Finset.range (n + 1), i = n * (n + 1) / 2`."},
-    {"match": "nicomachus", "hint": "`statement nicomachus (n : ℕ) : ∑ i ∈ Finset.range (n + 1), i ^ 3 = (∑ i ∈ Finset.range (n + 1), i) ^ 2`: brackets around the second sum before squaring."}
+    {"match": "odd_sum", "steps": ["Without a type ascription, which type does Lean give `2 * i - 1`? What is `2 * 0 - 1` there?", "An ascription on the whole sum, `(∑ … : ℕ)`, comes too late. Put `: ℤ` where the subtraction happens."],
+     "hint": "`statement odd_sum (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i - 1 : ℤ) = n ^ 2 - 2 * n`."},
+    {"match": "Question 1", "hint": "The ascription `(i : ℝ)` makes the equation one between reals. Lean then elaborates `n * (n - 1) / 2` in ℝ and puts the casts on the variables: `↑n * (↑n - 1) / 2`."}
   ]
 }

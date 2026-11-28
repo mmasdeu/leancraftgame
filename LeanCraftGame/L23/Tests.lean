@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 23: Infinitely many primes. -/
+/- Hidden test battery: Infinitely many primes. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L23.Player
 
@@ -14,7 +14,6 @@ end L23Ref
 #no_sorry L23.euclid
 #no_sorry L23.euclid_mod4
 #no_sorry q1
-#no_sorry q2
 #level_start "Infinitely many primes"
 
 #expect_true "Toy world: every number is 'prime'" unfolding Unbounded : Unbounded (fun _ => True)
@@ -37,7 +36,6 @@ end L23Ref
   using Nat.exists_infinite_primes
 #expect_equiv "euclid_mod4 says: for every n, a prime p ≥ n with p % 4 = 3" :
   L23.euclid_mod4 ↔ ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3
-#expect_choice "Question 1: why Lean accepts the recursion of `digitSum`" : q1 = 1
-#expect_choice "Question 2: `digitSum 1234 = 10`?" : q2 = true
+#expect_choice "Question 1: is `{p | p.Prime}.Infinite` the same as Euclid's form?" : q1 = true
 
 #level_report

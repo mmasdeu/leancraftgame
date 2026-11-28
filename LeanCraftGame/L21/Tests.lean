@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 21: Irrational roots. -/
+/- Hidden test battery: Casts in statements: irrational roots. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L21.Player
 
@@ -14,6 +14,9 @@ theorem L21Ref.sqrt2_nat : ∀ m n : ℕ, Nat.Coprime m n → m ^ 2 ≠ 2 * n ^ 
   rw [hc] at this
   omega
 
+theorem L21Ref.ratio_lt : ∀ n : ℕ, (n : ℝ) / (n + 1) < 1 := fun n => by
+  rw [div_lt_one (by positivity)]; linarith
+
 theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
   fun ⟨q, hq⟩ => irrational_sqrt_two ⟨q, hq⟩
 
@@ -21,7 +24,8 @@ theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
 #no_sorry L21.no_rat_sqrt
 #no_sorry L21.sqrt2_nat
 #no_sorry L21.prime_sqrt
-#level_start "Irrational roots"
+#no_sorry L21.ratio_lt
+#level_start "Casts in statements: irrational roots"
 
 #expect_type "irr_sqrt2 is a proposition" : L21.irr_sqrt2 : Prop
 #expect_equiv "irr_sqrt2 says √2 is irrational" :
@@ -35,5 +39,8 @@ theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
   using L21Ref.sqrt2_nat
 #expect_equiv "prime_sqrt says m² ≠ p n² for n ≠ 0 and p prime" :
   L21.prime_sqrt ↔ ∀ {m n p : ℕ}, n ≠ 0 → p.Prime → m ^ 2 ≠ p * n ^ 2
+#expect_equiv "ratio_lt says n / (n + 1) < 1, divided in ℝ" :
+  L21.ratio_lt ↔ ∀ n : ℕ, (n : ℝ) / (n + 1) < 1
+  using L21Ref.ratio_lt
 
 #level_report

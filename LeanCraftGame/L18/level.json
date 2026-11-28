@@ -7,17 +7,17 @@
   "public": ["Inj (n + 1)", "Surj of the identity"],
   "predict": [
     {"test": "Surj (n - 1)", "statement": "`fun n : ℕ => n - 1` is surjective."},
-    {"test": "Inj (n - 1)", "statement": "`fun n : ℕ => n - 1` is injective."}
+    {"test": "not Inj (n - 1)", "statement": "`fun n : ℕ => n - 1` is injective."}
   ],
   "questions": [
     {"answer": "q1", "text": "Why does `Function.invFun` have the argument `[Nonempty α]`?",
      "choices": ["for `y` outside the range of `f`, `invFun f y` must still return an element of `α`", "because `f` must be injective", "so that Lean can compute `invFun f`"]},
     {"answer": "q2", "text": "True or false: `Function.LeftInverse (Function.invFun f) f` holds for every `f : α → β` (with `α` nonempty)."},
-    {"answer": "q3", "text": "What does `Set.InjOn f s` say?",
-     "choices": ["`f` sends `s` into `s`", "`s` is the image of `f`", "two points of `s` with the same image under `f` are equal"]}
+    {"answer": "q3", "text": "You have `hf : Function.Injective f` and `h : f 3 = f 5`. What is `hf h`?",
+     "choices": ["a proof of `3 = 5`", "an error: `hf` needs `3` and `5` first, as in `hf 3 5 h`", "a proof of `f 3 = f 5`", "a function still waiting for `a₁` and `a₂`"]}
   ],
   "checks": [
-    {"lean": "#check (L18.Inj : (ℕ → ℕ) → Prop)\n#check (L18.Surj : (ℕ → ℕ) → Prop)\n#check (L18.pred' : ℕ → ℕ)\n#check (L18.q1 : Fin 3)\n#check (L18.q2 : Bool)\n#check (L18.q3 : Fin 3)",
+    {"lean": "#check (L18.Inj : (ℕ → ℕ) → Prop)\n#check (L18.Surj : (ℕ → ℕ) → Prop)\n#check (L18.pred' : ℕ → ℕ)\n#check (L18.q1 : Fin 3)\n#check (L18.q2 : Bool)\n#check (L18.q3 : Fin 4)",
      "message": "Keep the names and types: `Inj`, `Surj : (ℕ → ℕ) → Prop`, `pred' : ℕ → ℕ`, and the three answer lines."}
   ],
   "hints": [
@@ -29,8 +29,12 @@
     {"match": "Surj", "steps": ["\"Every output is hit\": which quantifier comes first, the one over outputs or over inputs?"],
      "hint": "`∀ b, ∃ a, f a = b`."},
     {"match": "pred'", "hint": "`fun n => n - 1`: then `pred' (n + 1) = n`."},
+    {"match": "schroeder_bernstein", "steps": ["Which variables are types? Declare them with `Type*`, then the two functions, then the two hypotheses.", "The conclusion: `∃ h : α → β, …`, with Mathlib's word for a bijection."],
+     "hint": "`statement schroeder_bernstein {α β : Type*} (f : α → β) (g : β → α) (hf : Function.Injective f) (hg : Function.Injective g) : ∃ h : α → β, Function.Bijective h`."},
+    {"match": "sq_injOn", "steps": ["Squaring is not injective on all of ℝ: `(-1) ^ 2 = 1 ^ 2`. Which Mathlib definition restricts injectivity to a set?", "`[0, ∞)` is `Set.Ici 0`."],
+     "hint": "`statement sq_injOn : Set.InjOn (fun x : ℝ => x ^ 2) (Set.Ici 0)`."},
     {"match": "Question 1", "hint": "What should `invFun f y` be when no `x` has `f x = y`?"},
     {"match": "Question 2", "hint": "If `f` is constant, can any `g` satisfy `g (f x) = x` for all `x`?"},
-    {"match": "Question 3", "hint": "It's injectivity, restricted to the points of `s`."}
+    {"match": "Question 3", "hint": "The brackets `⦃a₁ a₂⦄` are strict implicit: Lean fills them from the type of `h`."}
   ]
 }

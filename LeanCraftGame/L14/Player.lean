@@ -26,10 +26,11 @@ Obvious examples like `fun _ ↦ 0` and `fun n ↦ n` catch little. Aim at the b
 * a sequence that converges even though it lacks a property people confuse with
   convergence (it isn't monotone, or isn't always positive);
 * a sequence that doesn't converge even though it has such a property (it keeps coming
-  back near `0`, or stays small, or stays below every `ε` but on the wrong side).
+  back near `0`, or stays small, or has every term below every `ε > 0` without coming
+  close to `0`: think about signs).
 
 The referee computes, so use sequences that are eventually constant or alternate, like
-Sam's `late` and `blink` from level 12 (`fun n ↦ if n < 5 then 7 else 0` and
+Sam's `late` and `blink` from {{level:convergence}} (`fun n ↦ if n < 5 then 7 else 0` and
 `fun n ↦ if n % 2 = 0 then 0 else 1`), with small numbers (`1`, `2`, `1/2`, `-1`). Write
 them out in full: the template doesn't know `late` and `blink`.
 
@@ -38,7 +39,25 @@ them out in full: the template doesn't know `late` and `blink`.
 Fill in the four sequences so that every mutant is caught. The report says how many
 mutants there are. A ❌ on a mutant means the referee proved that your four sequences
 can't tell it apart from the right definition, and it shows that mutant. The run stops
-at the first one that survives.
+at the first mutant your tests miss, so fix that one and run again.
+
+:::more Mutation testing
+A test suite is only as good as the wrong programs it rejects. Mutation testing makes
+small changes to the right code (drop a hypothesis, swap two quantifiers, flip `<` and
+`≤`) and checks that some test fails on each. The same idea audits a formalization: write
+the likely wrong versions of a definition and ask which of your examples tells them
+apart. A definition with no example that separates it from a plausible mutant has not
+really been checked.
+:::
+
+:::more Sanity checks in your own Lean
+In your own files, test a new definition on examples before stating theorems with it:
+`example : ConvergesTo0 (fun _ ↦ 0) := by …` and `example : ¬ ConvergesTo0 (fun _ ↦ 1) :=
+by …`. Two kinds help. A **sanity check** is a statement that should hold (it catches a
+definition that is too strong), an **anti-theorem** one that should fail (it catches a
+definition that is too weak). For finite or numerical facts, `decide` and `norm_num`
+often close them at once.
+:::
 -/
 namespace L14
 

@@ -1,56 +1,37 @@
 {
   "slug": "recursion",
   "world": "Number Theory and Recursion",
-  "title": "Recursion and induction",
+  "title": "Recursion, pattern matching, inductive types",
   "skill": "recursion",
   "exercise": "Write",
-  "public": [
-    "fac 5 = 120",
-    "fib 10 = 55",
-    "collatz 6 = 3"
-  ],
+  "public": ["fib 10 = 55", "collatz 6 = 3", "the balanced tree with 3 nodes has height 2"],
   "predict": [
-    {
-      "test": "fib 1 = 1 and fib 2 = 1",
-      "statement": "With `fib 0 = 0`, `fib 1 = 1`, `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`."
-    },
-    {
-      "test": "fac 0 = 1",
-      "statement": "`fac 0 = 1` (the empty product)."
-    }
+    {"test": "a single node has height 1", "statement": "`height (node empty empty) = 1`"},
+    {"test": "fib 1 = 1 and fib 2 = 1", "statement": "With `fib 0 = 0`, `fib 1 = 1` and `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`."}
+  ],
+  "questions": [
+    {"answer": "q1", "text": "Why does Lean accept the recursive call `digitSum (n / 10)`?",
+     "choices": ["it calls itself one step down, like `fib`", "`termination_by n` names a quantity, and `decreasing_by` proves `n / 10 < n` in the branch where the call happens", "Lean evaluates `digitSum` on every number first"]},
+    {"answer": "q2", "text": "Sam writes `def halve (n : ℕ) : ℕ := halve (n / 2) + 1` with `termination_by n`. Lean rejects it. Why?",
+     "choices": ["`n / 2 < n` fails at `n = 0` (in ℕ, `0 / 2 = 0`), so the call need not get smaller", "a recursive call may not contain a division", "a recursive definition must use pattern matching"]}
   ],
   "checks": [
-    {
-      "lean": "#check (L22.fac : ℕ → ℕ)\n#check (L22.fib : ℕ → ℕ)\n#check (L22.sumTo : ℕ → ℕ)\n#check (L22.collatz : ℕ → ℕ)",
-      "message": "Keep `fac`, `fib`, `sumTo` and `collatz : ℕ → ℕ`."
-    }
+    {"lean": "#check (L22.fib : ℕ → ℕ)\n#check (L22.collatz : ℕ → ℕ)\n#check (L22.height : L22.BinTree → ℕ)\n#check (L22.mirror : L22.BinTree → L22.BinTree)\n#check (L22.tn : ℕ)\n#check (L22.tree : L22.BinTree)\n#check (L22.BinTree.node : L22.BinTree → L22.BinTree → L22.BinTree)\n#check (L22.q1 : Fin 3)\n#check (L22.q2 : Fin 3)",
+     "message": "Keep `BinTree` as given, and the names and types of the template."}
   ],
   "hints": [
-    {
-      "match": "fac",
-      "steps": [
-        "What is the empty product? Every `fac n` is built from `fac 0`."
-      ],
-      "hint": "`| 0 => 1` and `| n + 1 => (n + 1) * fac n`."
-    },
-    {
-      "match": "fib",
-      "hint": "`| 0 => 0`, `| 1 => 1`, `| n + 2 => fib n + fib (n + 1)`."
-    },
-    {
-      "match": "sumTo",
-      "hint": "`| 0 => 0` and `| n + 1 => sumTo n + (n + 1)`."
-    },
-    {
-      "match": "collatz",
-      "hint": "`if n % 2 = 0 then n / 2 else 3 * n + 1`."
-    },
-    {
-      "match": "fac_ge",
-      "steps": [
-        "Check your statement at `n = 1` and `n = 2`."
-      ],
-      "hint": "`statement fac_ge (n : ℕ) : 2 ^ (n - 1) ≤ Nat.factorial n`."
-    }
+    {"match": "fib", "steps": ["`fib 0 = 0` and `fib 1 = 1` are the two starting values. Each later one is the sum of the two before."],
+     "hint": "`| 0 => 0`, `| 1 => 1`, `| n + 2 => fib n + fib (n + 1)`."},
+    {"match": "collatz", "hint": "`if n % 2 = 0 then n / 2 else 3 * n + 1`."},
+    {"match": "height", "steps": ["The height of `node l r` is one more than the larger of two numbers. Which?"],
+     "hint": "`| empty => 0` and `| node l r => max (height l) (height r) + 1`."},
+    {"match": "mirror", "steps": ["Swapping `l` and `r` at the top is not enough: the subtrees must be mirrored too."],
+     "hint": "`| empty => empty` and `| node l r => node (mirror r) (mirror l)`."},
+    {"match": "triangle", "steps": ["Compute `triangle 1` and `triangle 2` from Sam's two lines. Which term does the `n + 1` line add?"],
+     "hint": "Any `tn ≥ 1` works: `triangle 1 = triangle 0 + 0 = 0`, but `1 + ⋯ + 1 = 1`. At `0` both are `0`."},
+    {"match": "size", "steps": ["On the empty tree Sam's `size` is right. What about a tree with one node?"],
+     "hint": "`node empty empty`: Sam's `size` gives `0`; the right answer is `1`."},
+    {"match": "Question 1", "hint": "The call is on `n / 10`, not on `n - 1`. That's what the `termination_by` and `decreasing_by` lines are for."},
+    {"match": "Question 2", "hint": "What is `0 / 2` in ℕ? Is it smaller than `0`?"}
   ]
 }

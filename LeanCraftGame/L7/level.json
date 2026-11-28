@@ -1,43 +1,18 @@
 {
   "slug": "stating-theorems",
   "world": "Statements",
-  "title": "Stating theorems",
+  "title": "Stating theorems from a paper",
   "skill": "writing statements",
   "exercise": "Write",
-  "public": "all",
+  "public": ["√(ab) ≤ (a + b) / 2 for all reals"],
   "hintsAfter": 1,
-  "hints": [
-    {
-      "match": "sq_add",
-      "hint": "`statement sq_add (a b : ℝ) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2`."
-    },
-    {
-      "match": "two_mul_le",
-      "steps": [
-        "Which side is the smaller one? `≤` reads \"is at most\"."
-      ],
-      "hint": "`statement two_mul_le (a b : ℝ) : 2 * a * b ≤ a ^ 2 + b ^ 2`."
-    },
-    {
-      "match": "abs_mul_le",
-      "steps": [
-        "Did you divide the whole sum by 2, or only `b ^ 2`?"
-      ],
-      "hint": "`statement abs_mul_le (a b : ℝ) : |a * b| ≤ (a ^ 2 + b ^ 2) / 2`."
-    },
-    {
-      "match": "min_comm'",
-      "hint": "`statement min_comm' (a b : ℝ) : min a b = min b a`."
-    },
-    {
-      "match": "max_assoc'",
-      "hint": "`statement max_assoc' (a b c : ℝ) : max a (max b c) = max (max a b) c`."
-    }
-  ],
   "predict": [
-    {
-      "test": "(a + b)² = a² + b² for all reals",
-      "statement": "For all reals `a` and `b`, `(a + b) ^ 2 = a ^ 2 + b ^ 2`."
-    }
+    {"test": "√(ab) ≤ (a + b) / 2 for all reals", "statement": "For all reals `a` and `b`, `√(a * b) ≤ (a + b) / 2`."}
+  ],
+  "hints": [
+    {"match": "amgm", "steps": ["Which reals did the paper allow? Try `a = b = -1` on your statement.", "`√a * b` is `(√a) * b`."], "hint": "`statement amgm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : √(a * b) ≤ (a + b) / 2`."},
+    {"match": "bernoulli", "steps": ["Which variable is a natural number, and which is real?", "Did you keep the hypothesis `x ≥ -1`? Try `x = -4`, `n = 3`."], "hint": "`statement bernoulli (x : ℝ) (n : ℕ) (hx : -1 ≤ x) : (1 + x) ^ n ≥ 1 + n * x`."},
+    {"match": "abs_lt'", "steps": ["\"Strictly between\" is two strict inequalities. Must both hold, or one?"], "hint": "`statement abs_lt' (x y : ℝ) : |x| < y ↔ -y < x ∧ x < y`."},
+    {"match": "abs_add_lt", "steps": ["Which single inequality says that `a` and `b` are nonzero with opposite signs?", "Try `a = 0`: is your hypothesis still true? Is the conclusion?"], "hint": "`statement abs_add_lt (a b : ℝ) (h : a * b < 0) : |a + b| < |a| + |b|`."}
   ]
 }

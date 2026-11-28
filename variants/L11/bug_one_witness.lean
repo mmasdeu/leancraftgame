@@ -1,7 +1,8 @@
-def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnLb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, a ≤ f x
-def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a, FnUb f a
-def FnHasLb (f : ℝ → ℝ) : Prop := ∃ a, ∀ x, a ≤ f x
-def bound : ℝ := 3
-def root : ℝ := 2
 def TakesBothSigns (f : ℝ → ℝ) : Prop := ∃ x, f x > 0 ∧ f x < 0
+def HasZeroIn (f : ℝ → ℝ) (a b : ℝ) : Prop := ∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0
+def HasUniqueZero (f : ℝ → ℝ) : Prop := ∃! x, f x = 0
+def q1 : Bool := false
+def q2 : Bool := false
+def q3 : Bool := false
+def q4 : Bool := true
+def q5 : Bool := true

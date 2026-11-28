@@ -5,22 +5,91 @@
   "skill": "writing definitions",
   "exercise": "Write",
   "predict": [
-    {"test": "(x - y)² is not a metric", "statement": "`(x - y) ^ 2` is a distance on the points 0, 1, 2, 3."},
-    {"test": "the zero distance is not a metric", "statement": "The distance that is always `0` is a metric."}
+    {
+      "test": "(x - y)² is not a metric",
+      "statement": "`(x - y) ^ 2` is a distance on the points 0, 1, 2, 3."
+    },
+    {
+      "test": "the zero distance is not a metric",
+      "statement": "The distance that is always `0` is a metric."
+    }
   ],
-  "public": ["|x - y| on {0, 1, 2, 3} is a metric", "x - y is not a metric"],
+  "public": [
+    "|x - y| on {0, 1, 2, 3} is a metric",
+    "x - y is not a metric"
+  ],
   "checks": [
-    {"lean": "#check fun (α : Type) (d : α → α → ℤ) => L38.Metric'.mk d", "message": "`Metric'` needs the field `dist : α → α → ℤ` first, then your axioms."},
-    {"lean": "#check (L38.UnifCont : (ℝ → ℝ) → Prop)", "message": "Keep `UnifCont : (ℝ → ℝ) → Prop`."}
+    {
+      "lean": "#check fun (α : Type) (d : α → α → ℤ) => L38.Metric'.mk d",
+      "message": "`Metric'` needs the field `dist : α → α → ℤ` first, then your axioms."
+    },
+    {
+      "lean": "#check (L38.q1 : Fin 4)\n#check (L38.q2 : Fin 3)",
+      "message": "Keep the answer lines `q1 : Fin 4` and `q2 : Fin 3`."
+    }
   ],
   "hints": [
-    {"match": "x - y is not", "steps": ["What is the distance from 0 to 1, and from 1 to 0?"], "hint": "A distance is symmetric: add `symm : ∀ a b, dist a b = dist b a`, or ask that it be nonnegative."},
-    {"match": "(x - y)²", "steps": ["Compare the distance from 0 to 2 with the distances 0 to 1 and 1 to 2."], "hint": "`4 > 1 + 1`: add the triangle inequality `∀ a b c, dist a c ≤ dist a b + dist b c`."},
-    {"match": "zero distance", "steps": ["Which axiom says that different points are at a positive distance?"], "hint": "Add `eq_zero : ∀ a b, dist a b = 0 ↔ a = b`."},
-    {"match": "constant distance 1", "hint": "The distance from a point to itself must be `0`: `∀ a b, dist a b = 0 ↔ a = b`."},
-    {"match": "one-way", "hint": "Going from 3 to 0 costs twice as much as from 0 to 3. Symmetry rules it out."},
-    {"match": "is a metric", "hint": "A real metric breaks one of your axioms, and the report names it. Is that axiom true for `|x - y|`? Watch the direction of `≤` in the triangle inequality."},
-    {"match": "UnifCont", "steps": ["The order: `∀ ε > 0`, then `∃ δ > 0`, then `∀ x y`. Where does pointwise continuity put `∀ x`?"],
-     "hint": "`∀ ε > 0, ∃ δ > 0, ∀ x y, dist x y < δ → dist (f x) (f y) < ε`."}
+    {
+      "match": "x - y is not",
+      "steps": [
+        "What is the distance from 0 to 1, and from 1 to 0?"
+      ],
+      "hint": "A distance is symmetric: add `symm : ∀ a b, dist a b = dist b a`, or ask that it be nonnegative."
+    },
+    {
+      "match": "(x - y)²",
+      "steps": [
+        "Compare the distance from 0 to 2 with the distances 0 to 1 and 1 to 2."
+      ],
+      "hint": "`4 > 1 + 1`: add the triangle inequality `∀ a b c, dist a c ≤ dist a b + dist b c`."
+    },
+    {
+      "match": "zero distance",
+      "steps": [
+        "Which axiom says that different points are at a positive distance?"
+      ],
+      "hint": "Add `eq_zero : ∀ a b, dist a b = 0 ↔ a = b`."
+    },
+    {
+      "match": "constant distance 1",
+      "hint": "The distance from a point to itself must be `0`: `∀ a b, dist a b = 0 ↔ a = b`."
+    },
+    {
+      "match": "one-way",
+      "hint": "Going from 3 to 0 costs twice as much as from 0 to 3. Symmetry rules it out."
+    },
+    {
+      "match": "is a metric",
+      "hint": "A real metric breaks one of your axioms, and the report names it. Is that axiom true for `|x - y|`? Watch the direction of `≤` in the triangle inequality."
+    },
+    {
+      "match": "Question 1",
+      "hint": "`#check @Prod.dist_eq`: the distance on a product is not the Euclidean one."
+    },
+    {
+      "match": "Question 2",
+      "hint": "`Nat.dist_eq` says `dist x y = |(x : ℝ) - y|`: the subtraction happens in ℝ."
+    }
+  ],
+  "questions": [
+    {
+      "answer": "q1",
+      "text": "In Mathlib, what is `dist ((0 : ℝ), (0 : ℝ)) (3, 4)`?",
+      "choices": [
+        "`5`",
+        "`7`",
+        "`4`",
+        "nothing: Lean finds no `dist` on `ℝ × ℝ`"
+      ]
+    },
+    {
+      "answer": "q2",
+      "text": "In Mathlib, what is `dist (2 : ℕ) 5`?",
+      "choices": [
+        "`0`, because `2 - 5 = 0` in ℕ",
+        "`3`",
+        "nothing: Lean finds no `dist` on ℕ"
+      ]
+    }
   ]
 }

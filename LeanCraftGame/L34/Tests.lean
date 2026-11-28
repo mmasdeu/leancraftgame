@@ -1,11 +1,17 @@
-/- Hidden test battery for Level 37: Rings, ideals, polynomials. -/
+/- Hidden test battery: Rings, ideals, polynomials. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L34.Player
 
+open Polynomial
+
 #no_sorry L34.I
 #no_sorry L34.p
-#no_sorry L34.inv3
-#no_sorry L34.crt
+#no_sorry L34.q
+#no_sorry L34.roots_le
+#no_sorry L34.q1
+#no_sorry L34.q2
+#no_sorry L34.q3
+#no_sorry L34.q4
 
 -- The referee's normalisation would unfold `x ∈ Ideal.span s` into statements about sets:
 -- membership in the player's ideal hides behind an irreducible name, and simp rewrites it
@@ -16,17 +22,21 @@ attribute [simp] Ideal.mem_span_singleton L34.I
 
 #level_start "Rings, ideals, polynomials"
 
+#expect_choice "Question 1: `Ideal.span {4, 6}` in ℤ" : L34.q1 = 0
+#expect_choice "Question 2: `ZMod 0`" : L34.q2 = 0
+#expect_choice "Question 3: roots with multiplicity" : L34.q3 = 2
+#expect_choice "Question 4: the degree of the zero polynomial" : L34.q4 = 2
+
 #expect_true "24 is in I" : InI 24
 #expect_true "-36 is in I" : InI (-36)
 #expect_false "6 is in I" : InI 6
 #expect_false "4 is in I" : InI 4
-#expect_true "p (2) = 0" unfolding L34.p : L34.p.eval 2 = 0
-#expect_true "p (3) = 0" unfolding L34.p : L34.p.eval 3 = 0
-#expect_true "p (0) = 6" unfolding L34.p : L34.p.eval 0 = 6
-#expect_true "p (1) = 2" unfolding L34.p : L34.p.eval 1 = 2
-#expect_true "3 * inv3 = 1 in ZMod 7" unfolding L34.inv3 : 3 * L34.inv3 = 1
-#expect_equiv "crt: coprime moduli split ZMod (m * n)" :
-  L34.crt ↔ ∀ m n : ℕ, Nat.Coprime m n → Nonempty (ZMod (m * n) ≃+* ZMod m × ZMod n)
-  using fun m n h => ⟨ZMod.chineseRemainder h⟩
+#expect_true "Sam's claim fails: (p * q).natDegree ≠ p.natDegree + q.natDegree" unfolding L34.p L34.q :
+  (L34.p * L34.q).natDegree ≠ L34.p.natDegree + L34.q.natDegree
+#expect_true "In Mathlib, natDegree (C 5) = natDegree 0" :
+  (C 5 : ℤ[X]).natDegree = (0 : ℤ[X]).natDegree
+#expect_equiv "roots_le: at most natDegree roots, over any integral domain" :
+  L34.roots_le ↔ ∀ {R : Type} [CommRing R] [IsDomain R] (p : R[X]), p.roots.card ≤ p.natDegree
+  using fun p => Polynomial.card_roots' p
 
 #level_report

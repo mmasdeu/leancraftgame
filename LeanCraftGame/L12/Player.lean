@@ -1,51 +1,87 @@
 /-
 # ¬ and the order of quantifiers
 
-*When the Prover refutes `FnHasUb f`, it hands back `¬ FnHasUb f` with the negation
-pushed inwards. Noor wants everyone to read those by hand, and to stop confusing "bounded"
-with "every term is below something".*
+*When the Prover refutes a statement, it prints the negation with `¬` pushed all the way
+in. Noor wants everyone to read those outputs at sight. Sam, meanwhile, claims that a
+travelling bump converges uniformly.*
 
-`¬ P` (type `\not`) means "not `P`". To read a negated statement, **push the negation
-inwards**, flipping each quantifier it passes:
+## Pushing ¬ inwards
 
-* `¬ ∀ x, P x` is `∃ x, ¬ P x` (a counterexample exists);
+`¬ P` means "`P` fails". To read a negated statement, push `¬` inwards. Each quantifier
+it passes flips:
+
+* `¬ ∀ x, P x` is `∃ x, ¬ P x`: a counterexample exists;
 * `¬ ∃ x, P x` is `∀ x, ¬ P x`;
-* `¬ (a ≤ b)` is `b < a`.
+* `¬ (P → Q)` is `P ∧ ¬ Q`: the hypothesis holds and the conclusion fails;
+* `¬ (P ∧ Q)` is `P → ¬ Q`;
+* for real numbers, `¬ (a ≤ b)` is `b < a`, and `¬ (a < b)` is `b ≤ a`.
 
-For example, `¬ ∀ x, 0 ≤ f x` becomes `∃ x, ¬ (0 ≤ f x)`, then `∃ x, f x < 0`: some
-value is negative. Mathlib's `push_neg` does this, and the Prover prints its results that
-way.
+The short forms flip too: `¬ ∀ x > 0, P x` is `∃ x > 0, ¬ P x`, since the hypothesis
+`x > 0` turns into a condition on the witness. Example: "`f` is not bounded above" is
+`¬ ∃ a, ∀ x, f x ≤ a`, which becomes `∀ a, ∃ x, a < f x`.
+
+Mathlib's `push_neg` does these steps, and the Prover prints its results that way.
 
 ## The order of quantifiers
 
-In `∀ a, ∃ x, …`, `x` may depend on `a`. In `∃ x, ∀ a, …`, one `x` must work for every
-`a`. Over the reals:
+In `∀ x, ∃ y, …` the `y` may depend on `x`. In `∃ y, ∀ x, …` one `y` must work for
+every `x`. Over the reals, `∀ x, ∃ y, x < y` is true (take `y = x + 1`), while
+`∃ y, ∀ x, x < y` is false. Two quantifiers of the same kind commute: `∀ x, ∀ y` and
+`∀ y, ∀ x` say the same.
 
-* `∀ x, ∃ y, x < y` is true: for each `x`, take `y = x + 1`;
-* `∃ y, ∀ x, x < y` is false: no real is above all reals, itself included.
+Continuity of `f : ℝ → ℝ` at every point reads
+
+```lean
+∀ x, ∀ ε > 0, ∃ δ > 0, ∀ y, |x - y| < δ → |f x - f y| < ε
+```
+
+Here `δ` may depend on both `x` and `ε`. Where the `∃ δ` sits decides what is claimed.
+
+## Sequences of functions
+
+`F : ℕ → ℕ → ℝ` is a sequence of functions on `ℕ`: `F n` is the `n`-th function and
+`F n k` its value at `k`. Sam's travelling bump is
+
+```lean
+def bump : ℕ → ℕ → ℝ := fun n k ↦ if k = n then 1 else 0
+```
+
+The bump sits at `k = n` and moves right as `n` grows. `F n` converges to `g`
+**pointwise** when, for each `k`, the numbers `F n k` converge to `g k` (the ε-N
+definition, with `N : ℕ`). It converges **uniformly** when one `N` works for all `k` at
+once.
 
 ## Your task
 
-`FnUb` (level 8) and `FnHasUb` (level 9) are in the template. Write these definitions with
-the negation pushed all the way in: no `¬` in front of a quantifier, and no `¬ (_ ≤ _)`.
+1. Write `ConvPointwise F g` and `ConvUniform F g`.
+2. Answer the six questions below the lesson. `f : ℝ → ℝ` and `u : ℕ → ℝ` are fixed.
 
-* `NotFnUb f a`: `a` is *not* an upper bound of `f`.
-* `NoUpperBound f`: `f` has *no* upper bound.
-* `NotMonotone f`: `f` is *not* monotone, in the sense of `MonotoneFn` from level 8:
-  `∀ {a b : ℝ}, a ≤ b → f a ≤ f b`.
-* `BoundedSeq u`: the sequence `u : ℕ → ℕ` is bounded (above).
+:::more push_neg and linear orders
+`push_neg` uses `not_le : ¬ a ≤ b ↔ b < a`, which needs `[LinearOrder α]`: any two
+elements are comparable. In a partial order it stops at `¬ a ≤ b`. It writes
+`¬ (P ∧ Q)` as `P → ¬ Q`, and `¬ (a = b)` as `a ≠ b`. Mathlib's logic is classical:
+`¬ ¬ P` is `P`, and proofs by contradiction (`by_contra`) are everywhere.
+:::
+
+:::more Uniform continuity in Mathlib
+Mathlib states it with filters: `UniformContinuous f`. The lemma
+`Metric.uniformContinuous_iff` turns it into `∀ ε > 0, ∃ δ > 0, ∀ ⦃a b⦄, dist a b < δ →
+dist (f a) (f b) < ε`, and `Metric.continuous_iff` does the same for `Continuous f`.
+On `ℝ`, `dist x y = |x - y|` (`Real.dist_eq`). Uniform convergence is `TendstoUniformly F g
+atTop`, unfolded by `Metric.tendstoUniformly_iff`.
+:::
 -/
 namespace L12
 
-def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a, FnUb f a
+def ConvPointwise (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := sorry
 
-def NotFnUb (f : ℝ → ℝ) (a : ℝ) : Prop := sorry
+def ConvUniform (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := sorry
 
-def NoUpperBound (f : ℝ → ℝ) : Prop := sorry
-
-def NotMonotone (f : ℝ → ℝ) : Prop := sorry
-
-def BoundedSeq (u : ℕ → ℕ) : Prop := sorry
+def q1 : Fin 4 := sorry
+def q2 : Fin 4 := sorry
+def q3 : Fin 4 := sorry
+def q4 : Fin 4 := sorry
+def q5 : Fin 4 := sorry
+def q6 : Bool := sorry
 
 end L12

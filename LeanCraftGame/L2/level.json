@@ -1,50 +1,44 @@
 {
   "slug": "definitions-parsing",
   "world": "First Contact",
-  "title": "Your first definitions",
+  "title": "Definitions and parsing",
   "skill": "syntax",
-  "exercise": "Write",
+  "exercise": "Repair",
   "public": "all",
   "hintsAfter": 1,
-  "predict": [
-    {
-      "test": "halfNat 7 = 3: division in ℕ rounds down",
-      "statement": "In ℕ, `7 / 2 = 3`."
-    },
-    {
-      "test": "am 2 4 = 2 + 4 / 2: Sam's formula gives the mean of 2 and 4",
-      "statement": "Sam's `a + b / 2` gives the right mean for `a = 2`, `b = 4`."
-    }
+  "questions": [
+    {"answer": "q1", "text": "`negSq`: does `-x ^ 2` mean (-x)² for every `x`?"},
+    {"answer": "q2", "text": "`sqOf`: does `f x ^ 2` mean (f(x))² for every `f` and `x`?"},
+    {"answer": "q3", "text": "`ratio`: does `a / b * c` mean a divided by b·c for every `a`, `b`, `c`?"},
+    {"answer": "q4", "text": "`tower`: does `2 ^ 3 ^ 2` mean 2 to the power 3²?"},
+    {"answer": "q5", "text": "`diff3`: does `a - b - c` give a - (b + c) for every `a`, `b`, `c` in ℤ?"},
+    {"answer": "q6", "text": "`addThenDouble`: does `fun x ↦ x + 1 * 2` mean x ↦ 2(x + 1)?"},
+    {"answer": "q7", "text": "`fSucc`: does `f n + 1` mean f(n + 1)?"},
+    {"answer": "q8", "text": "`am`: does `a + b / 2` mean (a + b)/2?"}
   ],
   "checks": [
     {
-      "lean": "#check (L2.square : ℝ → ℝ)\n#check (L2.am : ℝ → ℝ → ℝ)\n#check (L2.double : ℝ → ℝ)\n#check (L2.twelve : ℝ)\n#check (L2.halfNat : ℕ → ℕ)",
-      "message": "Keep the names and the types: `square : ℝ → ℝ`, `am : ℝ → ℝ → ℝ`, `double : ℝ → ℝ`, `twelve : ℝ`, `halfNat : ℕ → ℕ`."
+      "lean": "#check (L2.negSq : ℤ → ℤ)\n#check (L2.sqOf : (ℝ → ℝ) → ℝ → ℝ)\n#check (L2.ratio : ℝ → ℝ → ℝ → ℝ)\n#check (L2.tower : ℕ)\n#check (L2.diff3 : ℤ → ℤ → ℤ → ℤ)\n#check (L2.addThenDouble : ℕ → ℕ)\n#check (L2.fSucc : (ℕ → ℕ) → ℕ → ℕ)\n#check (L2.am : ℝ → ℝ → ℝ)",
+      "message": "Keep the names and the types of Sam's eight definitions. Only change what comes after `:=`."
+    },
+    {
+      "lean": "#check (L2.q1 : Bool)\n#check (L2.q2 : Bool)\n#check (L2.q3 : Bool)\n#check (L2.q4 : Bool)\n#check (L2.q5 : Bool)\n#check (L2.q6 : Bool)\n#check (L2.q7 : Bool)\n#check (L2.q8 : Bool)",
+      "message": "Keep the eight answer lines `def qN : Bool := …`."
     }
   ],
   "hints": [
-    {
-      "match": "square",
-      "hint": "`x ^ 2`, or `x * x`."
-    },
-    {
-      "match": "am",
-      "steps": [
-        "Which is computed first in `a + b / 2`: the sum or the division?"
-      ],
-      "hint": "`(a + b) / 2`. The brackets make the sum come first."
-    },
-    {
-      "match": "double",
-      "hint": "`fun x ↦ 2 * x`."
-    },
-    {
-      "match": "twelve",
-      "hint": "`double (double 3)`. The brackets say which application comes first."
-    },
-    {
-      "match": "halfNat",
-      "hint": "`n / 2`: in ℕ, division already rounds down."
-    }
+    {"match": "Question 1", "hint": "`^` binds tighter than the minus sign, so Lean reads `-(x ^ 2)`."},
+    {"match": "Question 2", "hint": "Application comes first: `(f x) ^ 2`."},
+    {"match": "Question 3", "steps": ["`*` and `/` are on the same level. Which way do they group?"], "hint": "To the left: `(a / b) * c`, which is ac/b."},
+    {"match": "Question 4", "hint": "`^` groups to the right: `2 ^ (3 ^ 2)`."},
+    {"match": "Question 5", "steps": ["Lean reads `(a - b) - c`. Is that a - (b + c) in ℤ?"], "hint": "In ℤ, `(a - b) - c = a - (b + c)` always holds, so the definition is right."},
+    {"match": "Question 6", "hint": "`*` binds tighter than `+`: `x + (1 * 2)`, which is `x + 2`."},
+    {"match": "Question 7", "hint": "Application binds tighter than `+`: `(f n) + 1`."},
+    {"match": "Question 8", "hint": "`/` binds tighter than `+`: `a + (b / 2)`."},
+    {"match": "negSq", "hint": "Bracket the negation: `(-x) ^ 2`."},
+    {"match": "ratio", "hint": "`a / (b * c)`, or `a / b / c`."},
+    {"match": "addThenDouble", "hint": "`fun x ↦ (x + 1) * 2`."},
+    {"match": "fSucc", "hint": "Bracket the argument: `f (n + 1)`."},
+    {"match": "am", "hint": "`(a + b) / 2`."}
   ]
 }

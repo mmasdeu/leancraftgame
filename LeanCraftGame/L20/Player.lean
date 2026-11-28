@@ -1,22 +1,26 @@
 /-
-# Divisibility and primes
+# Divisibility, primes, dot notation
 
 *A new project. The Prover says it proved there are infinitely many primes, and you'll
-audit that claim in level 23. First the team needs divisibility, stated exactly, junk
-values included.*
+audit that claim in {{level:infinitely-many-primes}}. First the team needs divisibility,
+stated exactly, junk values included.*
 
 ```lean
-a ∣ b            -- a divides b (type \|, it is not the bar |): ∃ c, b = a * c
-Nat.gcd a b      -- the greatest common divisor; Nat.gcd 12 8 = 4
+a ∣ b            -- a divides b (type \|): ∃ c, b = a * c
+Nat.gcd a b      -- the greatest common divisor, a number: Nat.gcd 12 8 = 4
 Nat.Coprime a b  -- Nat.gcd a b = 1
-Nat.Prime p      -- p is prime; also written p.Prime
+Nat.Prime p      -- p is prime
 ```
 
-You met `∣` in level 15. Since `p : ℕ`, `p.Prime` means `Nat.Prime p`: Lean looks up
-`Prime` in the namespace `Nat` of `p`'s type. This *dot notation* is all over Mathlib, and
-works on any expression in brackets: `(n * n).Prime`.
+`a ∣ b` is a proposition, read straight from its definition. `Nat.gcd a b` is a number,
+defined by Euclid's algorithm.
 
-Two Mathlib facts:
+## Dot notation
+
+Since `p : ℕ`, Lean reads `p.Prime` as `Nat.Prime p`: it looks up `Prime` in the namespace
+`Nat`, the name of `p`'s type. This works on any expression in brackets, as in
+`(p + 2).Prime`. The same rule applies to proofs. A proof's "type" is the statement it
+proves, so the namespace comes from the head of that statement. Two Mathlib theorems:
 
 ```lean
 theorem Nat.Prime.two_le {p : ℕ} (hp : p.Prime) : 2 ≤ p
@@ -24,25 +28,27 @@ theorem Nat.Coprime.dvd_of_dvd_mul_left {k m n : ℕ} (H1 : Nat.Coprime k m) (H2
 ```
 
 The second says: if `k` is coprime to `m` and divides `m * n`, it divides `n`. The
-coprimality is needed: `4 ∣ 2 * 2` but `4 ∤ 2`.
+coprimality is needed: `4 ∣ 2 * 2` but `4 ∤ 2`. Given `H1 : Nat.Coprime k m`, you can write
+it `H1.dvd_of_dvd_mul_left H2`.
+
+## Two kinds of prime
+
+`Nat.Prime p` is the prime numbers you know. Mathlib also has `Prime x` (no namespace), for
+any commutative ring or monoid: `x` is not `0`, not a unit, and `x ∣ a * b` implies
+`x ∣ a` or `x ∣ b`. On ℕ the two agree. On ℤ only `Prime` makes sense.
 
 ## Junk values
 
-On ℕ, `a / 0 = 0` (level 7) and `Nat.gcd 0 0 = 0`. So `a * b / Nat.gcd a b` has *some*
-value at `a = b = 0`, not an error. Work it out before you run.
+On ℕ, `a / 0 = 0` (see {{level:junk-values}}). So a formula with a division has *some*
+value at zero, not an error. Work it out before you run.
 
 ## Your task
 
 1. `TwinPrime p`: `p` and `p + 2` are both prime.
-2. `PrimitiveTriple a b c`: `(a, b, c)` is a primitive Pythagorean triple: `a² + b² = c²`,
-   and `a` and `b` are coprime.
+2. `PrimitiveTriple a b c`: `(a, b, c)` is a primitive Pythagorean triple:
+   `a² + b² = c²`, and the three numbers have no common factor greater than 1.
 3. `lcm' a b`: the least common multiple, by the formula `a b / gcd(a, b)`.
-4. `prime_two_le`: state `Nat.Prime.two_le`: if `p : ℕ` is prime then `2 ≤ p`.
-5. `coprime_dvd`: state `Nat.Coprime.dvd_of_dvd_mul_left` (variables `k m n`, hypotheses
-   in that order).
-
-For 4 and 5, use the binders of the Mathlib lines: implicit variables in `{ }`, named
-hypotheses in `( )`.
+4. Answer the three questions.
 -/
 namespace L20
 
@@ -52,8 +58,8 @@ def PrimitiveTriple (a b c : ℕ) : Prop := sorry
 
 def lcm' (a b : ℕ) : ℕ := sorry
 
-statement prime_two_le : sorry
-
-statement coprime_dvd : sorry
+def q1 : Fin 4 := sorry
+def q2 : Fin 4 := sorry
+def q3 : Bool := sorry
 
 end L20

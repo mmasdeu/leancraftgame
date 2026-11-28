@@ -1,23 +1,24 @@
 {
   "slug": "junk-values",
   "world": "Statements",
-  "title": "Spot the bug: statements",
+  "title": "Junk values and missing hypotheses",
   "skill": "reading",
-  "exercise": "Refute",
-  "public": ["Part A: a₁, b₁ break (a - b)² = a² - 2ab + b² in ℕ", "Part A: a₂ ≤ b₂ (the hypothesis holds)", "Part A: a₂² > b₂² (the conclusion fails)", "Part A: x₃ / y₃ * y₃ ≠ x₃"],
+  "exercise": "Repair",
+  "public": ["√(-1) · √(-1) = -1"],
   "predict": [
-    {"test": "In ℕ, (0 - 1)² = 0² - 2·0·1 + 1²", "statement": "In ℕ, `(0 - 1) ^ 2 = 0 ^ 2 - 2 * 0 * 1 + 1 ^ 2`."}
+    {"test": "√(-1) · √(-1) = -1", "statement": "`√(-1) * √(-1) = -1` in ℝ."}
   ],
   "checks": [
-    {"lean": "#check (L9.a₁ : ℕ)\n#check (L9.b₁ : ℕ)\n#check (L9.a₂ : ℝ)\n#check (L9.b₂ : ℝ)\n#check (L9.x₃ : ℝ)\n#check (L9.y₃ : ℝ)",
-     "message": "Keep the names and types of Part A: `a₁ b₁ : ℕ` and `a₂ b₂ x₃ y₃ : ℝ`."}
+    {"lean": "#check (L9.c1 : Option (ℕ × ℕ))\n#check (L9.c2 : Option (ℝ × ℝ))\n#check (L9.c3 : Option ℝ)\n#check (L9.c4 : Option (ℝ × ℝ))\n#check (L9.c5 : Option (ℝ × ℝ))",
+     "message": "Keep the names and types of Part A: `c1 : Option (ℕ × ℕ)`, `c3 : Option ℝ`, and `Option (ℝ × ℝ)` for the others."}
   ],
   "hints": [
-    {"match": "a₁, b₁", "steps": ["Where does truncated subtraction lose information? Try `a₁ < b₁`."], "hint": "`a₁ = 0`, `b₁ = 1`: the left side is `0 ^ 2 = 0`, the right side `0 - 0 + 1 = 1`."},
-    {"match": "a₂ ≤ b₂", "hint": "Choose `a₂` at most `b₂`."},
-    {"match": "a₂² > b₂²", "steps": ["Squaring reverses inequalities between negative numbers."], "hint": "`a₂ = -2`, `b₂ = 1`."},
-    {"match": "x₃", "hint": "Divide by zero: `y₃ = 0`, `x₃ = 1`. Then `1 / 0 * 0 = 0`."},
-    {"match": "sq_le_sq_of_le", "steps": ["Which numbers made the statement fail? Which hypothesis excludes them?"], "hint": "`statement sq_le_sq_of_le (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) : a ^ 2 ≤ b ^ 2`."},
-    {"match": "div_mul_cancel_ok", "hint": "`statement div_mul_cancel_ok (x y : ℝ) (h : y ≠ 0) : x / y * y = x`."}
+    {"match": "s1:", "steps": ["Where does truncated subtraction lose information? Try `a < b`."], "hint": "False: `some (0, 1)`. The left side is `(0 - 1) ^ 2 = 0`, the right side `0 - 0 + 1 = 1`."},
+    {"match": "s2:", "steps": ["Which value of `y` has a junk value in `x / y`?"], "hint": "False: `some (1, 0)`. Then `1 / 0 * 0 = 0`."},
+    {"match": "s3:", "steps": ["The identity holds for `x ≠ 0`. What do both sides give at `x = 0`?"], "hint": "True, thanks to `0⁻¹ = 0`: `none`."},
+    {"match": "s4:", "steps": ["Negative numbers are fine, since `log (-x) = log x`. Which value is left?"], "hint": "False: `some (0, 2)`. The left side is `log 0 = 0`, the right side `0 + log 2`."},
+    {"match": "s5:", "steps": ["`x ≥ 0` is given. If `y < 0`, what are `√(x * y)` and `√y`?"], "hint": "True: for `y < 0` both sides are `0`. Answer `none`."},
+    {"match": "s2, repaired", "steps": ["Which single value of `y` breaks it? Exclude only that one."], "hint": "`statement s2_fixed (x y : ℝ) (hy : y ≠ 0) : x / y * y = x`."},
+    {"match": "s4, repaired", "steps": ["Which inputs break it? Negative numbers don't."], "hint": "`statement s4_fixed (x y : ℝ) (hx : x ≠ 0) (hy : y ≠ 0) : Real.log (x * y) = Real.log x + Real.log y`."}
   ]
 }

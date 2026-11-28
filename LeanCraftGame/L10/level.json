@@ -5,21 +5,28 @@
   "skill": "writing definitions",
   "exercise": "Write",
   "predict": [
-    {"test": "5 is an upper bound of x ↦ x", "statement": "`FnUb (fun x ↦ x) 5`: 5 is an upper bound of the identity."},
-    {"test": "x ↦ x² is monotone", "statement": "`MonotoneFn (fun x ↦ x ^ 2)` on all of ℝ."}
+    {"test": "every function is monotone on the empty set", "statement": "Every `f : ℝ → ℝ` is non-decreasing on the empty set `∅`."},
+    {"test": "x ↦ x² is monotone on (-∞, 0]", "statement": "`x ↦ x ^ 2` is non-decreasing on `(-∞, 0]`."}
   ],
-  "public": ["3 is an upper bound of the constant function 3", "x ↦ 2x + 1 is monotone"],
+  "public": ["3 is an upper bound of the constant function 3", "x ↦ 2x is Lipschitz with constant 2", "the constant function 1 is periodic"],
+  "questions": [
+    {"answer": "q1", "text": "Mathlib defines `Monotone f` as `∀ ⦃a b : ℝ⦄, a ≤ b → f a ≤ f b`. You have `h : Monotone f` and `hab : (1 : ℝ) ≤ 2`. Which term has type `f 1 ≤ f 2`?",
+     "choices": ["`h hab`", "`h 1 2 hab`", "`h 1 2`", "none of them: `h` needs its variables written in braces, `h {1} {2} hab`"]}
+  ],
   "checks": [
-    {"lean": "#check (L10.FnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.FnLb : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.MonotoneFn : (ℝ → ℝ) → Prop)",
-     "message": "Keep `FnUb FnLb : (ℝ → ℝ) → ℝ → Prop` and `MonotoneFn : (ℝ → ℝ) → Prop`."}
+    {"lean": "#check (L10.FnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.MonotoneOn' : (ℝ → ℝ) → Set ℝ → Prop)\n#check (L10.Lipschitz : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.Periodic : (ℝ → ℝ) → Prop)\n#check (L10.q1 : Fin 4)",
+     "message": "Keep the names and types: `FnUb : (ℝ → ℝ) → ℝ → Prop`, `MonotoneOn' : (ℝ → ℝ) → Set ℝ → Prop`, `Lipschitz : (ℝ → ℝ) → ℝ → Prop`, `Periodic : (ℝ → ℝ) → Prop`, and the answer `q1 : Fin 4`."}
   ],
   "hints": [
     {"match": "upper bound of the constant", "steps": ["Is 3 strictly greater than 3?"], "hint": "`∀ x, f x ≤ a`, with `≤`, not `<`."},
     {"match": "upper bound of x ↦", "hint": "`FnUb f a` is `∀ x, f x ≤ a`."},
-    {"match": "lower bound", "hint": "`FnLb f a` is `∀ x, a ≤ f x`."},
-    {"match": "x ↦ 2x + 1 is monotone", "steps": ["Did you put the hypothesis `a ≤ b` before `f a ≤ f b`?"], "hint": "`∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "is monotone", "hint": "`MonotoneFn f` is `∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "Mathlib's Monotone", "hint": "`∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "implicitly", "steps": ["Are `a` and `b` in curly brackets in your definition?"], "hint": "Write `∀ {a b : ℝ}, a ≤ b → f a ≤ f b`: the curly brackets make them implicit."}
+    {"match": "monotone on (-∞, 0]", "steps": ["Which pairs of points does your definition compare? Are both of them required to lie in `s`?"], "hint": "Both points must be in `s`, and the hypothesis `a ≤ b` must be there: `∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "monotone on [0, ∞)", "steps": ["Take `a = -1` and `b = 0`. Is `-1` in `[0, ∞)`? Does your definition still compare `f (-1)` with `f 0`?"], "hint": "`∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "empty set", "steps": ["A statement `∀ a ∈ ∅, …` has nothing to check. Does yours?"], "hint": "Put the membership hypotheses before the conclusion: `∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "Mathlib's MonotoneOn", "hint": "`∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "Lipschitz with constant", "steps": ["Lipschitz compares distances. Is `f x - f y` a distance? What about `x - y` when `x < y`?", "When `x = y`, both sides are `0`. Does your inequality allow that?"], "hint": "`∀ x y, |f x - f y| ≤ K * |x - y|`."},
+    {"match": "x ↦ x is periodic", "steps": ["Which number `p` satisfies `x + p = x` for every `x`? Is that a period?"], "hint": "A period must be nonzero: `∃ p ≠ 0, ∀ x, f (x + p) = f x`."},
+    {"match": "is periodic", "hint": "`∃ p ≠ 0, ∀ x, f (x + p) = f x`."},
+    {"match": "Question 1", "hint": "`⦃a b⦄` are implicit: Lean reads `a` and `b` off the type of `hab`."}
   ]
 }

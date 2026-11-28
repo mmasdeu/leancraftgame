@@ -1,8 +1,9 @@
-/- Hidden test battery for Level 44: Metric spaces. -/
+/- Hidden test battery: Metric spaces. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L38.Player
 
-#no_sorry L38.UnifCont
+#no_sorry L38.q1
+#no_sorry L38.q2
 #level_start "Metric spaces"
 
 -- genuine metrics on the four points 0, 1, 2, 3
@@ -25,7 +26,7 @@ import LeanCraftGame.L38.Player
 #expect_not_model "the constant distance 1 is not a metric" :
   L38.Metric'.mk (α := Fin 4) (fun _ _ => 1)
 
-#expect_equiv "UnifCont is uniform continuity in ε–δ form" unfolding L38.UnifCont :
-  ∀ f, L38.UnifCont f ↔ ∀ ε > 0, ∃ δ > 0, ∀ x y, dist x y < δ → dist (f x) (f y) < ε
+#expect_choice "Question 1: the distance on ℝ × ℝ" : L38.q1 = 2
+#expect_choice "Question 2: the distance on ℕ" : L38.q2 = 1
 
 #level_report

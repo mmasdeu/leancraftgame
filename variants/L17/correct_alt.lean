@@ -6,3 +6,6 @@ def f₀ : ℕ → ℕ := fun _ => 1
 def s₀ : Set ℕ := {1}
 def t₀ : Set ℕ := {3}
 def y₀ : ℕ := 1
+def f₁ : ℕ → ℕ := fun _ => 0
+def s₁ : Set ℕ := {3}
+def x₁ : ℕ := 6

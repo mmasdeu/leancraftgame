@@ -2,22 +2,42 @@
   "slug": "negation",
   "world": "Logic",
   "title": "¬ and the order of quantifiers",
-  "skill": "writing definitions",
+  "skill": "reading and writing quantifiers",
   "exercise": "Write",
   "predict": [
-    {"test": "∀ n, ∃ M, n ≤ M holds in ℕ", "statement": "For the sequence `u n = n` (that is, `0, 1, 2, …`), `∀ n, ∃ M, u n ≤ M` holds."}
+    {"test": "the travelling bump converges uniformly to 0", "statement": "The travelling bump `fun n k ↦ if k = n then 1 else 0` converges uniformly to `0`."}
   ],
-  "public": ["x ↦ x has no upper bound", "the constant sequence 5 is bounded"],
+  "public": ["the travelling bump converges pointwise to 0", "F n k = (1 if n < 3, else 0) converges uniformly to 0"],
+  "questions": [
+    {"answer": "q1", "text": "`push_neg` turns `¬ ∀ a b, a ≤ b → f a ≤ f b` into:",
+     "choices": ["`∃ a b, a ≤ b → f b < f a`", "`∃ a b, b < a ∧ f b < f a`", "`∃ a b, a ≤ b ∧ f b < f a`", "`∀ a b, a ≤ b → f b < f a`"]},
+    {"answer": "q2", "text": "`push_neg` turns `¬ ∀ ε > 0, ∃ N, ∀ n ≥ N, |u n| < ε` into:",
+     "choices": ["`∃ ε > 0, ∀ N, ∃ n ≥ N, ε ≤ |u n|`", "`∃ ε ≤ 0, ∀ N, ∃ n ≥ N, ε ≤ |u n|`", "`∃ ε > 0, ∀ N, ∃ n < N, ε ≤ |u n|`", "`∃ ε > 0, ∃ N, ∀ n ≥ N, ε ≤ |u n|`"]},
+    {"answer": "q3", "text": "`push_neg` turns `¬ ∃ x, 0 ≤ x ∧ f x = 0` into:",
+     "choices": ["`∀ x, 0 ≤ x ∧ f x ≠ 0`", "`∀ x, x < 0 → f x ≠ 0`", "`∃ x, 0 ≤ x ∧ f x ≠ 0`", "`∀ x, 0 ≤ x → f x ≠ 0`"]},
+    {"answer": "q4", "text": "Which of these says that `f` is uniformly continuous?",
+     "choices": ["`∀ x, ∀ ε > 0, ∃ δ > 0, ∀ y, |x - y| < δ → |f x - f y| < ε`", "`∀ ε > 0, ∃ δ > 0, ∀ x y, |x - y| < δ → |f x - f y| < ε`", "`∃ δ > 0, ∀ ε > 0, ∀ x y, |x - y| < δ → |f x - f y| < ε`", "`∀ ε > 0, ∀ x, ∃ δ > 0, ∀ y, |x - y| < δ → |f x - f y| < ε`"]},
+    {"answer": "q5", "text": "Sam's first draft of uniform continuity was `∃ δ > 0, ∀ ε > 0, ∀ x y, |x - y| < δ → |f x - f y| < ε`. Which functions `f : ℝ → ℝ` satisfy it?",
+     "choices": ["every continuous function", "every uniformly continuous function", "only the constant functions", "no function at all"]},
+    {"answer": "q6", "text": "On `Set ℕ`, Mathlib's `s ≤ t` means `s ⊆ t`, and `s < t` means `s ⊆ t` with `s ≠ t`. True or false: for all `s t : Set ℕ`, `¬ (s ≤ t) ↔ t < s`."}
+  ],
   "checks": [
-    {"lean": "#check (L12.NotFnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L12.NoUpperBound : (ℝ → ℝ) → Prop)\n#check (L12.NotMonotone : (ℝ → ℝ) → Prop)\n#check (L12.BoundedSeq : (ℕ → ℕ) → Prop)",
-     "message": "Keep the names and the types of the four definitions."}
+    {"lean": "#check (L12.ConvPointwise : (ℕ → ℕ → ℝ) → (ℕ → ℝ) → Prop)\n#check (L12.ConvUniform : (ℕ → ℕ → ℝ) → (ℕ → ℝ) → Prop)\n#check (L12.q1 : Fin 4)\n#check (L12.q2 : Fin 4)\n#check (L12.q3 : Fin 4)\n#check (L12.q4 : Fin 4)\n#check (L12.q5 : Fin 4)\n#check (L12.q6 : Bool)",
+     "message": "Keep the names and types: `ConvPointwise ConvUniform : (ℕ → ℕ → ℝ) → (ℕ → ℝ) → Prop`, the answers `q1` … `q5 : Fin 4` and `q6 : Bool`."}
   ],
   "hints": [
-    {"match": "NotFnUb", "hint": "`∃ x, a < f x`: some value exceeds `a`."},
-    {"match": "NoUpperBound f means", "hint": "`∀ a, ∃ x, a < f x`."},
-    {"match": "no upper bound", "steps": ["Which comes first: the proposed bound `a`, or the point `x` that beats it?"], "hint": "`∀ a, ∃ x, a < f x`: `x` may depend on `a`."},
-    {"match": "not monotone", "steps": ["Push `¬` through `∀ a b, a ≤ b → f a ≤ f b`. When does an implication `P → Q` fail?"], "hint": "`∃ a b, a ≤ b ∧ f b < f a`."},
-    {"match": "means ¬ Monotone", "hint": "`∃ a b, a ≤ b ∧ f b < f a`."},
-    {"match": "bounded", "steps": ["Is it one `M` for all `n`, or an `M` for each `n`?"], "hint": "`∃ M, ∀ n, u n ≤ M`."}
+    {"match": "bump converges pointwise", "steps": ["Fix `k`. From which `n` on is `bump n k` equal to `0`? Does your `N` get to depend on `k`?"], "hint": "`∀ k, ∀ ε > 0, ∃ N, ∀ n ≥ N, |F n k - g k| < ε`: `N` comes after `k`."},
+    {"match": "bump converges uniformly", "steps": ["For a given `n`, which `k` puts the bump at height 1? Can one `N` serve every `k`?"], "hint": "`∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ k, |F n k - g k| < ε`: `∀ k` comes after `∃ N`."},
+    {"match": "(1 if n < k, else 0) converges uniformly", "hint": "One `N` for all `k`: `∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ k, |F n k - g k| < ε`."},
+    {"match": "converges uniformly", "hint": "`∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ k, |F n k - g k| < ε`."},
+    {"match": "(0 if n is even, else 1) converges pointwise", "steps": ["Is one close term enough, or must every term from `N` on be close?"], "hint": "`∀ k, ∀ ε > 0, ∃ N, ∀ n ≥ N, |F n k - g k| < ε`."},
+    {"match": "-1 converges", "steps": ["`-1 < ε` for every `ε > 0`. Did you measure the distance to the limit?"], "hint": "Use `|F n k - g k| < ε`."},
+    {"match": "converges pointwise", "hint": "`∀ k, ∀ ε > 0, ∃ N, ∀ n ≥ N, |F n k - g k| < ε`."},
+    {"match": "Question 1", "hint": "`¬ (P → Q)` is `P ∧ ¬ Q`: the hypothesis stays as it is."},
+    {"match": "Question 2", "hint": "`¬ ∀ ε > 0, …` is `∃ ε > 0, ¬ …`: the condition on `ε` stays."},
+    {"match": "Question 3", "hint": "`¬ ∃ x, P x ∧ Q x` is `∀ x, P x → ¬ Q x`."},
+    {"match": "Question 4", "hint": "In uniform continuity, `δ` may depend on `ε` but not on the point."},
+    {"match": "Question 5", "hint": "If `|x - y| < δ` forces `|f x - f y| < ε` for every `ε > 0`, then `f x = f y` whenever `|x - y| < δ`. Walk along ℝ in steps shorter than `δ`."},
+    {"match": "Question 6", "hint": "Take `s = {0}` and `t = {1}`. Is `s ⊆ t`? Is `t ⊆ s`?"}
   ]
 }

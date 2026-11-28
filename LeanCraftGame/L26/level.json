@@ -1,0 +1,35 @@
+{
+  "slug": "pigeonhole",
+  "world": "Counting",
+  "title": "Fintype, DecidableEq and pigeonhole",
+  "skill": "instance arguments in counting",
+  "exercise": "Write",
+  "predict": [
+    {"test": "with ≤, pigeonhole holds for the maps Bool → Bool", "statement": "Pigeonhole with `≤` in place of `<`: if `Fintype.card Bool ≤ Fintype.card Bool`, every `f : Bool → Bool` sends two different inputs to the same value."}
+  ],
+  "public": ["the identity of Fin 3 takes 3 values", "a constant map Fin 3 → Fin 2 collides"],
+  "questions": [
+    {"answer": "q1", "text": "Sam states pigeonhole as `∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β), Fintype.card β < Fintype.card α → ∃ x y, f x = f y`. What is it?",
+     "choices": ["Mathlib's pigeonhole principle, written differently", "true for all `α`, `β`, `f`, but it says nothing: take `y = x`", "false: some `f` is injective", "rejected: `∃ x y` needs `[DecidableEq α]`"]}
+  ],
+  "checks": [
+    {"lean": "#check (fun (f : Fin 3 → Bool) => (L26.numValues f : ℕ))\n#check (@L26.Collides : {α β : Type} → (α → β) → Prop)\n#check (L26.pigeonhole : Prop)\n#check (L26.q1 : Fin 4)",
+     "message": "Keep the names: `numValues f : ℕ` for a map `f : α → β`, `Collides : (α → β) → Prop` with `{α β : Type}`, the statement `pigeonhole` and the answer line."}
+  ],
+  "hints": [
+    {"match": "2 values on Fin 4", "steps": ["Read the error under `numValues`: which class does Lean fail to find, and for which type?"],
+     "hint": "`def numValues {α β : Type} [Fintype α] [DecidableEq β] (f : α → β) : ℕ := …`."},
+    {"match": "takes 3 values", "hint": "`def numValues {α β : Type} [Fintype α] [DecidableEq β] (f : α → β) : ℕ := …`."},
+    {"match": "Fin 5 → ℕ", "steps": ["ℕ is infinite. Does your `numValues` ask something of `β` that ℕ lacks?"],
+     "hint": "`Finset.univ` needs `[Fintype α]` and `image` needs `[DecidableEq β]`. Nothing else."},
+    {"match": "any finite α", "steps": ["Lean names the instance it can't find in this setting. Does `numValues` really use it?"],
+     "hint": "`Finset.univ` needs `[Fintype α]` and `image` needs `[DecidableEq β]`. Nothing else."},
+    {"match": "identity of Fin 3 collides", "steps": ["The identity sends `x` and `x` to the same value. Should that count?"],
+     "hint": "`∃ x y, x ≠ y ∧ f x = f y`."},
+    {"match": "collides", "hint": "`∃ x y, x ≠ y ∧ f x = f y`."},
+    {"match": "with ≤", "hint": "The identity of `Bool` is injective, and `2 ≤ 2`. Pigeonhole needs strictly more inputs than values."},
+    {"match": "pigeonhole is", "steps": ["Which instance arguments does `Fintype.card α` need? Strict or not?", "Are `x` and `y` required to be different?"],
+     "hint": "`statement pigeonhole {α β : Type} [Fintype α] [Fintype β] (f : α → β) (h : Fintype.card β < Fintype.card α) : ∃ x y, x ≠ y ∧ f x = f y`."},
+    {"match": "Question 1", "hint": "Nothing forces `x ≠ y`, so `x = y = any input` is a witness: the statement holds for every `f` and carries no information."}
+  ]
+}

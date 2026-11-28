@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 43: Filters. -/
+/- Hidden test battery: Filters. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L37.Player
 
@@ -12,11 +12,16 @@ open Filter Topology
 #no_sorry L37.q1
 #no_sorry L37.q2
 #no_sorry L37.q3
+#no_sorry L37.q4
+#no_sorry L37.q5
+#no_sorry L37.LimAt
 #level_start "Filters"
 
 #expect_choice "Question 1: the negation of `∀ᶠ n in atTop, P n`" : L37.q1 = 1
 #expect_choice "Question 2: in `Tendsto f l₁ l₂`, the filter on the inputs of `f`" : L37.q2 = 1
 #expect_choice "Question 3: `Tendsto u ⊥ (𝓝 0)` for every sequence `u`?" : L37.q3 = true
+#expect_choice "Question 4: why `tendsto_nhds_unique` assumes `[l.NeBot]`" : L37.q4 = 1
+#expect_choice "Question 5: the limit at 0 of the indicator of {0}" : L37.q5 = true
 
 #expect_equiv "EventuallyPos says: eventually 0 < u n" unfolding L37.EventuallyPos :
   ∀ u, L37.EventuallyPos u ↔ ∀ᶠ n in atTop, 0 < u n
@@ -28,5 +33,8 @@ open Filter Topology
   ∀ u, L37.ToInfinity u ↔ Tendsto u atTop atTop
 #expect_equiv "ContAt says: f is continuous at x" unfolding L37.ContAt :
   ∀ f x, L37.ContAt f x ↔ Tendsto f (𝓝 x) (𝓝 (f x))
+
+#expect_equiv "LimAt says: f x tends to L as x tends to a, x ≠ a" unfolding L37.LimAt :
+  ∀ f a L, L37.LimAt f a L ↔ Tendsto f (𝓝[≠] a) (𝓝 L)
 
 #level_report

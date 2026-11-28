@@ -6,3 +6,6 @@ def f₀ : ℕ → ℕ := fun n => n % 2
 def s₀ : Set ℕ := {0}
 def t₀ : Set ℕ := {0, 2}
 def y₀ : ℕ := 0
+def f₁ : ℕ → ℕ := fun n => n % 2
+def s₁ : Set ℕ := {0}
+def x₁ : ℕ := 2

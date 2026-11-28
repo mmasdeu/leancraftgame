@@ -2,25 +2,37 @@
   "slug": "rings",
   "world": "Algebra",
   "title": "Rings, ideals, polynomials",
-  "skill": "writing definitions",
+  "skill": "writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "6 is in I", "statement": "Sam is right: `Ideal.span {4, 6}` is the set of integers divisible by both 4 and 6."},
-    {"test": "3 * inv3 = 1 in ZMod 7", "statement": "`3` has an inverse in `ZMod 7`, although it has none in ℤ."}
+    {"test": "6 is in I", "statement": "6 is in your ideal `I`."},
+    {"test": "In Mathlib, natDegree (C 5) = natDegree 0", "statement": "In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`."}
   ],
-  "public": ["p (2) = 0", "p (3) = 0"],
+  "public": ["24 is in I", "In Mathlib, natDegree (C 5) = natDegree 0"],
+  "questions": [
+    {"answer": "q1", "text": "In ℤ, `Ideal.span {4, 6}` is equal to:",
+     "choices": ["`Ideal.span {2}`", "`Ideal.span {12}`", "`Ideal.span {24}`", "the multiples of 4 together with the multiples of 6"]},
+    {"answer": "q2", "text": "What is `ZMod 0`?",
+     "choices": ["`ℤ`", "the zero ring", "the empty type", "nothing: Lean rejects `ZMod 0`"]},
+    {"answer": "q3", "text": "What is `((X - 1) ^ 2 * (X + 1) : ℚ[X]).roots.card`?",
+     "choices": ["`1`", "`2`", "`3`"]},
+    {"answer": "q4", "text": "What is `(0 : ℚ[X]).degree`?",
+     "choices": ["`0`", "`-1`", "`⊥`", "nothing: Lean rejects the term"]}
+  ],
   "checks": [
-    {"lean": "#check (L34.I : Ideal ℤ)\n#check (L34.p : Polynomial ℤ)\n#check (L34.inv3 : ZMod 7)\n#check (L34.crt : Prop)",
-     "message": "Keep the names and types: `I : Ideal ℤ`, `p : ℤ[X]`, `inv3 : ZMod 7`, and `crt` a statement."}
+    {"lean": "#check (L34.I : Ideal ℤ)\n#check (L34.p : Polynomial ℤ)\n#check (L34.q : Polynomial ℤ)\n#check (L34.roots_le : Prop)",
+     "message": "Keep the names and types: `I : Ideal ℤ`, `p q : ℤ[X]`, and `roots_le` a statement."}
   ],
   "hints": [
-    {"match": "is in I", "steps": ["`Ideal.span {4, 6}` contains 6 - 4 = 2. Which single number generates the common multiples of 4 and 6?"],
-     "hint": "`Ideal.span {12}`. The common multiples of 4 and 6 are the multiples of lcm(4, 6) = 12."},
-    {"match": "p (", "steps": ["A monic polynomial with roots 2 and 3 is `(X - a) * (X - b)` for which `a`, `b`?"],
-     "hint": "`(X - 2) * (X - 3)`, or expanded `X ^ 2 - 5 * X + 6`."},
-    {"match": "inv3", "steps": ["Which `b` in 0, …, 6 makes `3 * b` leave remainder 1 mod 7?"],
-     "hint": "`3 * 5 = 15 = 2 * 7 + 1`, so `inv3 := 5`."},
-    {"match": "crt", "steps": ["Binders: `(m n : ℕ)`, then the hypothesis `(h : Nat.Coprime m n)`."],
-     "hint": "`statement crt (m n : ℕ) (h : Nat.Coprime m n) : Nonempty (ZMod (m * n) ≃+* ZMod m × ZMod n)`."}
+    {"match": "in I", "steps": ["Which numbers are divisible by both 4 and 6? They are the multiples of one number."],
+     "hint": "The multiples of `lcm(4, 6) = 12`: `Ideal.span {12}`."},
+    {"match": "Sam's claim", "steps": ["Over ℤ, degrees add when both polynomials are nonzero. What is left?"],
+     "hint": "Take `p := 0` and `q := X`: `natDegree 0 = 0`, but `natDegree X = 1`."},
+    {"match": "roots_le", "steps": ["The binders: `{R : Type*}`, `[CommRing R]`, `[IsDomain R]`, then `(p : R[X])`.", "Is `p ≠ 0` needed, given that `roots 0 = 0`?"],
+     "hint": "`statement roots_le {R : Type*} [CommRing R] [IsDomain R] (p : R[X]) : p.roots.card ≤ p.natDegree`."},
+    {"match": "Question 1", "hint": "The ideal contains `6 - 4`. Which ideal of ℤ contains 4, 6 and that?"},
+    {"match": "Question 2", "hint": "`ZMod n` is ℤ modulo `n`. What is ℤ modulo `0`?"},
+    {"match": "Question 3", "hint": "`roots` is a multiset: a root of multiplicity 2 appears twice."},
+    {"match": "Question 4", "hint": "`degree` lives in `WithBot ℕ`, with an extra value below `0`. Which polynomial gets it?"}
   ]
 }

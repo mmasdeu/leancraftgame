@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 13: Be the referee. -/
+/- Hidden test battery: Be the referee. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L14.Player
 

@@ -1,0 +1,57 @@
+{
+  "slug": "error-messages",
+  "world": "First Contact",
+  "title": "Reading error messages",
+  "skill": "reading",
+  "exercise": "Repair",
+  "public": "all",
+  "hintsAfter": 1,
+  "questions": [
+    {"answer": "q1", "text": "Snippet A: what is the right repair?", "choices": [
+      "write `(x + 1 : ℕ)`, so that Lean converts the sum",
+      "write `1 + x`: Lean takes the type from the first term",
+      "decide what `g` should mean: make the result type `ℝ`, or round down with `⌊x + 1⌋₊`",
+      "mark `g` as `noncomputable`"]},
+    {"answer": "q2", "text": "Snippet B: what is wrong?", "choices": [
+      "an import is missing",
+      "`p` must be declared prime before `hp` can mention it",
+      "the name: Mathlib calls it `Nat.Prime`",
+      "the brackets: write `Nat.prime(p)`"]},
+    {"answer": "q3", "text": "Snippet C: what is wrong?", "choices": [
+      "`f` takes one argument and was given two",
+      "`x y` applies `x` to `y`; the product is `x * y`",
+      "`f` must be written with `fun`",
+      "`=` cannot compare two values of `f`"]},
+    {"answer": "q4", "text": "Snippet D: what is the repair?", "choices": [
+      "none: Lean has no empty list",
+      "mark `noRoots` as `noncomputable`",
+      "write `∅` instead of `[]`",
+      "say what the list holds: `def noRoots : List ℝ := []`"]},
+    {"answer": "q5", "text": "Snippet E compiles. What does the hypothesis `hε` assume?", "choices": [
+      "`0 < ε`: Lean reads the typo `ε'` as `ε`",
+      "`0 < ε'` for a new real number `ε'`",
+      "`0 < ε'` for a new natural number `ε'`, and nothing about `ε`",
+      "nothing: Lean drops a hypothesis it can't read"]},
+    {"answer": "q6", "text": "True or false: snippet F fails with a type mismatch, because `n` is a natural number and `x` a real."}
+  ],
+  "checks": [
+    {
+      "lean": "#check (L4.q1 : Fin 4)\n#check (L4.q2 : Fin 4)\n#check (L4.q3 : Fin 4)\n#check (L4.q4 : Fin 4)\n#check (L4.q5 : Fin 4)\n#check (L4.q6 : Bool)",
+      "message": "Keep the six answer lines. Only change the value after `:=`."
+    },
+    {
+      "lean": "#check (L4.recip : ℕ → ℝ)\n#check (L4.fib : ℕ → ℕ)",
+      "message": "`recip` should take a natural number to a real number (`recip : ℕ → ℝ`), and `fib` stays `ℕ → ℕ`."
+    }
+  ],
+  "hints": [
+    {"match": "Question 1", "hint": "Lean never casts ℝ down to ℕ, with or without an ascription. Someone has to decide how to round, or that the result is real."},
+    {"match": "Question 2", "hint": "`import Mathlib` loads everything, so the name itself is wrong. Mathlib writes properties with a capital: `Nat.Prime p`."},
+    {"match": "Question 3", "hint": "Two names side by side are an application. A product needs `*`."},
+    {"match": "Question 4", "hint": "`[]` could be a list of anything. The hole `?m.3` is the type of its entries."},
+    {"match": "Question 5", "steps": ["`ε'` is not declared, and `autoImplicit` is on. What type makes `0 < ε'` typecheck when nothing else decides?"], "hint": "A new implicit argument `{ε' : ℕ}`: numerals default to ℕ. Try `#check @conv_unique`."},
+    {"match": "Question 6", "hint": "Lean casts `n` up to ℝ: the hypothesis is `↑n = x`."},
+    {"match": "recip", "steps": ["Which type has no `⁻¹`? Which type should the result have?"], "hint": "Give the result type: `def recip (n : ℕ) : ℝ := (n : ℝ)⁻¹`."},
+    {"match": "fib", "steps": ["Which input does no case handle? `Nat.succ Nat.zero` is `1`."], "hint": "Add the case `| 1 => 1`."}
+  ]
+}

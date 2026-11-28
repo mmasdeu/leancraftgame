@@ -2,28 +2,109 @@
   "slug": "filters",
   "world": "Analysis and Topology",
   "title": "Filters",
-  "skill": "reading and writing statements",
+  "skill": "reading and writing definitions",
   "exercise": "Write",
   "public": "all",
   "questions": [
-    {"answer": "q1", "text": "Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`?",
-     "choices": ["`∀ᶠ n in atTop, ¬ P n`", "`∃ᶠ n in atTop, ¬ P n`", "`∃ n, ¬ P n`", "`∀ n, ¬ P n`"]},
-    {"answer": "q2", "text": "In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go?",
-     "choices": ["`l₂`", "`l₁`", "neither: the inputs are fixed"]},
-    {"answer": "q3", "text": "True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`."}
+    {
+      "answer": "q1",
+      "text": "Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`?",
+      "choices": [
+        "`∀ᶠ n in atTop, ¬ P n`",
+        "`∃ᶠ n in atTop, ¬ P n`",
+        "`∃ n, ¬ P n`",
+        "`∀ n, ¬ P n`"
+      ]
+    },
+    {
+      "answer": "q2",
+      "text": "In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go?",
+      "choices": [
+        "`l₂`",
+        "`l₁`",
+        "neither: the inputs are fixed"
+      ]
+    },
+    {
+      "answer": "q3",
+      "text": "True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`."
+    },
+    {
+      "answer": "q4",
+      "text": "`tendsto_nhds_unique` (in the lesson) assumes `[l.NeBot]`. Why?",
+      "choices": [
+        "it doesn't need it: `NeBot` is only there to speed up instance search",
+        "along `l = ⊥`, every function tends to every point, so without it the conclusion `a = b` would be false",
+        "without it, `Tendsto f l (𝓝 a)` does not typecheck"
+      ]
+    },
+    {
+      "answer": "q5",
+      "text": "True or false: `Tendsto (fun x : ℝ => if x = 0 then 1 else 0) (𝓝[≠] 0) (𝓝 0)`."
+    }
   ],
   "checks": [
-    {"lean": "#check (L37.EventuallyPos : (ℕ → ℝ) → Prop)\n#check (L37.OftenZero : (ℕ → ℝ) → Prop)\n#check (L37.ConvTo : (ℕ → ℝ) → ℝ → Prop)\n#check (L37.ToInfinity : (ℕ → ℝ) → Prop)\n#check (L37.ContAt : (ℝ → ℝ) → ℝ → Prop)",
-     "message": "Keep the names and the types of the five definitions."}
+    {
+      "lean": "#check (L37.EventuallyPos : (ℕ → ℝ) → Prop)\n#check (L37.OftenZero : (ℕ → ℝ) → Prop)\n#check (L37.ConvTo : (ℕ → ℝ) → ℝ → Prop)\n#check (L37.ToInfinity : (ℕ → ℝ) → Prop)\n#check (L37.ContAt : (ℝ → ℝ) → ℝ → Prop)\n#check (L37.LimAt : (ℝ → ℝ) → ℝ → ℝ → Prop)",
+      "message": "Keep the names and the types of the six definitions."
+    }
   ],
   "hints": [
-    {"match": "Question 1", "hint": "Write `∀ᶠ` with `∃ N, ∀ n ≥ N` and push the `¬` inside: `∀ N, ∃ n ≥ N, ¬ P n`. Which notation is that?"},
-    {"match": "Question 2", "hint": "The order is: function, filter on its inputs, filter on its outputs."},
-    {"match": "Question 3", "hint": "`⊥` contains every set, so every preimage is in it. Along `⊥`, everything tends to everything."},
-    {"match": "EventuallyPos", "hint": "`∀ᶠ n in atTop, 0 < u n`."},
-    {"match": "OftenZero", "steps": ["\"Infinitely often\": which of `∀ᶠ` and `∃ᶠ`?"], "hint": "`∃ᶠ n in atTop, u n = 0`."},
-    {"match": "ConvTo", "steps": ["The index `n` goes to infinity: `atTop`. Where do the values `u n` go?"], "hint": "`Tendsto u atTop (𝓝 a)`."},
-    {"match": "ToInfinity", "hint": "`Tendsto u atTop atTop`. On `ℝ`, `atTop` is the filter of sets that contain some `[M, ∞)`."},
-    {"match": "ContAt", "steps": ["As `y` approaches `x`, `f y` should approach `f x`. Which filter is on the inputs?"], "hint": "`Tendsto f (𝓝 x) (𝓝 (f x))`."}
+    {
+      "match": "Question 1",
+      "hint": "Write `∀ᶠ` with `∃ N, ∀ n ≥ N` and push the `¬` inside: `∀ N, ∃ n ≥ N, ¬ P n`. Which notation is that?"
+    },
+    {
+      "match": "Question 2",
+      "hint": "The order is: function, filter on its inputs, filter on its outputs."
+    },
+    {
+      "match": "Question 3",
+      "hint": "`⊥` contains every set, so every preimage is in it. Along `⊥`, everything tends to everything."
+    },
+    {
+      "match": "EventuallyPos",
+      "hint": "`∀ᶠ n in atTop, 0 < u n`."
+    },
+    {
+      "match": "OftenZero",
+      "steps": [
+        "\"Infinitely often\": which of `∀ᶠ` and `∃ᶠ`?"
+      ],
+      "hint": "`∃ᶠ n in atTop, u n = 0`."
+    },
+    {
+      "match": "ConvTo",
+      "steps": [
+        "The index `n` goes to infinity: `atTop`. Where do the values `u n` go?"
+      ],
+      "hint": "`Tendsto u atTop (𝓝 a)`."
+    },
+    {
+      "match": "ToInfinity",
+      "hint": "`Tendsto u atTop atTop`. On `ℝ`, `atTop` is the filter of sets that contain some `[M, ∞)`."
+    },
+    {
+      "match": "ContAt",
+      "steps": [
+        "As `y` approaches `x`, `f y` should approach `f x`. Which filter is on the inputs?"
+      ],
+      "hint": "`Tendsto f (𝓝 x) (𝓝 (f x))`."
+    },
+    {
+      "match": "Question 4",
+      "hint": "Question 3 says what happens along `⊥`. Which two limits would the lemma then identify?"
+    },
+    {
+      "match": "Question 5",
+      "hint": "Along `𝓝[≠] 0`, only the points `x ≠ 0` count. What is the function there?"
+    },
+    {
+      "match": "LimAt",
+      "steps": [
+        "The value `f a` must not matter. Which filter describes the points near `a`, other than `a`?"
+      ],
+      "hint": "`Tendsto f (𝓝[≠] a) (𝓝 L)`."
+    }
   ]
 }

@@ -1,8 +1,7 @@
-def a₁ : ℕ := 1
-def b₁ : ℕ := 2
-def a₂ : ℝ := -3
-def b₂ : ℝ := 0
-def x₃ : ℝ := 2
-def y₃ : ℝ := 0
-statement sq_le_sq_of_le (a b : ℝ) (hab : a ≤ b) (ha : 0 ≤ a) : a ^ 2 ≤ b ^ 2
-statement div_mul_cancel_ok : ∀ x y : ℝ, y ≠ 0 → x / y * y = x
+def c1 : Option (ℕ × ℕ) := some (1, 3)
+def c2 : Option (ℝ × ℝ) := some (2, 0)
+def c3 : Option ℝ := none
+def c4 : Option (ℝ × ℝ) := some (3, 0)
+def c5 : Option (ℝ × ℝ) := none
+statement s2_fixed : ∀ x y : ℝ, ¬ y = 0 → x / y * y = x
+statement s4_fixed (x y : ℝ) (hy : y ≠ 0) (hx : x ≠ 0) : Real.log (y * x) = Real.log y + Real.log x

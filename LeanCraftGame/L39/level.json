@@ -5,29 +5,101 @@
   "skill": "writing definitions",
   "exercise": "Write",
   "predict": [
-    {"test": "The identity from Sierpiński space to the discrete space on {0, 1} is continuous",
-     "statement": "The identity map from Sierpiński space to the discrete space on {0, 1} is continuous."},
-    {"test": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is ruled out",
-     "statement": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}."}
+    {
+      "test": "The identity from Sierpiński space to the discrete space on {0, 1} is continuous",
+      "statement": "The identity map from Sierpiński space to the discrete space on {0, 1} is continuous."
+    },
+    {
+      "test": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is ruled out",
+      "statement": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}."
+    }
   ],
-  "public": ["Sierpiński space satisfies your axioms", "{∅, {0}} on 2 points is ruled out"],
+  "public": [
+    "Sierpiński space satisfies your axioms",
+    "{∅, {0}} on 2 points is ruled out"
+  ],
   "checks": [
-    {"lean": "#check fun (T : Family 2) => L39.FinTopology.mk T", "message": "Keep `opens : Family n` as the first field of `FinTopology`; the axioms come after it."},
-    {"lean": "#check (L39.mySierpinski : Family 2)\n#check (L39.myParticular : (n : Nat) → Fin n → Family n)\n#check (@L39.IsCont : {m n : Nat} → Family m → Family n → (Fin m → Fin n) → Prop)",
-     "message": "Keep `mySierpinski : Family 2`, `myParticular (n : Nat) (p : Fin n) : Family n` and `IsCont (T : Family m) (S : Family n) (f : Fin m → Fin n) : Prop`."}
+    {
+      "lean": "#check fun (T : Family 2) => L39.FinTopology.mk T",
+      "message": "Keep `opens : Family n` as the first field of `FinTopology`; the axioms come after it."
+    },
+    {
+      "lean": "#check (L39.mySierpinski : Family 2)\n#check (@L39.IsCont : {m n : Nat} → Family m → Family n → (Fin m → Fin n) → Prop)\n#check (@L39.IsT2 : {n : Nat} → Family n → Prop)\n#check (L39.p : Fin 2)\n#check (L39.x : Fin 2)\n#check (L39.y : Fin 2)\n#check (L39.f₂ : Fin 2 → Fin 2)\n#check (L39.q1 : Bool)",
+      "message": "Keep the names and types: `mySierpinski : Family 2`, `IsCont (T : Family m) (S : Family n) (f : Fin m → Fin n) : Prop`, `IsT2 (T : Family n) : Prop`, `p x y : Fin 2`, `f₂ : Fin 2 → Fin 2` and `q1 : Bool`."
+    }
   ],
   "hints": [
-    {"match": "{∅, {0}} on 2 points", "steps": ["Which open set must every topology contain, besides ∅?"],
-     "hint": "Add `univ_mem : Finset.univ ∈ opens`."},
-    {"match": "{∅, {0, 1}, {1, 2}", "steps": ["{0, 1} and {1, 2} are open. Which set built from them is missing?"],
-     "hint": "Add `inter_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∩ V ∈ opens`."},
-    {"match": "{∅, {0}, {1}, {0, 1, 2}}", "steps": ["{0} and {1} are open. Which set built from them is missing?"],
-     "hint": "Add `union_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∪ V ∈ opens`."},
-    {"match": "satisfies your axioms", "hint": "One of your axioms is too strong. A real topology breaks it, and the report names it. Did you ask for complements or for every set to be open?"},
-    {"match": "Sierpiński space is the referee's", "hint": "`{∅, {1}, Finset.univ}`. `{1}` is open, `{0}` is not."},
-    {"match": "particular-point", "steps": ["Which sets contain `p`? `Finset.univ.powerset.filter (fun U => p ∈ U)`."],
-     "hint": "`insert ∅ (Finset.univ.powerset.filter (fun U => p ∈ U))`. Don't forget `∅`."},
-    {"match": "continuous", "steps": ["Continuity pulls open sets back. For every `V ∈ S`, which set must be in `T`?"],
-     "hint": "`∀ V ∈ S, Top.Ref.pre f V ∈ T`. With images (`img f U ∈ S`) you get open maps instead."}
+    {
+      "match": "{∅, {0}} on 2 points",
+      "steps": [
+        "Which open set must every topology contain, besides ∅?"
+      ],
+      "hint": "Add `univ_mem : Finset.univ ∈ opens`."
+    },
+    {
+      "match": "{∅, {0, 1}, {1, 2}",
+      "steps": [
+        "{0, 1} and {1, 2} are open. Which set built from them is missing?"
+      ],
+      "hint": "Add `inter_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∩ V ∈ opens`."
+    },
+    {
+      "match": "{∅, {0}, {1}, {0, 1, 2}}",
+      "steps": [
+        "{0} and {1} are open. Which set built from them is missing?"
+      ],
+      "hint": "Add `union_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∪ V ∈ opens`."
+    },
+    {
+      "match": "satisfies your axioms",
+      "hint": "One of your axioms is too strong. A real topology breaks it, and the report names it. Did you ask for complements or for every set to be open?"
+    },
+    {
+      "match": "Sierpiński space is the referee's",
+      "hint": "`{∅, {1}, Finset.univ}`. `{1}` is open, `{0}` is not."
+    },
+    {
+      "match": "continuous",
+      "steps": [
+        "Continuity pulls open sets back. For every `V ∈ S`, which set must be in `T`?"
+      ],
+      "hint": "`∀ V ∈ S, Top.Ref.pre f V ∈ T`. With images (`img f U ∈ S`) you get open maps instead."
+    },
+    {
+      "match": "T2",
+      "steps": [
+        "For every pair `x ≠ y`, you need two open sets: `∃ U ∈ T, ∃ V ∈ T, …`.",
+        "Disjoint, for `Finset`s: `U ∩ V = ∅`."
+      ],
+      "hint": "`∀ x y : Fin n, x ≠ y → ∃ U ∈ T, ∃ V ∈ T, x ∈ U ∧ y ∈ V ∧ U ∩ V = ∅`."
+    },
+    {
+      "match": "x and y are different",
+      "hint": "Sierpiński space has only two points: `x` and `y` must be `0` and `1`."
+    },
+    {
+      "match": "constant sequence",
+      "steps": [
+        "Which point lies in every open set that contains `0`, and in every open set that contains `1`?"
+      ],
+      "hint": "`p = 1`: the open sets containing `0` are only `{0, 1}`, and every open set containing `1` contains `1`."
+    },
+    {
+      "match": "f₂",
+      "steps": [
+        "The image of every Sierpiński-open set is open in `discrete 2`: that is automatic. So Sam accepts every map. Which one is not continuous?"
+      ],
+      "hint": "The identity: `{0}` is open in `discrete 2`, and its preimage `{0}` is not open in Sierpiński space."
+    },
+    {
+      "match": "Question 1",
+      "hint": "Take `f = fun _ => 5` and `x = 0`. Sam's statement then says that the constant 5 tends to 0."
+    }
+  ],
+  "questions": [
+    {
+      "answer": "q1",
+      "text": "Sam writes continuity at a point as `def SamContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 (f x)) (𝓝 x)`. True or false: `SamContAt f x` holds for every constant function `f` and every `x`."
+    }
   ]
 }

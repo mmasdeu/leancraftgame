@@ -1,6 +1,10 @@
 def Inj (f : ℕ → ℕ) : Prop := ∀ a b, a = b → f a = f b
 def Surj (f : ℕ → ℕ) : Prop := ∀ b, ∃ a, f a = b
 def pred' : ℕ → ℕ := fun n => n - 1
+statement schroeder_bernstein {α β : Type*} (f : α → β) (g : β → α)
+    (hf : Function.Injective f) (hg : Function.Injective g) :
+    ∃ h : α → β, Function.Bijective h
+statement sq_injOn : Set.InjOn (fun x : ℝ => x ^ 2) (Set.Ici 0)
 def q1 : Fin 3 := 0
 def q2 : Bool := false
-def q3 : Fin 3 := 2
+def q3 : Fin 4 := 0

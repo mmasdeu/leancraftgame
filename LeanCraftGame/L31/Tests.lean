@@ -1,14 +1,14 @@
-/- Hidden test battery for Level 34: Morphisms. -/
+/- Hidden test battery for the level "Bundled morphisms". -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L31.Player
 
 open L31
 
 #no_sorry IsMonoidHom
-#no_sorry IsAddMonoidHom
-#no_sorry homNotOnto
-#no_sorry bijNotHom
-#level_start "Morphisms"
+#no_sorry comp_mul
+#no_sorry q1
+#no_sorry q2
+#level_start "Bundled morphisms"
 
 #expect_true "n ↦ n² is a homomorphism of (ℕ, *)" unfolding IsMonoidHom :
   IsMonoidHom (fun n : ℕ => n ^ 2)
@@ -20,21 +20,11 @@ open L31
   IsMonoidHom (fun n : ℤ => -n)
 #expect_true "Every bundled f : ℕ →* ℤ satisfies IsMonoidHom f" unfolding IsMonoidHom :
   ∀ f : ℕ →* ℤ, IsMonoidHom f
-#expect_true "n ↦ 3n is a homomorphism of (ℤ, +)" unfolding IsAddMonoidHom :
-  IsAddMonoidHom (fun n : ℤ => 3 * n)
-#expect_false "n ↦ n + 1 is a homomorphism of (ℤ, +)" unfolding IsAddMonoidHom :
-  IsAddMonoidHom (fun n : ℤ => n + 1)
-#expect_false "n ↦ 2ⁿ is a homomorphism of (ℕ, +)" unfolding IsAddMonoidHom :
-  IsAddMonoidHom (fun n : ℕ => 2 ^ n)
-#expect_true "Every bundled f : ℤ →+ ℤ satisfies IsAddMonoidHom f" unfolding IsAddMonoidHom :
-  ∀ f : ℤ →+ ℤ, IsAddMonoidHom f
-#expect_true "homNotOnto preserves 0 and +" unfolding homNotOnto :
-  homNotOnto 0 = 0 ∧ ∀ a b, homNotOnto (a + b) = homNotOnto a + homNotOnto b
-#expect_false "homNotOnto is surjective" unfolding homNotOnto :
-  ∀ m, ∃ n, homNotOnto n = m
-#expect_true "bijNotHom is its own inverse" unfolding bijNotHom :
-  ∀ n, bijNotHom (bijNotHom n) = n
-#expect_false "bijNotHom preserves 0 and +" unfolding bijNotHom :
-  bijNotHom 0 = 0 ∧ ∀ a b, bijNotHom (a + b) = bijNotHom a + bijNotHom b
+#expect_equiv "comp_mul: the composite respects multiplication" :
+  comp_mul ↔ ∀ {M N P : Type} [Monoid M] [Monoid N] [Monoid P] (f : M →* N) (g : N →* P) (a b : M),
+    (g.comp f) (a * b) = (g.comp f) a * (g.comp f) b
+  using fun f g a b => map_mul (g.comp f) a b
+#expect_choice "Question 1: map_mul for a ring homomorphism" : q1 = true
+#expect_choice "Question 2: the bundled type of n ↦ 3n" : q2 = 1
 
 #level_report

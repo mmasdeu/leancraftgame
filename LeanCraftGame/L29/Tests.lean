@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 32: Classes and instances. -/
+/- Hidden test battery for the level "Classes and instances". -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L29.Player
 

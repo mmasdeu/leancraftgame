@@ -1,82 +1,39 @@
 {
   "slug": "sets",
   "world": "Sets, Functions, Types",
-  "title": "Set notation",
+  "title": "Sets as predicates",
   "skill": "sets",
   "exercise": "Write",
-  "public": [
-    "6 ∈ evens",
-    "7 ∈ primes",
-    "12 ∈ multiples 4"
-  ],
+  "public": ["6 ∈ evens", "7 ∈ primes", "12 ∈ multiples 4"],
   "predict": [
-    {
-      "test": "4 ∈ multiples 12",
-      "statement": "`4 ∈ {n | 12 ∣ n}`"
-    },
-    {
-      "test": "2 ∈ oddPrimes",
-      "statement": "`2 ∈ primes \\ evens`"
-    }
+    {"test": "2 ∉ oddPrimes", "statement": "`2 ∈ primes \\ evens`"},
+    {"test": "0 ∈ multiples 5", "statement": "`0` is a multiple of `5`: `0 ∈ {n | 5 ∣ n}`."}
   ],
   "questions": [
-    {
-      "answer": "q1",
-      "text": "How does `s ∩ (t ∪ u)` read?",
-      "choices": [
-        "the elements that are in `s` and `t`, or in `u`",
-        "the elements of `s` that are in `t` or in `u`",
-        "the elements in all three sets"
-      ]
-    },
-    {
-      "answer": "q2",
-      "text": "True or false: `⋂ i : ℕ, Set.Ici i` is the empty set."
-    }
+    {"answer": "q1", "text": "True or false: `⋂ i : ℕ, Set.Ici i` is the empty set."},
+    {"answer": "q2", "text": "What is `{p : ℕ | p.Prime}.Infinite`?",
+     "choices": ["a `Bool` that Lean computes: `true`", "a proposition: it holds or not, and only a proof settles it", "the set of the primes that are infinite, which is empty", "a number: how many primes there are"]}
   ],
   "checks": [
-    {
-      "lean": "#check (L16.evens : Set ℕ)\n#check (L16.primes : Set ℕ)\n#check (L16.oddPrimes : Set ℕ)\n#check (L16.multiples : ℕ → Set ℕ)\n#check (L16.fourOrSix : Set ℕ)\n#check (L16.q1 : Fin 3)\n#check (L16.q2 : Bool)",
-      "message": "Keep the names and the types: `evens`, `primes`, `oddPrimes`, `fourOrSix : Set ℕ`, `multiples : ℕ → Set ℕ`, and the answers `q1 : Fin 3`, `q2 : Bool`."
-    }
+    {"lean": "#check (L16.evens : Set ℕ)\n#check (L16.primes : Set ℕ)\n#check (L16.oddPrimes : Set ℕ)\n#check (L16.k₁ : ℕ)\n#check (L16.n₁ : ℕ)\n#check (L16.multiples : ℕ → Set ℕ)\n#check (L16.fourOrSix : Set ℕ)\n#check (L16.A : Bool → Bool → Set ℕ)\n#check (L16.x₂ : ℕ)\n#check (L16.q1 : Bool)\n#check (L16.q2 : Fin 4)",
+     "message": "Keep the names and the types of the template."}
   ],
   "hints": [
-    {
-      "match": "Question 1",
-      "hint": "The brackets are computed first: `t ∪ u`, then the intersection with `s`."
-    },
-    {
-      "match": "Question 2",
-      "hint": "A number `n` would have to satisfy `i ≤ n` for every `i`, including `i = n + 1`."
-    },
-    {
-      "match": "evens",
-      "hint": "`{n | Even n}`."
-    },
-    {
-      "match": "primes",
-      "hint": "`{n | Nat.Prime n}`."
-    },
-    {
-      "match": "oddPrimes",
-      "steps": [
-        "Is `2` prime? Is it odd? Which operation removes the elements of one set from another?"
-      ],
-      "hint": "`primes \\ evens`, or `primes ∩ evensᶜ`."
-    },
-    {
-      "match": "multiples",
-      "steps": [
-        "`a ∣ b` reads \"a divides b\". Which of `k` and `n` divides the other?"
-      ],
-      "hint": "`{n | k ∣ n}`: `k` divides `n`."
-    },
-    {
-      "match": "fourOrSix",
-      "steps": [
-        "A multiple of 4 *or* of 6: for some k in {4, 6}, or for every k? Which of `⋃` and `⋂` is \"for some\"?"
-      ],
-      "hint": "`⋃ k ∈ ({4, 6} : Set ℕ), multiples k`."
-    }
+    {"match": "evens", "hint": "`{n | Even n}`."},
+    {"match": "primes", "hint": "`{n | Nat.Prime n}`."},
+    {"match": "oddPrimes", "steps": ["Is `2` prime? Is it odd? Which operation removes the elements of one set from another?"],
+     "hint": "`primes \\ evens`, or `primes ∩ evensᶜ`."},
+    {"match": "2. your n₁ is a multiple", "steps": ["`k₁ ∣ n₁` reads \"`k₁` divides `n₁`\": `n₁ = k₁ * c` for some `c`."],
+     "hint": "For example `k₁ := 2` and `n₁ := 4`."},
+    {"match": "2. your n₁ is not", "steps": ["What is `2 % 4`? Is `4` a multiple of `2`?"],
+     "hint": "`k₁ := 2`, `n₁ := 4`: `4` is a multiple of `2`, but `2 % 4 = 2`. Sam wrote \"`n` divides `k`\"."},
+    {"match": "multiples", "steps": ["`a ∣ b` reads \"`a` divides `b`\". Which of `k` and `n` divides the other?"],
+     "hint": "`{n | k ∣ n}`: `k` divides `n`."},
+    {"match": "fourOrSix", "steps": ["A multiple of 4 *or* of 6: for some `k` in `{4, 6}`, or for every `k`? Which of `⋃` and `⋂` is \"for some\"?"],
+     "hint": "`⋃ k ∈ ({4, 6} : Set ℕ), multiples k`."},
+    {"match": "4.", "steps": ["The right side says: for every `j` some `i` works. The left side: one `i` works for every `j`. Let the right `i` be `j` itself."],
+     "hint": "`A := fun i j => if i = j then {0} else ∅` and `x₂ := 0`."},
+    {"match": "Question 1", "hint": "A number `n` in the intersection would satisfy `i ≤ n` for every `i`, including `i = n + 1`."},
+    {"match": "Question 2", "hint": "`s.Infinite` is `Set.Infinite s`. Is \"there are infinitely many primes\" something Lean computes, or a theorem?"}
   ]
 }

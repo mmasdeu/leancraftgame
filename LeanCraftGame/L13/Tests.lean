@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 12: Sequences and convergence. -/
+/- Hidden test battery: Sequences and convergence. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L13.Player
 

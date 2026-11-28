@@ -1,31 +1,40 @@
-/- Hidden test battery for Level 7: Spot the bug: statements. -/
+/- Hidden test battery: Junk values and missing hypotheses. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L9.Player
 
 open L9
 
-#no_sorry a₁
-#no_sorry b₁
-#no_sorry a₂
-#no_sorry b₂
-#no_sorry x₃
-#no_sorry y₃
-#no_sorry sq_le_sq_of_le
-#no_sorry div_mul_cancel_ok
-#level_start "Spot the bug: statements"
+/-- A counterexample to `s1`. -/
+def Breaks1 : Option (ℕ × ℕ) → Prop
+  | some (a, b) => (a - b) ^ 2 ≠ a ^ 2 - 2 * a * b + b ^ 2
+  | none => False
+def Breaks2 : Option (ℝ × ℝ) → Prop
+  | some (x, y) => x / y * y ≠ x
+  | none => False
+def Breaks4 : Option (ℝ × ℝ) → Prop
+  | some (x, y) => Real.log (x * y) ≠ Real.log x + Real.log y
+  | none => False
 
-#expect_false "In ℕ, (0 - 1)² = 0² - 2·0·1 + 1²" :
-  ((0 : ℕ) - 1) ^ 2 = 0 ^ 2 - 2 * 0 * 1 + 1 ^ 2
-#expect_true "Part A: a₁, b₁ break (a - b)² = a² - 2ab + b² in ℕ" unfolding a₁ b₁ :
-  (a₁ - b₁) ^ 2 ≠ a₁ ^ 2 - 2 * a₁ * b₁ + b₁ ^ 2
-#expect_true "Part A: a₂ ≤ b₂ (the hypothesis holds)" unfolding a₂ b₂ : a₂ ≤ b₂
-#expect_true "Part A: a₂² > b₂² (the conclusion fails)" unfolding a₂ b₂ : b₂ ^ 2 < a₂ ^ 2
-#expect_true "Part A: x₃ / y₃ * y₃ ≠ x₃" unfolding x₃ y₃ : x₃ / y₃ * y₃ ≠ x₃
-#expect_equiv "Part B: sq_le_sq_of_le, repaired" :
-  L9.sq_le_sq_of_le ↔ ∀ a b : ℝ, 0 ≤ a → a ≤ b → a ^ 2 ≤ b ^ 2
-  using fun a b ha hab => pow_le_pow_left₀ ha hab 2
-#expect_equiv "Part B: div_mul_cancel_ok, repaired" :
-  L9.div_mul_cancel_ok ↔ ∀ x y : ℝ, y ≠ 0 → x / y * y = x
+#no_sorry c1
+#no_sorry c2
+#no_sorry c3
+#no_sorry c4
+#no_sorry c5
+#no_sorry s2_fixed
+#no_sorry s4_fixed
+#level_start "Junk values and missing hypotheses"
+
+#expect_false "√(-1) · √(-1) = -1" : √(-1 : ℝ) * √(-1) = -1
+#expect_true "s1: your verdict and counterexample" unfolding c1 Breaks1 : Breaks1 c1
+#expect_true "s2: your verdict and counterexample" unfolding c2 Breaks2 : Breaks2 c2
+#expect_true "s3: your verdict" unfolding c3 : c3 = none
+#expect_true "s4: your verdict and counterexample" unfolding c4 Breaks4 : Breaks4 c4
+#expect_true "s5: your verdict" unfolding c5 : c5 = none
+#expect_equiv "Part B: s2, repaired with the weakest hypothesis" :
+  L9.s2_fixed ↔ ∀ x y : ℝ, y ≠ 0 → x / y * y = x
   using fun x y h => div_mul_cancel₀ x h
+#expect_equiv "Part B: s4, repaired with the weakest hypotheses" :
+  L9.s4_fixed ↔ ∀ x y : ℝ, x ≠ 0 → y ≠ 0 → Real.log (x * y) = Real.log x + Real.log y
+  using fun x y hx hy => Real.log_mul hx hy
 
 #level_report

@@ -1,9 +1,9 @@
 /-
 # Classes and instances
 
-*A new project. The library defines powers four times: in `ℕ`, in `ℤ`, for the `GaussInt`
-of level 30, and for permutations. Noor wants it written once, with Lean finding the
-structure. This world builds a small copy of Mathlib's **type classes**.*
+*The library defines powers four times: in `ℕ`, in `ℤ`, for the `GaussInt` of
+{{level:structures}}, and for permutations. Noor wants it written once, with Lean finding
+the structure. This level builds a small copy of Mathlib's **type classes**.*
 
 ## Classes
 
@@ -63,6 +63,29 @@ Write three instances. Powers then come for free:
   Then `mpow f n` is `f` applied `n` times.
 
 The tests write `(· * 2)` for the function `fun n => n * 2`.
+
+:::more Class against structure
+`class` declares a structure and marks it for instance search; `instance` is a `def` of
+that structure, registered so that the search can use it. You can still use a class as a
+plain structure: `natMul.one` is `1`. In the other direction, `attribute [instance] foo`
+registers an existing `def` as an instance. Mathlib's `Monoid M` is a class with the
+operations and the axioms as fields, as in {{level:sams-groups}}.
+:::
+
+:::more Additive and multiplicative
+Because a type gets one instance of a class, Mathlib keeps two parallel hierarchies:
+`Monoid`/`AddMonoid`, `Group`/`AddGroup`, and lemmas `mul_comm`/`add_comm`. Most additive
+lemmas are generated from the multiplicative ones by the attribute `@[to_additive]`. The
+type synonyms `Additive M` and `Multiplicative A` switch between them: if `A` is an additive
+group, `Multiplicative A` is the same type seen as a multiplicative group.
+:::
+
+:::more Notation is a class too
+`a + b` is notation for `HAdd.hAdd a b`, and Lean finds an instance `HAdd α α α` (usually
+from `Add α`). `a * b` is `HMul.hMul`, `a⁻¹` is `Inv.inv`. A numeral `2 : α` uses an
+instance `OfNat α 2`. So `⋄` above works exactly the way `*` does in Mathlib: notation,
+then instance search.
+:::
 -/
 namespace L29
 

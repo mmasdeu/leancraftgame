@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 29: Sam's groups. -/
+/- Hidden test battery for the level "Sam's groups". -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L28.Player
 

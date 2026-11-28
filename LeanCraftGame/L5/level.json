@@ -1,31 +1,31 @@
 {
   "slug": "signatures",
   "world": "Statements",
-  "title": "Anatomy of a theorem",
+  "title": "Reading Mathlib signatures",
   "skill": "reading",
   "exercise": "Read",
   "public": "all",
   "hintsAfter": 1,
   "questions": [
-    {"answer": "q1", "text": "How many **explicit** arguments does `mul_le_mul` take?", "choices": ["4", "8", "10", "2"]},
-    {"answer": "q2", "text": "What is the conclusion of `mul_le_mul`?", "choices": ["`a ≤ b`", "`a * c ≤ b * d`", "`0 ≤ b`", "`Preorder α`"]},
-    {"answer": "q3", "text": "In `add_pow_two`, the arguments `a` and `b` are…", "choices": ["explicit: you write `add_pow_two x y`", "implicit: Lean infers them", "instance arguments: Lean finds them in the library"]},
-    {"answer": "q4", "text": "In `add_pow_two`, what is `[CommSemiring α]`?", "choices": ["a hypothesis you must prove when you use the theorem", "the conclusion", "an instance argument: Lean finds on its own that `α` has `+` and `*` with the usual laws"]},
-    {"answer": "q5", "text": "True or false: `pow_le_pow_left₀` says that for all reals, `a ≤ b` implies `a ^ n ≤ b ^ n`."},
-    {"answer": "q6", "text": "You have `h : (2 : ℝ) ≤ 3`. Which of these is a correct use of `pow_le_pow_left₀`, giving `2 ^ 5 ≤ 3 ^ 5`?", "choices": ["`pow_le_pow_left₀ h 5`", "`pow_le_pow_left₀ (by norm_num) h 5`", "`pow_le_pow_left₀ 2 3 h 5`"]},
-    {"answer": "q7", "text": "With `hc : (0 : ℝ) < 3`, what does `le_div_iff₀ hc` say about reals `a` and `b`?", "choices": ["`a ≤ b / 3 ↔ a * 3 ≤ b`", "`a ≤ b / 3`", "`0 < 3`"]}
+    {"answer": "q1", "text": "When you use `mul_le_mul`, how many arguments do you write?", "choices": ["4", "8", "10", "2"]},
+    {"answer": "q2", "text": "You have `h : (2 : ℝ) ≤ 3`. Which term proves `(2 : ℝ) ^ 5 ≤ 3 ^ 5`?", "choices": ["`pow_le_pow_left₀ h 5`", "`pow_le_pow_left₀ (by norm_num) h 5`", "`pow_le_pow_left₀ 2 3 h 5`"]},
+    {"answer": "q3", "text": "True or false: `le_div_iff₀` applies to natural numbers `a b c : ℕ`."},
+    {"answer": "q4", "text": "`tendsto_nhds_unique` says that a limit is unique. Along the filter `⊥`, every function tends to every point, so there the conclusion fails. Which argument rules `⊥` out?", "choices": ["`[T2Space X]`", "`[l.NeBot]`", "`{l : Filter Y}`", "`Tendsto f l (𝓝 a)`"]},
+    {"answer": "q5", "text": "`f : ℕ → ℕ`, `hf : Function.Injective f` and `s : Finset ℕ`. Which term proves `(Finset.image f s).card = s.card`?", "choices": ["`Finset.card_image_of_injective f s hf`", "`Finset.card_image_of_injective hf`", "`Finset.card_image_of_injective s hf`", "`Finset.card_image_of_injective f hf`"]},
+    {"answer": "q6", "text": "`f : ℕ → ℕ`, `hf : Function.Injective f` and `h : f 2 = f 5`. What is `hf h`?", "choices": ["a proof of `2 = 5`", "an error: `a₁` and `a₂` must be written before `h`", "a proof of `Function.Injective f`"]},
+    {"answer": "q7", "text": "`hc : (0 : ℝ) < 3`. In `le_div_iff₀ hc`, which implicit arguments has Lean fixed?", "choices": ["none: implicit arguments must be named, as in `(c := 3)`", "`a`, `b` and `c`", "`G₀ = ℝ` and `c = 3`; `a` and `b` are still open"]}
   ],
   "checks": [
-    {"lean": "#check (L5.q1 : Fin 4)\n#check (L5.q2 : Fin 4)\n#check (L5.q3 : Fin 3)\n#check (L5.q4 : Fin 3)\n#check (L5.q5 : Bool)\n#check (L5.q6 : Fin 3)\n#check (L5.q7 : Fin 3)",
+    {"lean": "#check (L5.q1 : Fin 4)\n#check (L5.q2 : Fin 3)\n#check (L5.q3 : Bool)\n#check (L5.q4 : Fin 4)\n#check (L5.q5 : Fin 4)\n#check (L5.q6 : Fin 3)\n#check (L5.q7 : Fin 3)",
      "message": "Keep the seven answer lines. Only change the value after `:=`."}
   ],
   "hints": [
-    {"match": "Question 1", "hint": "Count the round brackets: `h₁`, `h₂`, `c0`, `b0`."},
-    {"match": "Question 2", "hint": "The conclusion comes after the last colon."},
-    {"match": "Question 3", "hint": "Round brackets mean explicit."},
-    {"match": "Question 4", "hint": "Square brackets are instance arguments: Lean finds them."},
-    {"match": "Question 5", "steps": ["Which hypotheses does `pow_le_pow_left₀` have, besides `a ≤ b`?"], "hint": "It also needs `ha : 0 ≤ a`: `-2 ≤ 1` but `(-2) ^ 2 = 4 > 1`."},
-    {"match": "Question 6", "steps": ["What is the first explicit argument of `pow_le_pow_left₀`?"], "hint": "The first explicit argument is `ha : 0 ≤ a`, a proof that `0 ≤ 2`. `a` and `b` are implicit."},
-    {"match": "Question 7", "hint": "The conclusion of `le_div_iff₀` is an `↔`, with `c` replaced by `3`."}
+    {"match": "Question 1", "steps": ["Which brackets do you write? Do arrows count?"], "hint": "Only the four hypotheses `a ≤ b`, `c ≤ d`, `0 ≤ c`, `0 ≤ b` are explicit. Lean infers `a b c d` from them."},
+    {"match": "Question 2", "steps": ["What is the first explicit argument of `pow_le_pow_left₀`?"], "hint": "The first explicit argument is a proof of `0 ≤ a`, here `0 ≤ 2`: `(by norm_num)`. `a` and `b` are implicit."},
+    {"match": "Question 3", "steps": ["Which class must ℕ have? What does a group need that ℕ lacks?"], "hint": "`GroupWithZero` asks for an inverse of every nonzero element. ℕ has none (`2` has no inverse), so Lean finds no instance."},
+    {"match": "Question 4", "steps": ["Two instance arguments are hypotheses. Read their names."], "hint": "`l.NeBot` says that `l` is not `⊥` (\"not equal to bottom\"). `T2Space X` is the Hausdorff condition on `X`."},
+    {"match": "Question 5", "steps": ["Which arguments are in round brackets or after an arrow?"], "hint": "`f` is implicit (found from `hf`); `s` and the injectivity proof are explicit: `Finset.card_image_of_injective s hf`."},
+    {"match": "Question 6", "steps": ["When does Lean fill in a strict implicit argument?"], "hint": "`a₁ := 2` and `a₂ := 5` are read off `h`, so `hf h : 2 = 5`."},
+    {"match": "Question 7", "steps": ["Which variables occur in the type of `hc`?"], "hint": "`hc : 0 < c` with `c = 3` fixes `G₀ = ℝ` and `c = 3`. `a` and `b` don't occur in `hc`: they are fixed later, by where the result is used."}
   ]
 }

@@ -5,5 +5,5 @@ structure Metric' (α : Type) where
   symm : ∀ a b, dist a b = dist b a
   triangle : ∀ a b c, dist a c ≤ dist a b + dist b c
 
-def UnifCont (f : ℝ → ℝ) : Prop :=
-  ∀ ε > 0, ∃ δ > 0, ∀ x y, dist x y < δ → dist (f x) (f y) < ε
+def q1 : Fin 4 := 2
+def q2 : Fin 3 := 1
