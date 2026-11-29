@@ -30,6 +30,8 @@ import LeanCraftGame.L12.Player
   L12.SettlesUniformly (fun n _ => if n % 2 = 0 then 0 else 1) (fun _ => 0)
 #expect_false "the constant functions 1 settle pointwise on 0" unfolding L12.SettlesPointwise :
   L12.SettlesPointwise (fun _ _ => 1) (fun _ => 0)
+#expect_false "the constant functions 0 settle uniformly on 1" unfolding L12.SettlesUniformly :
+  L12.SettlesUniformly (fun _ _ => 0) (fun _ => 1)
 #expect_true "F n k = k settles uniformly on g k = k" unfolding L12.SettlesUniformly :
   L12.SettlesUniformly (fun _ k => k) (fun k => k)
 

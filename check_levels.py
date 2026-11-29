@@ -123,7 +123,10 @@ def main():
                 marks = "".join(ICON[results[i]["status"]] for i in sorted(results))
                 line = f"{marks}  {done['passed']}/{done['total']}"
                 cleared, failed = done["passed"] == done["total"], done["failed"]
-            if label.startswith(("correct", "fix")):
+            timed_out = not compiled["ok"] and any("took more than" in x for x in compiled["problems"])
+            if timed_out:
+                ok = False          # a timeout says nothing about the answer: run it again on a quieter machine
+            elif label.startswith(("correct", "fix")):
                 ok = cleared
             elif label.startswith("bug"):
                 ok = not cleared and (failed is None or failed > 0)

@@ -17,6 +17,16 @@ theorem L21Ref.sqrt2_nat : ∀ m n : ℕ, Nat.Coprime m n → m ^ 2 ≠ 2 * n ^ 
 theorem L21Ref.ratio_lt : ∀ n : ℕ, (n : ℝ) / (n + 1) < 1 := fun n => by
   rw [div_lt_one (by positivity)]; linarith
 
+theorem L21Ref.prime_sqrt : ∀ {m n p : ℕ}, n ≠ 0 → p.Prime → m ^ 2 ≠ p * n ^ 2 := by
+  intro m n p hn hp h
+  apply hp.irrational_sqrt
+  refine ⟨(m : ℚ) / n, ?_⟩
+  have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
+  have h' : ((m : ℝ) / n) ^ 2 = p := by
+    rw [div_pow, div_eq_iff (by positivity)]; exact_mod_cast h
+  push_cast
+  rw [← h', Real.sqrt_sq (by positivity)]
+
 theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
   fun ⟨q, hq⟩ => irrational_sqrt_two ⟨q, hq⟩
 
@@ -39,6 +49,7 @@ theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
   using L21Ref.sqrt2_nat
 #expect_equiv "prime_sqrt says m² ≠ p n² for n ≠ 0 and p prime" :
   L21.prime_sqrt ↔ ∀ {m n p : ℕ}, n ≠ 0 → p.Prime → m ^ 2 ≠ p * n ^ 2
+  using L21Ref.prime_sqrt
 #expect_equiv "ratio_lt says n / (n + 1) < 1, divided in ℝ" :
   L21.ratio_lt ↔ ∀ n : ℕ, (n : ℝ) / (n + 1) < 1
   using L21Ref.ratio_lt
