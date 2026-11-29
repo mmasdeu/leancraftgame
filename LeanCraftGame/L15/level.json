@@ -96,23 +96,23 @@
       "hint": "`M = f x` works for every `x`, so every function passes. Too weak."
     },
     {
-      "match": "ConvergesA:",
+      "match": "ConvergesA,",
       "hint": "Any convergent sequence: `fun _ ↦ 0` with limit `0`."
     },
     {
-      "match": "ConvergesB:",
+      "match": "ConvergesB,",
       "hint": "`blink`: `fun n ↦ if n % 2 = 0 then 0 else 1`, limit `0`."
     },
     {
-      "match": "ConvergesC:",
+      "match": "ConvergesC,",
       "hint": "If you judged `ConvergesC` wrong, your example has to show it. Compare it with `ConvergesTo` once more."
     },
     {
-      "match": "SomePositive:",
+      "match": "SomePositive,",
       "hint": "Too strong: a sequence whose only positive term is `u 0`, such as `fun n ↦ if n = 0 then 1 else 0`."
     },
     {
-      "match": "BoundedAbove:",
+      "match": "BoundedAbove,",
       "hint": "Too weak: a function that is not bounded above, such as `fun x ↦ x`."
     }
   ]
