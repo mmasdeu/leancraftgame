@@ -32,21 +32,28 @@ end L15Ref
 #expect_choice "Question 4: SomePositive" : L15.q4 = 0
 #expect_choice "Question 5: BoundedAbove" : L15.q5 = 1
 
--- An example is checked against the verdict given for its definition: none for "correct".
-#expect_true "your example for ConvergesA backs up your verdict" unfolding L15.q1 L15.seqA L15.limA L15Ref.ConvergesTo L15Ref.ConvergesA :
-  (L15.q1 = 0 → L15Ref.ConvergesTo L15.seqA L15.limA ∧ ¬ L15Ref.ConvergesA L15.seqA L15.limA) ∧
-  (L15.q1 = 1 → ¬ L15Ref.ConvergesTo L15.seqA L15.limA ∧ L15Ref.ConvergesA L15.seqA L15.limA)
-#expect_true "your example for ConvergesB backs up your verdict" unfolding L15.q2 L15.seqB L15.limB L15Ref.ConvergesTo L15Ref.ConvergesB :
-  (L15.q2 = 0 → L15Ref.ConvergesTo L15.seqB L15.limB ∧ ¬ L15Ref.ConvergesB L15.seqB L15.limB) ∧
-  (L15.q2 = 1 → ¬ L15Ref.ConvergesTo L15.seqB L15.limB ∧ L15Ref.ConvergesB L15.seqB L15.limB)
-#expect_true "your example for ConvergesC backs up your verdict" unfolding L15.q3 L15.seqC L15.limC L15Ref.ConvergesTo L15Ref.ConvergesC :
-  (L15.q3 = 0 → L15Ref.ConvergesTo L15.seqC L15.limC ∧ ¬ L15Ref.ConvergesC L15.seqC L15.limC) ∧
-  (L15.q3 = 1 → ¬ L15Ref.ConvergesTo L15.seqC L15.limC ∧ L15Ref.ConvergesC L15.seqC L15.limC)
-#expect_true "your example for SomePositive backs up your verdict" unfolding L15.q4 L15.seqD L15Ref.SomePositive :
-  (L15.q4 = 0 → (∃ n, L15.seqD n > 0) ∧ ¬ L15Ref.SomePositive L15.seqD) ∧
-  (L15.q4 = 1 → (∀ n, L15.seqD n ≤ 0) ∧ L15Ref.SomePositive L15.seqD)
-#expect_true "your example for BoundedAbove backs up your verdict" unfolding L15.q5 L15.funE L15Ref.BoundedAbove :
-  (L15.q5 = 0 → (∃ M, ∀ x, L15.funE x ≤ M) ∧ ¬ L15Ref.BoundedAbove L15.funE) ∧
-  (L15.q5 = 1 → (¬ ∃ M, ∀ x, L15.funE x ≤ M) ∧ L15Ref.BoundedAbove L15.funE)
+-- Each example is checked against the verdict given for its definition (none for "correct"),
+-- in two halves: the example has (too strong) or lacks (too weak) the property, and Sam's
+-- definition gets it wrong.
+#expect_true "ConvergesA: your example has the property, or lacks it, as your verdict says" unfolding L15.q1 L15.seqA L15.limA L15Ref.ConvergesTo :
+  (L15.q1 = 0 → L15Ref.ConvergesTo L15.seqA L15.limA) ∧ (L15.q1 = 1 → ¬ L15Ref.ConvergesTo L15.seqA L15.limA)
+#expect_true "ConvergesA: Sam's definition gets your example wrong" unfolding L15.q1 L15.seqA L15.limA L15Ref.ConvergesA :
+  (L15.q1 = 0 → ¬ L15Ref.ConvergesA L15.seqA L15.limA) ∧ (L15.q1 = 1 → L15Ref.ConvergesA L15.seqA L15.limA)
+#expect_true "ConvergesB: your example has the property, or lacks it, as your verdict says" unfolding L15.q2 L15.seqB L15.limB L15Ref.ConvergesTo :
+  (L15.q2 = 0 → L15Ref.ConvergesTo L15.seqB L15.limB) ∧ (L15.q2 = 1 → ¬ L15Ref.ConvergesTo L15.seqB L15.limB)
+#expect_true "ConvergesB: Sam's definition gets your example wrong" unfolding L15.q2 L15.seqB L15.limB L15Ref.ConvergesB :
+  (L15.q2 = 0 → ¬ L15Ref.ConvergesB L15.seqB L15.limB) ∧ (L15.q2 = 1 → L15Ref.ConvergesB L15.seqB L15.limB)
+#expect_true "ConvergesC: your example has the property, or lacks it, as your verdict says" unfolding L15.q3 L15.seqC L15.limC L15Ref.ConvergesTo :
+  (L15.q3 = 0 → L15Ref.ConvergesTo L15.seqC L15.limC) ∧ (L15.q3 = 1 → ¬ L15Ref.ConvergesTo L15.seqC L15.limC)
+#expect_true "ConvergesC: Sam's definition gets your example wrong" unfolding L15.q3 L15.seqC L15.limC L15Ref.ConvergesC :
+  (L15.q3 = 0 → ¬ L15Ref.ConvergesC L15.seqC L15.limC) ∧ (L15.q3 = 1 → L15Ref.ConvergesC L15.seqC L15.limC)
+#expect_true "SomePositive: your example has the property, or lacks it, as your verdict says" unfolding L15.q4 L15.seqD :
+  (L15.q4 = 0 → (∃ n, L15.seqD n > 0)) ∧ (L15.q4 = 1 → ¬ (∃ n, L15.seqD n > 0))
+#expect_true "SomePositive: Sam's definition gets your example wrong" unfolding L15.q4 L15.seqD L15Ref.SomePositive :
+  (L15.q4 = 0 → ¬ L15Ref.SomePositive L15.seqD) ∧ (L15.q4 = 1 → L15Ref.SomePositive L15.seqD)
+#expect_true "BoundedAbove: your example has the property, or lacks it, as your verdict says" unfolding L15.q5 L15.funE :
+  (L15.q5 = 0 → (∃ M, ∀ x, L15.funE x ≤ M)) ∧ (L15.q5 = 1 → ¬ (∃ M, ∀ x, L15.funE x ≤ M))
+#expect_true "BoundedAbove: Sam's definition gets your example wrong" unfolding L15.q5 L15.funE L15Ref.BoundedAbove :
+  (L15.q5 = 0 → ¬ L15Ref.BoundedAbove L15.funE) ∧ (L15.q5 = 1 → L15Ref.BoundedAbove L15.funE)
 
 #level_report

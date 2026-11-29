@@ -10,4 +10,4 @@ def limB : ℝ := 0
 def seqC : ℕ → ℝ := fun _ => 0
 def limC : ℝ := 0
 def seqD : ℕ → ℝ := fun n => if n = 0 then 1 else 0
-def funE : ℝ → ℝ := fun x => min x 0
+def funE : ℝ → ℝ := fun _ => 0
