@@ -18,6 +18,8 @@ open L31
   IsMonoidHom (fun n : ℕ => 2 * n)
 #expect_false "n ↦ -n is a homomorphism of (ℤ, *)" unfolding IsMonoidHom :
   IsMonoidHom (fun n : ℤ => -n)
+#expect_true "The constant map 1 is a homomorphism of (ℕ, *)" unfolding IsMonoidHom :
+  IsMonoidHom (fun _ : ℕ => (1 : ℕ))
 #expect_true "Every bundled f : ℕ →* ℤ satisfies IsMonoidHom f" unfolding IsMonoidHom :
   ∀ f : ℕ →* ℤ, IsMonoidHom f
 #expect_equiv "comp_mul: the composite respects multiplication" :

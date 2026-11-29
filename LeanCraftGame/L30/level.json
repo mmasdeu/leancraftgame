@@ -4,7 +4,7 @@
   "title": "Instance arguments in the wild",
   "skill": "instance search",
   "exercise": "Write",
-  "public": ["div_mul says (a / b) · b = a in the field ZMod p"],
+  "public": ["divMul says (a / b) · b = a in the field ZMod p"],
   "questions": [
     {"answer": "q1", "text": "True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope)."},
     {"answer": "q2", "text": "True or false: `example : Field ℤ := inferInstance` compiles."},
@@ -14,12 +14,12 @@
     {"answer": "q6", "text": "True or false: Lean finds an instance `DecidableEq ℝ` (`#synth DecidableEq ℝ` succeeds)."}
   ],
   "checks": [
-    {"lean": "#check (L30.div_mul : Prop)\n#check (L30.fermat : Prop)\n#check (L30.q1 : Bool)\n#check (L30.q2 : Bool)\n#check (L30.q3 : Bool)\n#check (L30.q4 : Bool)\n#check (L30.q5 : Bool)\n#check (L30.q6 : Bool)",
-     "message": "Keep the two statements `div_mul` and `fermat`, and the six answer lines."}
+    {"lean": "#check (L30.divMul : Prop)\n#check (L30.fermat : Prop)\n#check (L30.q1 : Bool)\n#check (L30.q2 : Bool)\n#check (L30.q3 : Bool)\n#check (L30.q4 : Bool)\n#check (L30.q5 : Bool)\n#check (L30.q6 : Bool)",
+     "message": "Keep the two statements `divMul` and `fermat`, and the six answer lines."}
   ],
   "hints": [
-    {"match": "div_mul", "steps": ["Does your statement compile? If Lean fails to synthesize `HDiv (ZMod p) …`, which assumption does instance search not see?", "What is `a / 0` in a field, in Lean?"],
-     "hint": "`statement div_mul (p : ℕ) [Fact p.Prime] (a b : ZMod p) (hb : b ≠ 0) : a / b * b = a`."},
+    {"match": "divMul", "steps": ["Does your statement compile? If Lean fails to synthesize `HDiv (ZMod p) …`, which assumption does instance search not see?", "What is `a / 0` in a field, in Lean?"],
+     "hint": "`statement divMul (p : ℕ) [Fact p.Prime] (a b : ZMod p) (hb : b ≠ 0) : a / b * b = a`."},
     {"match": "fermat", "steps": ["What is `0 ^ (p - 1)`? Is the exponent `p` or `p - 1`?", "Which form of the primality assumption do Mathlib's lemmas about `ZMod p` use?"],
      "hint": "`statement fermat (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) : a ^ (p - 1) = 1`."},
     {"match": "Question 1", "hint": "The field instance needs `Fact (Nat.Prime 7)`, and instance search doesn't prove that 7 is prime. Mathlib only declares `Fact` instances for 2 and 3."},

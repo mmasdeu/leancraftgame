@@ -4,7 +4,7 @@ import LeanCraftGame.L30.Player
 
 open L30
 
-#no_sorry div_mul
+#no_sorry divMul
 #no_sorry fermat
 #no_sorry q1
 #no_sorry q2
@@ -14,8 +14,8 @@ open L30
 #no_sorry q6
 #level_start "Instance arguments in the wild"
 
-#expect_equiv "div_mul says (a / b) · b = a in the field ZMod p" :
-  div_mul ↔ ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p), b ≠ 0 → a / b * b = a
+#expect_equiv "divMul says (a / b) · b = a in the field ZMod p" :
+  divMul ↔ ∀ (p : ℕ) [Fact p.Prime] (a b : ZMod p), b ≠ 0 → a / b * b = a
   using fun _ _ _ _ h => div_mul_cancel₀ _ h
 #expect_equiv "fermat is Fermat's little theorem in ZMod p" :
   fermat ↔ ∀ (p : ℕ) [Fact p.Prime] (a : ZMod p), a ≠ 0 → a ^ (p - 1) = 1

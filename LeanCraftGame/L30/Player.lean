@@ -45,7 +45,7 @@ ZMod.pow_card : ∀ {p : ℕ} [Fact (Nat.Prime p)] (x : ZMod p), x ^ p = x
 
 ## Your task
 
-1. `div_mul`: for a prime `p` and `a, b ∈ ZMod p` with `b ≠ 0`, `(a / b) · b = a`.
+1. `divMul`: for a prime `p` and `a, b ∈ ZMod p` with `b ≠ 0`, `(a / b) · b = a`.
 2. `fermat`, Fermat's little theorem in `ZMod p`: for a prime `p`, every nonzero `a ∈ ZMod p`
    has `a^(p−1) = 1`.
 3. For each snippet in the questions, does instance search succeed? Predict first, then
@@ -80,7 +80,7 @@ import Mathlib.Data.Complex.Basic
 namespace L30
 
 -- for a prime p and a, b ∈ ZMod p with b ≠ 0: (a / b) * b = a
-statement div_mul : sorry
+statement divMul : sorry
 
 -- Fermat's little theorem in ZMod p
 statement fermat : sorry
