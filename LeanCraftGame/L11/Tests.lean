@@ -28,14 +28,14 @@ import LeanCraftGame.L11.Player
 #expect_false "x ↦ x - 3 has a zero in [0, 2]" unfolding L11.HasZeroIn :
   L11.HasZeroIn (fun x => x - 3) 0 2
 
-#expect_true "x ↦ x - 1 has exactly one zero" unfolding L11.HasUniqueZero :
+#expect_true "x ↦ x - 1 has exactly one zero" unfolding L11.HasUniqueZero ExistsUnique :
   L11.HasUniqueZero (fun x => x - 1)
-#expect_true "x ↦ x² has exactly one zero" unfolding L11.HasUniqueZero :
+#expect_true "x ↦ x² has exactly one zero" unfolding L11.HasUniqueZero ExistsUnique :
   L11.HasUniqueZero (fun x => x ^ 2)
-#expect_false "the zero function has exactly one zero" unfolding L11.HasUniqueZero :
+#expect_false "the zero function has exactly one zero" unfolding L11.HasUniqueZero ExistsUnique :
   L11.HasUniqueZero (fun _ => 0)
-#expect_false "x ↦ x² + 1 has exactly one zero" unfolding L11.HasUniqueZero :
-  L11.HasUniqueZero (fun x => x ^ 2 + 1)
+#expect_false "the constant function 1 has exactly one zero" unfolding L11.HasUniqueZero ExistsUnique :
+  L11.HasUniqueZero (fun _ => 1)
 
 #expect_true "∃ x, x > 5 → x² + 1 = 0" :
   ∃ x : ℝ, x > 5 → x ^ 2 + 1 = 0

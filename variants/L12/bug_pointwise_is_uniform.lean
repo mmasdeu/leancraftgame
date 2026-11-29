@@ -1,5 +1,5 @@
-def ConvPointwise (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ k, ∀ n ≥ N, |F n k - g k| < ε
-def ConvUniform (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ k, |F n k - g k| < ε
+def SettlesPointwise (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := ∃ N, ∀ k, ∀ n ≥ N, F n k = g k
+def SettlesUniformly (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := ∃ N, ∀ n ≥ N, ∀ k, F n k = g k
 def q1 : Fin 4 := 2
 def q2 : Fin 4 := 0
 def q3 : Fin 4 := 3

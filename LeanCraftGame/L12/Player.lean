@@ -3,7 +3,7 @@
 
 *When the Prover refutes a statement, it prints the negation with `¬` pushed all the way
 in. Noor wants everyone to read those outputs at sight. Sam, meanwhile, claims that a
-travelling bump converges uniformly.*
+travelling bump settles uniformly.*
 
 ## Pushing ¬ inwards
 
@@ -39,21 +39,22 @@ Here `δ` may depend on both `x` and `ε`. Where the `∃ δ` sits decides what 
 
 ## Sequences of functions
 
-`F : ℕ → ℕ → ℝ` is a sequence of functions on `ℕ`: `F n` is the `n`-th function and
+`F : ℕ → ℕ → ℕ` is a sequence of functions on `ℕ`: `F n` is the `n`-th function and
 `F n k` its value at `k`. Sam's travelling bump is
 
 ```lean
-def bump : ℕ → ℕ → ℝ := fun n k ↦ if k = n then 1 else 0
+def bump : ℕ → ℕ → ℕ := fun n k ↦ if k = n then 1 else 0
 ```
 
-The bump sits at `k = n` and moves right as `n` grows. `F n` converges to `g`
-**pointwise** when, for each `k`, the numbers `F n k` converge to `g k` (the ε-N
-definition, with `N : ℕ`). It converges **uniformly** when one `N` works for all `k` at
-once.
+The bump sits at `k = n` and moves right as `n` grows. Say that `F n` **settles** on
+`g : ℕ → ℕ` when the values stop changing: from some index on, `F n k = g k`. Settling can
+happen **pointwise**: for each `k`, the numbers `F n k` are equal to `g k` from some `n`
+on. Or **uniformly**: from some `n` on, `F n k = g k` for every `k`. It is the
+difference between continuity and uniform continuity, with the `ε` taken out.
 
 ## Your task
 
-1. Write `ConvPointwise F g` and `ConvUniform F g`.
+1. Write `SettlesPointwise F g` and `SettlesUniformly F g`.
 2. Answer the six questions below the lesson. `f : ℝ → ℝ` and `u : ℕ → ℝ` are fixed.
 
 :::more push_neg and linear orders
@@ -64,18 +65,18 @@ elements are comparable. In a partial order it stops at `¬ a ≤ b`. It writes
 :::
 
 :::more Uniform continuity in Mathlib
-Mathlib states it with filters: `UniformContinuous f`. The lemma
+Mathlib's name is `UniformContinuous f`, defined for any uniform space. The lemma
 `Metric.uniformContinuous_iff` turns it into `∀ ε > 0, ∃ δ > 0, ∀ ⦃a b⦄, dist a b < δ →
 dist (f a) (f b) < ε`, and `Metric.continuous_iff` does the same for `Continuous f`.
-On `ℝ`, `dist x y = |x - y|` (`Real.dist_eq`). Uniform convergence is `TendstoUniformly F g
-atTop`, unfolded by `Metric.tendstoUniformly_iff`.
+On `ℝ`, `dist x y = |x - y|` (`Real.dist_eq`). Uniform convergence of functions is
+`TendstoUniformly F g atTop`, unfolded by `Metric.tendstoUniformly_iff`.
 :::
 -/
 namespace L12
 
-def ConvPointwise (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := sorry
+def SettlesPointwise (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := sorry
 
-def ConvUniform (F : ℕ → ℕ → ℝ) (g : ℕ → ℝ) : Prop := sorry
+def SettlesUniformly (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := sorry
 
 def q1 : Fin 4 := sorry
 def q2 : Fin 4 := sorry

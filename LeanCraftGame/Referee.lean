@@ -499,7 +499,8 @@ says the same as the reference `Q`.
 For a **closed statement** (a theorem statement: the test is `foo ↔ Q`), logical
 equivalence is the wrong notion: any two true statements are equivalent, so `1 = 1` would
 "say" AM-GM. The referee therefore compares their *shape*: the same binders, hypotheses and
-conclusion, in the same order. The two sides of an `=` may be swapped and reordered (`a * b`
+conclusion. Binders may come in any order (a variable is matched with a variable of the same
+type), implicit or explicit, and `P ∧ Q` as a hypothesis counts as `P` and `Q`. The two sides of an `=` may be swapped and reordered (`a * b`
 for `b * a`), the sides of `≤` and `<` may be rewritten by algebra (`ring`), `≥`/`>` are
 read as `≤`/`<`, and `¬`, `≠` may be pushed inwards (`push_neg`). When the shapes differ, the referee looks for a proof that the
 statements differ (one true and the other false), so that a ❌ is always backed by a proof.
@@ -569,6 +570,19 @@ partial def hypotheses (e : Expr) : MetaM (Array Expr × Expr) := do
     return (#[], e)
   | _ => return (#[], e)
 
+/-- A hypothesis as a list of hypotheses: `P ∧ Q` counts as `P` and `Q`. -/
+partial def splitAnd (h : Expr) : MetaM (List Expr) := do
+  let h ← canonRel h
+  if h.isAppOfArity ``And 2 then
+    return (← splitAnd (h.getArg! 0)) ++ (← splitAnd (h.getArg! 1))
+  return [h]
+
+/-- Open every leading `∀` (and `→`) of `e`, unfolding reducibly as `canonRel` does. -/
+partial def openForalls {α : Type} (e : Expr) (k : Array Expr → Expr → TermElabM α) : TermElabM α := do
+  match ← canonRel e with
+  | .forallE n t b bi => withLocalDecl n bi t fun x => openForalls (b.instantiate1 x) fun xs c => k (#[x] ++ xs) c
+  | c => k #[] c
+
 mutual
 /-- Can the hypotheses `xs` be paired with `ys`, each pair of the same shape? -/
 partial def matchAll : List Expr → List Expr → TermElabM Bool
@@ -588,18 +602,7 @@ partial def sameShape (a b : Expr) : TermElabM Bool := do
   let b ← canonRel b
   if a == b then return true
   match a, b with
-  | .forallE n t₁ b₁ bi, .forallE _ t₂ b₂ _ =>
-    if !b₁.hasLooseBVars && !b₂.hasLooseBVars && (← isProp t₁) then
-      -- implications: the hypotheses in a row may come in any order (`(hab : a ≤ b)
-      -- (ha : 0 ≤ a)` for `(ha : 0 ≤ a) (hab : a ≤ b)`), then the conclusions must match
-      let (hs₁, c₁) ← hypotheses a
-      let (hs₂, c₂) ← hypotheses b
-      unless hs₁.size == hs₂.size do return false
-      unless ← matchAll hs₁.toList hs₂.toList do return false
-      return ← sameShape c₁ c₂
-    unless ← withReducible (isDefEq t₁ t₂) do
-      unless (← isProp t₁) && (← sameShape t₁ t₂) do return false
-    withLocalDecl n bi t₁ fun x => sameShape (b₁.instantiate1 x) (b₂.instantiate1 x)
+  | .forallE .., .forallE .. => telescopeShape a b
   | _, _ =>
     let fa := a.getAppFn
     let fb := b.getAppFn
@@ -637,6 +640,40 @@ partial def sameShape (a b : Expr) : TermElabM Bool := do
         unless ← withReducible (isDefEq x y) do
           unless ← termsEqual x y do return false
     return true
+
+/-- Two statements that start with `∀` or `→`. All the binders of `a` are opened; those of `b`
+are then matched with them **in any order**, a variable with a variable of the same type, so
+that `(b a : ℝ)` matches `(a b : ℝ)`, `{R : Type*} [CommRing R]` matches the same binders
+written later or explicitly, and `{x}` matches `(x)`. The hypotheses are compared as a set,
+with `P ∧ Q` counted as `P` and `Q`; then the conclusions must have the same shape. Renaming
+and reordering binders does not change what a statement says, so this is sound. -/
+partial def telescopeShape (a b : Expr) : TermElabM Bool :=
+  openForalls a fun xs ca => do
+    let mut vars := #[]
+    let mut hyps := #[]
+    for x in xs do
+      let t ← inferType x
+      if ← isProp t then hyps := hyps ++ (← splitAnd t).toArray else vars := vars.push x
+    matchBinders vars.toList hyps.toList ca b []
+
+/-- Match the binders of `b`, one by one, with the variables `vars` of the other statement
+(backtracking over variables of the same type), collecting `b`'s hypotheses in `bh`. -/
+partial def matchBinders (vars hyps : List Expr) (ca b : Expr) (bh : List Expr) : TermElabM Bool := do
+  match ← canonRel b with
+  | .forallE _ t body _ =>
+    if ← isProp t then
+      -- a hypothesis that a later binder refers to: too unusual to reorder
+      if body.hasLooseBVars then return false
+      return ← matchBinders vars hyps ca body (bh ++ (← splitAnd t))
+    for i in [0:vars.length] do
+      let x := vars[i]!
+      if ← withReducible (isDefEq (← inferType x) t) then
+        if ← matchBinders (vars.eraseIdx i) hyps ca (body.instantiate1 x) bh then return true
+    return false
+  | cb =>
+    unless vars.isEmpty && hyps.length == bh.length do return false
+    unless ← matchAll hyps bh do return false
+    sameShape ca cb
 end
 
 /-- The statement after a preprocessing tactic (`push_neg`, unfolding `≠`, …) run on the goal

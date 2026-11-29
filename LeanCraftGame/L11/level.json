@@ -25,7 +25,7 @@
     {"match": "x ↦ x + 10 has a zero", "steps": ["Under `∃`, are the conditions joined with `→` or with `∧`? Take `x = 2`: what does your definition say?"], "hint": "`∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0`."},
     {"match": "has a zero in", "hint": "`∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0`, with both ends included."},
     {"match": "the zero function has exactly one", "steps": ["Every `x` is a zero of the zero function. Does your definition say that the zero is unique?"], "hint": "`∃! x, f x = 0`, or `∃ x, f x = 0 ∧ ∀ y, f y = 0 → y = x`."},
-    {"match": "x ↦ x² + 1 has exactly one", "steps": ["`x² + 1` has no zero at all. Does your definition ask for one?"], "hint": "`∃! x, f x = 0`."},
+    {"match": "constant function 1 has exactly one", "steps": ["The constant function 1 has no zero at all. Does your definition ask for one?"], "hint": "`∃! x, f x = 0`."},
     {"match": "has exactly one zero", "hint": "`∃! x, f x = 0`."},
     {"match": "x > 5 →", "hint": "An implication with a false hypothesis holds: take `x = 0`."},
     {"match": "Question 1", "hint": "Try `x = 2` and a function with no zero at all."},
