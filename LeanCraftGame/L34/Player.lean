@@ -63,8 +63,7 @@ a multiset. `Multiset.count a p.roots` is the multiplicity of `a`
    `(p * q).natDegree = p.natDegree + q.natDegree` fails.
 3. `roots_le`: state *a polynomial has at most as many roots, counted with multiplicity,
    as its degree*, in Mathlib's generality: over any integral domain, and with no
-   hypothesis that a junk value makes unnecessary. Put the ring and its instances first:
-   the referee compares binders of types in order.
+   hypothesis that a junk value makes unnecessary.
 4. Answer the questions below the lesson.
 -/
 import Mathlib.RingTheory.Ideal.Span

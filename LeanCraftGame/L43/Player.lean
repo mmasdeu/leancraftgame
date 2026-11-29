@@ -79,9 +79,7 @@ New notation for this level:
 3. `geom`: state this one yourself, as `statement geom … : …`.
    *For every real `x ≠ 1` and every natural number `n`,
    `1 + x + x² + ⋯ + xⁿ = (x^(n+1) − 1)/(x − 1)`.*
-   Write the sum with `Finset.range`, the variables in the paper's order (`x`, then `n`),
-   and the hypothesis after them. The referee compares the shape of your statement with
-   its own, so it needs one order of binders.
+   Write the sum with `Finset.range`.
 
 :::more Subsequences in Mathlib
 Mathlib never defines "subsequence" on its own. A subsequence of `u` is `u ∘ φ` with

@@ -40,9 +40,9 @@ A paper leaves things implicit, and you decide them:
 
 ## How the referee reads your statement
 
-It compares yours with the intended one: the same variables, in the order the claim
-names them, then the hypotheses, in any order, then the conclusion. Harmless differences
-are fine: variable names, `( )` or `{ }`, `b ≥ a` for `a ≤ b`, `b * a` for `a * b`. A
+It compares yours with the intended one: the same variables and hypotheses, in any order,
+then the conclusion. Harmless differences are fine: variable names, `( )` or `{ }`, one
+hypothesis `P ∧ Q` for two, `b ≥ a` for `a ≤ b`, `b * a` for `a * b`. A
 false statement gets a counterexample (❌). A true statement of another shape gets ❓,
 because no proof can tell two true statements apart.
 

@@ -14,335 +14,286 @@ code), **Construct** (a witness, a function, a structure), **Refute** (a counter
 **Repair** (fix a colleague's code), **Audit** (does a formal statement say what it claims?).
 
 
-**50 levels** in 13 worlds, and a final audit.
+**44 levels** in 10 worlds, and a final audit.
 
 
-## Getting Started (levels 1–2)
-
-| # | Level | Kind | Tests |
-|---|---|---|---|
-| 1 | Reading a Lean file | Read | 6 |
-| 2 | Your first definitions | Write | 10 |
-
-**1. Reading a Lean file.** You won't write proofs here: a hidden *referee* does that. Your job is to read Lean and to write what you mean.
-
-Questions: Which line gives a name to a value; What does `#check am` (line 8) tell you; What does `#eval (7 + 2) / 2` (line 9) print; True or false: this file proves that `am a b ≤ max a b`; In `theorem am_comm : am a b = am b a` (line 11), where do `a` and `b` come from; True or false: a later line of the file can use the fact on line 14 by its name.
-
-**2. Your first definitions.** A definition with arguments is a function:
-
-Predictions: In ℕ, `7 / 2 = 3`; Sam's `a + b / 2` gives the right mean for `a = 2`, `b = 4`.
-
-
-## Basics (levels 3–7)
+## First Contact (levels 1–4)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 3 | How Lean parses | Read | 8 |
-| 4 | Anatomy of a theorem | Read | 7 |
-| 5 | Stating theorems | Write | 6 |
-| 6 | Generic statements | Write | 6 |
-| 7 | Spot the bug: statements | Refute | 7 |
+| 1 | Reading a Lean file | Read | 5 |
+| 2 | Definitions and parsing | Repair | 21 |
+| 3 | Numbers, types and casts | Write | 14 |
+| 4 | Reading error messages | Repair | 11 |
 
-**3. How Lean parses.** From tightest to loosest:
+**1. Reading a Lean file.** You won't write proofs in this game. A hidden *referee* does that. Your job is to read Lean and to write what you mean.
 
-Questions: With `x = 3` in `ℤ`, what is `-x ^ 2`; What is `7 / 2 * 2` in `ℕ`; What is `8 / 4 * 2`; What is `3 - 5 + 4` in `ℕ`; What is `2 ^ 3 ^ 2`; With `f := fun x ↦ 2 * x`, what is `f 3 + 1`; How does Lean read `a - b - c`; How does Lean read `f x ^ 2`.
+Questions: Which line gives a name to a value; What does `#check am 2 4` (line 10) print; Which of the theorems on lines 12, 18 and 21 does this file really prove; True or false: `two_pos'` (line 23) takes `a` and `b` as arguments; True or false: a later line of the file can use the fact on line 15 by its name.
 
-**4. Anatomy of a theorem.** To use a theorem, read its signature as `#check` prints it. Four from Mathlib:
+**2. Definitions and parsing.** A definition with arguments is a function:
 
-Questions: How many **explicit** arguments does `mul_le_mul` take; What is the conclusion of `mul_le_mul`; In `add_pow_two`, the arguments `a` and `b` are…; In `add_pow_two`, what is `[CommSemiring α]`; True or false: `pow_le_pow_left₀` says that for all reals, `a ≤ b` implies `a ^ n ≤ b ^ n`; You have `h : (2 : ℝ) ≤ 3`. Which of these is a correct use of `pow_le_pow_left₀`, giving `2 ^ 5 ≤ 3 ^ 5`; With `hc : (0 : ℝ) < 3`, what does `le_div_iff₀ hc` say about reals `a` and `b`.
+Questions: `negSq`: does `-x ^ 2` mean (-x)² for every `x`; `sqOf`: does `f x ^ 2` mean (f(x))² for every `f` and `x`; `ratio`: does `a / b * c` mean a divided by b·c for every `a`, `b`, `c`; `tower`: does `2 ^ 3 ^ 2` mean 2 to the power 3²; `diff3`: does `a - b - c` give a - (b + c) for every `a`, `b`, `c` in ℤ; `addThenDouble`: does `fun x ↦ x + 1 * 2` mean x ↦ 2(x + 1); `fSucc`: does `f n + 1` mean f(n + 1); `am`: does `a + b / 2` mean (a + b)/2.
 
-**5. Stating theorems.** A theorem has a name, **binders** (variables and hypotheses, before the colon) and a conclusion (after it):
+**3. Numbers, types and casts.** `2` alone has no type yet. Lean gives it the type its surroundings ask for: in `x / 2` with `x : ℝ` it is a real. When nothing decides, it is a natural number. You can fix the type by an **ascription** `(e : T)`, as in `(2 : ℝ)`.
 
-Predictions: For all reals `a` and `b`, `(a + b) ^ 2 = a ^ 2 + b ^ 2`.
+Questions: What is `(-7 : ℤ) / 2`; What is `(-7 : ℤ) % 2`; What is `(2 : ℕ) - 5`; What is `(3 : Fin 4) + 1`; What is `(4 : ℝ) ^ (1 / 2)`; What is `((7 : ℕ) / 2 : ℝ)`; For `n : ℕ`, which of these equals `(n : ℝ) - 1` for every `n`.
 
-**6. Generic statements.** theorem add_sq' (a b : R) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2 := by ring ```
+**4. Reading error messages.** An error is shown at the place Lean gave up. Fix the first one first: later errors are often consequences of it. A **warning** such as "declaration uses `sorry`" is not an error, the file still compiles.
 
-**7. Spot the bug: statements.** statement sq_le_sq_of_le (a b : ℝ) (hab : a ≤ b) : a ^ 2 ≤ b ^ 2
-
-Predictions: In ℕ, `(0 - 1) ^ 2 = 0 ^ 2 - 2 * 0 * 1 + 1 ^ 2`.
+Questions: Snippet A: what is the right repair; Snippet B: what is wrong; Snippet C: what is wrong; Snippet D: what is the repair; Snippet E compiles. What does the hypothesis `hε` assume; True or false: snippet F fails with a type mismatch, because `n` is a natural number and `x` a real.
 
 
-## Logic (levels 8–14)
+## Statements (levels 5–9)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 8 | ∀ and → | Write | 10 |
-| 9 | ∃ | Write | 9 |
-| 10 | ¬ and the order of quantifiers | Write | 10 |
-| 11 | ∧, ∨ and ↔ | Write | 7 |
-| 12 | Sequences and convergence | Write | 8 |
-| 13 | Be the referee | Construct | 9 |
-| 14 | Spot the bug: logic | Refute | 8 |
+| 5 | Reading Mathlib signatures | Read | 7 |
+| 6 | Finding lemmas | Construct | 7 |
+| 7 | Stating theorems from a paper | Write | 5 |
+| 8 | The right generality | Write | 12 |
+| 9 | Junk values and missing hypotheses | Repair | 8 |
 
-**8. ∀ and →.** `FnPos f` says "for every `x`, `f x` is positive". A `def` whose type is `Prop` defines a statement, which can be true or false.
+**5. Reading Mathlib signatures.** The `@` asks for every argument, hidden ones included. Read it left to right:
 
-Predictions: `FnUb (fun x ↦ x) 5`: 5 is an upper bound of the identity; `MonotoneFn (fun x ↦ x ^ 2)` on all of ℝ.
+Questions: When you use `mul_le_mul`, how many arguments do you write; You have `h : (2 : ℝ) ≤ 3`. Which term proves `(2 : ℝ) ^ 5 ≤ 3 ^ 5`; True or false: `le_div_iff₀` applies to natural numbers `a b c : ℕ`; `tendsto_nhds_unique` says that a limit is unique. Along the filter `⊥`, every function tends to every point, so there the conclusion fails. Which argument rules `⊥` out; `f : ℕ → ℕ`, `hf : Function.Injective f` and `s : Finset ℕ`. Which term proves `(Finset.image f s).card = s.card`; `f : ℕ → ℕ`, `hf : Function.Injective f` and `h : f 2 = f 5`. What is `hf h`; `hc : (0 : ℝ) < 3`. In `le_div_iff₀ hc`, which implicit arguments has Lean fixed.
 
-**9. ∃.** `∃ x, P x` says "there is an `x` with `P x`". For example, "`f` has a zero":
+**6. Finding lemmas.** A name reads the statement aloud, with symbols as words: `le` is `≤`, `lt` is `<`, `dvd` is `∣`, `pos` is `0 <`, `nonneg` is `0 ≤`, `ne_zero` is `≠ 0`, `sq` is `^ 2`, `abs` is `|·|`. Then:
 
-Predictions: `∃ x : ℝ, x > 0 ∧ x < 0`.
+Questions: Which Mathlib name states `a < b → a ≤ b`; Guess from its name: what does `Nat.le_of_dvd` say, for natural numbers `m` and `n`.
 
-**10. ¬ and the order of quantifiers.** `¬ P` (type `\not`) means "not `P`". To read a negated statement, **push the negation inwards**, flipping each quantifier it passes:
+**7. Stating theorems from a paper.** A Mathlib theorem has a name, **binders** (variables and hypotheses, before the colon) and a conclusion (after it). This game adds `statement`, a theorem without its proof:
 
-Predictions: For the sequence `u n = n` (that is, `0, 1, 2, …`), `∀ n, ∃ M, u n ≤ M` holds.
+Predictions: For all reals `a` and `b`, `√(a * b) ≤ (a + b) / 2`.
 
-**11. ∧, ∨ and ↔.** From tightest to loosest: `¬`, then `∧`, then `∨`, then `→` and `↔`. So `P ∧ Q → R` is `(P ∧ Q) → R`, and `¬ P ∨ Q` is `(¬ P) ∨ Q`.
+**8. The right generality.** The statement then holds for sets (`⊓` is `∩`, `⊔` is `∪`) and for every linear order (`⊓` is `min`, `⊔` is `max`).
 
-Predictions: `∃ x : ℝ, x > 5 → x = 0`.
+Questions: For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}` (in the lattice of sets, `max` is `∪`); True or false: Lean finds an instance `CommRing ℕ`; Mathlib declares `CommRing ℤ`. True or false: a lemma stated for every `[Ring R]` applies to ℤ; True or false: a lemma stated for every `[CommRing R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ.
 
-**12. Sequences and convergence.** A sequence of reals is a function `s : ℕ → ℝ`, and `s n` is its `n`-th term. Here is a cousin of convergence, "`s` tends to `+∞`":
+**9. Junk values and missing hypotheses.** In Mathlib, `x / y`, `√x` and `Real.log x` are defined for every input. Where a textbook says "undefined", Mathlib returns a **junk value**:
+
+Predictions: `√(-1) * √(-1) = -1` in ℝ.
+
+
+## Logic (levels 10–15)
+
+| # | Level | Kind | Tests |
+|---|---|---|---|
+| 10 | ∀ and → | Write | 16 |
+| 11 | ∃, ∃! and connectives | Write | 17 |
+| 12 | ¬ and the order of quantifiers | Write | 17 |
+| 13 | Sequences and convergence | Write | 8 |
+| 14 | Be the referee | Construct | 9 |
+| 15 | Audit: Sam's definitions | Audit | 25 |
+
+**10. ∀ and →.** `FnPos f` says "for every `x`, `f x` is positive". A `def` whose type is `Prop` defines a statement, which can be true or false. `FnPos (fun x ↦ x ^ 2 + 1)` is true, `FnPos (fun x ↦ x)` is false.
+
+Questions: Every `f : ℝ → ℝ` is non-decreasing on the empty set `∅`; `x ↦ x ^ 2` is non-decreasing on `(-∞, 0]`; Mathlib defines `Monotone f` as `∀ ⦃a b : ℝ⦄, a ≤ b → f a ≤ f b`. You have `h : Monotone f` and `hab : (1 : ℝ) ≤ 2`. Which term has type `f 1 ≤ f 2`.
+
+**11. ∃, ∃! and connectives.** `∃ x, P x` says "there is an `x` with `P x`". For example, "`f` has an upper bound", with `FnUb` from 10:
+
+Questions: `∃ x : ℝ, x > 5 → x ^ 2 + 1 = 0`; "`f` has a zero in `[0, 1]`": `∃ x, 0 ≤ x ∧ x ≤ 1 → f x = 0`. Faithful; "`f` vanishes at two different points": `∃ x y, f x = 0 ∧ f y = 0`. Faithful; "`f` has no zero, and `f 0 > 0`": `¬ ∃ x, f x = 0 ∧ f 0 > 0`. Faithful; "If `f 0 = 0` and `f 1 = 0`, then `f` has a zero": `f 0 = 0 ∧ f 1 = 0 → ∃ x, f x = 0`. Faithful; "`f` has exactly one zero in `[0, 1]`": `∃! x, 0 ≤ x ∧ x ≤ 1 ∧ f x = 0`. Faithful.
+
+**12. ¬ and the order of quantifiers.** `¬ P` means "`P` fails". To read a negated statement, push `¬` inwards. Each quantifier it passes flips:
+
+Questions: The travelling bump `fun n k ↦ if k = n then 1 else 0` settles uniformly on `0`; `push_neg` turns `¬ ∀ a b, a ≤ b → f a ≤ f b` into:; `push_neg` turns `¬ ∀ ε > 0, ∃ N, ∀ n ≥ N, |u n| < ε` into:; `push_neg` turns `¬ ∃ x, 0 ≤ x ∧ f x = 0` into:; Which of these says that `f` is uniformly continuous; Sam's first draft of uniform continuity was `∃ δ > 0, ∀ ε > 0, ∀ x y, |x - y| < δ → |f x - f y| < ε`. Which functions `f : ℝ → ℝ` satisfy it; On `Set ℕ`, Mathlib's `s ≤ t` means `s ⊆ t`, and `s < t` means `s ⊆ t` with `s ≠ t`. True or false: for all `s t : Set ℕ`, `¬ (s ≤ t) ↔ t < s`.
+
+**13. Sequences and convergence.** A sequence of reals is a function `s : ℕ → ℝ`, and `s n` is its `n`-th term. Here is a cousin of convergence, "`s` tends to `+∞`":
 
 Predictions: `ConvergesTo (fun n ↦ if n < 5 then 7 else 0) 0`; `ConvergesTo (fun n ↦ if n % 2 = 0 then 0 else 1) 0`.
 
-**13. Be the referee.** The right definition, for limit `0`:
+**14. Be the referee.** The right definition, for limit `0`:
 
-**14. Spot the bug: logic.** A wrong definition is either **too strong** (it rejects something it should accept) or **too weak** (it accepts something it should reject). One example shows it.
+**15. Audit: Sam's definitions.** A definition is **too strong** when it rejects something it should accept, and **too weak** when it accepts something it should reject. Otherwise it is **correct**: it says the intended thing, even if it is written differently from the textbook. One example shows that a definition is wrong. No example shows that one is right: for that, compare it with the intended one piece by piece.
+
+Questions: `ConvergesA` ("`u` converges to `a`") is; `ConvergesB` ("`u` converges to `a`") is; `ConvergesC` ("`u` converges to `a`") is; `SomePositive` ("some term of `u` is positive") is; `BoundedAbove` ("`f` is bounded above") is.
 
 
-## Sets and Functions (levels 15–19)
+## Sets, Functions, Types (levels 16–19)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 15 | Set notation | Write | 14 |
-| 16 | Images and preimages | Write | 9 |
-| 17 | Injective, surjective, inverses | Write | 12 |
-| 18 | Reading a construction: Schröder–Bernstein | Read | 9 |
-| 19 | Spot the bug: sets | Refute | 10 |
+| 16 | Sets as predicates | Write | 20 |
+| 17 | Images and preimages | Write | 11 |
+| 18 | Injective, surjective, inverses | Write | 14 |
+| 19 | Types versus sets | Write | 12 |
 
-**15. Set notation.** In Mathlib, a set of elements of `α` has type `Set α`. It's just a property: `x ∈ s` is a proposition. `FnUb f a` from level 8 is such a property, and `{a | FnUb f a}` is the set of upper bounds of `f`.
+**16. Sets as predicates.** In Mathlib a set of elements of `α` has type `Set α`, and it is just a property: `x ∈ s` is a proposition, true or false. `FnUb f a` from 10 is such a property of `a`, and `{a | FnUb f a}` is the set of upper bounds of `f`.
 
-Questions: `4 ∈ {n | 12 ∣ n}`; `2 ∈ primes \ evens`; How does `s ∩ (t ∪ u)` read; True or false: `⋂ i : ℕ, Set.Ici i` is the empty set.
+Questions: `2 ∈ primes \ evens`; `0` is a multiple of `5`: `0 ∈ {n | 5 ∣ n}`; True or false: `⋂ i : ℕ, Set.Ici i` is the empty set; What is `{p : ℕ | p.Prime}.Infinite`.
 
-**16. Images and preimages.** A function `f : α → β` moves sets both ways:
+**17. Images and preimages.** A function `f : α → β` moves sets both ways:
 
 Predictions: `2 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`; `3 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`.
 
-**17. Injective, surjective, inverses.** Mathlib's version goes the other way:
+**18. Injective, surjective, inverses.** Mathlib's definition goes the other way:
 
-Questions: `fun n : ℕ => n - 1` is surjective; `fun n : ℕ => n - 1` is injective; Why does `Function.invFun` have the argument `[Nonempty α]`; True or false: `Function.LeftInverse (Function.invFun f) f` holds for every `f : α → β` (with `α` nonempty); What does `Set.InjOn f s` say.
+Questions: `fun n : ℕ => n - 1` is surjective; `fun n : ℕ => n - 1` is injective; Why does `Function.invFun` have the argument `[Nonempty α]`; True or false: `Function.LeftInverse (Function.invFun f) f` holds for every `f : α → β` (with `α` nonempty); You have `hf : Function.Injective f` and `h : f 3 = f 5`. What is `hf h`.
 
-**18. Reading a construction: Schröder–Bernstein.** def sbAux : ℕ → Set α | 0 => Set.univ \ g '' Set.univ | n + 1 => g '' (f '' sbAux n)
+**19. Types versus sets.** A set `s : Set ℝ` is a property of reals. A type is what goes after a colon. When you write a set where a type is expected, as in `f : s → ℝ`, Lean turns `s` into the type `↥s` (often shown `↑s`): the **subtype** of elements of `s`.
 
-Questions: Which of the three definitions is by recursion on a natural number; What is `sbAux f g 0`; For `x ∈ sbSet f g`, what is `sbFun f g x`; True or false: `[Nonempty β]` is needed because `sbFun` uses `invFun g`, a function `α → β`; With `f n = g n = 2 * n` on ℕ: true or false, `3 ∈ sbSet f g`; Same `f` and `g`: true or false, `12 ∈ sbSet f g`; Same `f` and `g`: true or false, `8 ∈ sbSet f g`.
-
-**19. Spot the bug: sets.** It's meant to be the multiples of `k`. (`k % n` is the remainder of `k` divided by `n`.) Give `k₁` and a multiple `n₁` of `k₁` that is **not** in `multiplesOf k₁`. (Sam's code is in the editor too.)
-
-Predictions: `4` is a multiple of `12`.
+Questions: `fun n => n % 3` is injective on the set `{0, 3}`; Let `s : Set ℝ` and `f : s → ℝ`. In `f x`, what is `x`; True or false: `(4 : Fin 5) + 1 = 0`; What is `(3 : ℝ≥0) - 5`; Which statement holds for every `i : Fin 3`.
 
 
-## Elementary Number Theory (levels 20–23)
+## Number Theory and Recursion (levels 20–23)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 20 | Divisibility and primes | Write | 10 |
-| 21 | Irrational roots | Write | 5 |
-| 22 | Recursion and induction | Write | 8 |
-| 23 | The AI proved the infinitude of primes! | Audit | 13 |
+| 20 | Divisibility, primes, dot notation | Write | 13 |
+| 21 | Casts in statements: irrational roots | Write | 6 |
+| 22 | Recursion, pattern matching, inductive types | Write | 16 |
+| 23 | The AI proved the infinitude of primes! | Audit | 12 |
 
-**20. Divisibility and primes.** You met `∣` in level 15. Since `p : ℕ`, `p.Prime` means `Nat.Prime p`: Lean looks up `Prime` in the namespace `Nat` of `p`'s type. This *dot notation* is all over Mathlib, and works on any expression in brackets: `(n * n).Prime`.
+**20. Divisibility, primes, dot notation.** `a ∣ b` is a proposition, read straight from its definition. `Nat.gcd a b` is a number, defined by Euclid's algorithm.
 
-Predictions: With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error); `(6, 8, 10)` is a primitive Pythagorean triple.
+Questions: With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error); `(6, 8, 10)` is a primitive Pythagorean triple; Which of these is **false** in Lean; You have `p : ℕ` and `hp : p.Prime`. Which term is a proof of `2 ≤ p`; True or false: `Prime (-3 : ℤ)` holds in Mathlib.
 
-**21. Irrational roots.** The classical proof: if `√2 = m / n` in lowest terms, then `m² = 2 n²`, which is impossible. So the fact has a version on ℕ with no `√` at all. "Lowest terms" is the `Nat.Coprime` of level 20.
+**21. Casts in statements: irrational roots.** The classical proof: if `√2 = m / n` in lowest terms, then `m² = 2 n²`, which is impossible. So the fact has a version on ℕ with no `√` at all. "Lowest terms" is the `Nat.Coprime` of 20.
 
-**22. Recursion and induction.** No `:=`. Each line `| pattern => value` covers one shape of the argument. A natural number is `0` or `n + 1`, so two lines cover everything, and `pow2 (n + 1)` may call `pow2 n`. The `0` line is where every value starts: `pow2 3 = 2 * (2 * (2 * 1))`. Patterns can go deeper:
+**22. Recursion, pattern matching, inductive types.** There is no `:=`. Each line `| pattern => value` covers one shape of the argument. A natural number is `0` or `n + 1`, so two lines cover everything, and `pow2 (n + 1)` may call `pow2 n`. The `0` line is where every value starts: `pow2 3 = 2 * (2 * (2 * 1))`. Patterns can go deeper:
 
-Predictions: With `fib 0 = 0`, `fib 1 = 1`, `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`; `fac 0 = 1` (the empty product).
+Questions: `height (node empty empty) = 1`; With `fib 0 = 0`, `fib 1 = 1` and `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`; Why does Lean accept the recursive call `digitSum (n / 10)`; Sam writes `def halve (n : ℕ) : ℕ := halve (n / 2) + 1` with `termination_by n`. Lean rejects it. Why.
 
 **23. The AI proved the infinitude of primes!.** Euclid's theorem, as Mathlib states it:
 
-Questions: With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'; The Prover's `IsPrime` accepts some number that is not prime; Why does Lean accept the recursive call `digitSum (n / 10)`; True or false: `digitSum 1234 = 10`.
+Questions: With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'; The Prover's `IsPrime` accepts some number that is not prime; True or false: `{p : ℕ | p.Prime}.Infinite` and `∀ n, ∃ p, n ≤ p ∧ p.Prime` are equivalent: each implies the other.
 
 
-## Discrete Mathematics (levels 24–27)
-
-| # | Level | Kind | Tests |
-|---|---|---|---|
-| 24 | Finset and Fintype | Write | 12 |
-| 25 | Big operators and counting | Write | 10 |
-| 26 | Inductive types | Write | 11 |
-| 27 | Spot the bug: counting | Refute | 5 |
-
-**24. Finset and Fintype.** Read the ends of a range carefully: they're the usual source of off-by-one errors.
-
-Predictions: `4 ∈ Finset.range 4`; `9 ∈ divs 9`: a number is one of its own divisors.
-
-**25. Big operators and counting.** Mathlib writes finite sums and products with **big operators**:
-
-Predictions: `∏ i ∈ Finset.range 4, i = 0`; `∏ i ∈ Finset.range 0, i = 1` (a product of nothing).
-
-**26. Inductive types.** An *inductive* type lists the ways to build its elements. Binary trees:
-
-Predictions: `height (node empty empty) = 1`; There are exactly 5 binary trees with 3 nodes.
-
-**27. Spot the bug: counting.** Sam's code is in the editor: `triangle`, `numDivisors`, `size` and a "Gauss's formula". The comment above each says what it should compute. Two new bits of notation:
-
-Predictions: Sam's `triangle 0` is the right value, 0.
-
-
-## Structures (levels 28–31)
+## Counting (levels 24–26)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 28 | Defining structures | Write | 11 |
-| 29 | Sam's groups | Repair | 11 |
-| 30 | Gaussian integers | Write | 10 |
-| 31 | Spot the bug: structures | Refute | 5 |
+| 24 | Finset against Set | Write | 10 |
+| 25 | Big operators and casts | Write | 9 |
+| 26 | Fintype, DecidableEq and pigeonhole | Write | 11 |
 
-**28. Defining structures.** A **structure** bundles data together:
+**24. Finset against Set.** Read the ends of a range carefully: they're the usual source of off-by-one errors.
 
-Predictions: The point (1, 1, -1) belongs to the standard 2-simplex.
+Questions: `4 ∈ Finset.range 4`; `0 ∈ divs 9`, if `divs n` keeps the `d` with `d ∣ n`; True or false: Mathlib proves `{p : ℕ | p.Prime}.ncard = 0`; What is `((Finset.range 6).image (fun n => n / 2)).card`; What does Lean make of `(Finset.range 10).filter (fun n => ∃ m, m * m = n)`.
 
-**29. Sam's groups.** A **group** is a set with an associative product, an element `one` with `one * a = a * one = a` for every `a`, and an inverse for each `a`, with `a * a⁻¹ = a⁻¹ * a = one`. Some groups are not commutative. For example, S₃, the six symmetries of a triangle: a reflection followed by a rotation differs from the rotation followed by the reflection.
+**25. Big operators and casts.** Mathlib writes finite sums and products with **big operators**:
+
+Questions: Sam's `samH 3 = 1`; In `statement s (n : ℕ) : ∑ i ∈ Finset.range n, (i : ℝ) = n * (n - 1) / 2`, what does Lean read for `n - 1`.
+
+**26. Fintype, DecidableEq and pigeonhole.** Some types are finite: `Bool`, `Fin n` (the numbers `0, …, n - 1`), and products and function types built from finite types. An instance `[Fintype α]` says that `α` is finite and lists its elements. It gives `Finset.univ : Finset α`, all the elements, and `Fintype.card α`, their number:
+
+Questions: Pigeonhole with `≤` in place of `<`: if `Fintype.card Bool ≤ Fintype.card Bool`, every `f : Bool → Bool` sends two different inputs to the same value; Sam states pigeonhole as `∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β), Fintype.card β < Fintype.card α → ∃ x y, f x = f y`. What is it.
+
+
+## Structures and Classes (levels 27–32)
+
+| # | Level | Kind | Tests |
+|---|---|---|---|
+| 27 | Structures | Write | 14 |
+| 28 | Sam's groups | Repair | 11 |
+| 29 | Classes and instances | Write | 9 |
+| 30 | Instance arguments in the wild | Write | 8 |
+| 31 | Bundled morphisms | Write | 9 |
+| 32 | Sub-objects | Write | 13 |
+
+**27. Structures.** A **structure** bundles data together:
+
+Questions: The point (1, 1, -1) belongs to the standard 2-simplex; `GaussInt` is declared with `@[ext]`. What does the attribute add.
+
+**28. Sam's groups.** A **group** is a set with an associative product, an element `one` with `one * a = a * one = a` for every `a`, and an inverse for each `a`, with `a * a⁻¹ = a⁻¹ * a = one`. Some groups are not commutative. For example, S₃, the six symmetries of a triangle: a reflection followed by a rotation differs from the rotation followed by the reflection.
 
 Predictions: S₃ satisfies every axiom of your `Group₂`.
 
-**30. Gaussian integers.** As a structure, a Gaussian integer is its two integer parts:
-
-Predictions: `(1 + 2i)(2 + 3i) = -4 + 7i`.
-
-**31. Spot the bug: structures.** Sam's code is at the top of the editor. Don't edit it: the referee tests your counterexamples against its own copy.
-
-Predictions: With Sam's `GaussInt.mul`, `i · i` has real part `-1`.
-
-
-## Hierarchies (levels 32–35)
-
-| # | Level | Kind | Tests |
-|---|---|---|---|
-| 32 | Classes and instances | Write | 9 |
-| 33 | Reading the hierarchy | Read | 7 |
-| 34 | Morphisms | Write | 13 |
-| 35 | Sub-objects | Write | 10 |
-
-**32. Classes and instances.** A class is a structure whose instances Lean searches for by itself:
+**29. Classes and instances.** A class is a structure whose instances Lean searches for by itself:
 
 Predictions: In `endo`, `(· * 2) ⋄ (· + 1)` sends 5 to 12; In the monoid (ℤ, +, 0), the "power" `mpow 5 3` is 15.
 
-**33. Reading the hierarchy.** Mathlib's hierarchy has hundreds of classes. A lemma states its assumptions as classes, and you need to know whether your type has them.
+**30. Instance arguments in the wild.** When a term needs a class, here `HDiv` for `/`, Lean runs **instance search**: it tries the declared instances, and the ones they lead to through `extends` (a `Field` gives a `CommRing`, which gives a `Ring`, …), until one fits. Two ways to ask Lean directly:
 
-Questions: From an instance `Field ℝ`, Lean finds three of these instances automatically. Which one does **not** follow; What does `#check (-3 : ℕ)` do; `mul_comm` is stated as `theorem mul_comm {G : Type*} [CommMagma G] (a b : G) : a * b = b * a`. True or false: it applies to `A B : Matrix (Fin 2) (Fin 2) ℚ`, giving `A * B = B * A`; `#check @add_comm` prints `@add_comm : ∀ {G : Type u_1} [inst : AddCommMagma G] (a b : G), a + b = b + a`. How many arguments do you write when you use it; `class CommRing (R : Type*) extends Ring R, CommMonoid R`. True or false: a lemma stated for every `[Ring R]` applies to ℤ, which Mathlib declares a `CommRing`; After `variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]`, what is `E`; True or false: Lean finds an instance `Field ℤ`.
+Questions: True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope); True or false: `example : Field ℤ := inferInstance` compiles; True or false: `example : LinearOrder ℂ := inferInstance` compiles; True or false: `example : Inv ℕ := inferInstance` compiles; True or false: `example : Fintype (Fin 3 → Bool) := inferInstance` compiles; True or false: Lean finds an instance `DecidableEq ℝ` (`#synth DecidableEq ℝ` succeeds).
 
-**34. Morphisms.** `[Monoid M]` says `M` has `*` and `1` with the monoid laws; `[AddMonoid M]` says the same for `+` and `0`. Mathlib defines a monoid homomorphism as a **bundled** structure, a function plus the facts that it respects the operations:
+**31. Bundled morphisms.** `[Monoid M]` says `M` has `*` and `1` with the monoid laws; `[AddMonoid M]` says the same for `+` and `0`. Mathlib defines a monoid homomorphism as a **bundled** structure: a function together with the facts that it respects the operations.
 
-Predictions: The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1); `n ↦ n²` is a homomorphism of the monoid (ℕ, *, 1).
+Questions: The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1); True or false: for a ring homomorphism `g : R →+* S` and `a b : R`, the term `map_mul g a b` proves `g (a * b) = g a * g b`; Which bundled type does the map `n ↦ 3 * n` on ℤ belong to (as a bundled map with that function).
 
-**35. Sub-objects.** A submonoid is a structure that bundles a set with the facts that make it closed under the operations:
+**32. Sub-objects.** A submonoid is a structure that bundles a set with the facts that make it closed under the operations:
 
-Predictions: The numbers `≥ 1` form an additive submonoid of ℕ; `{0, 1}` is an additive submonoid of ℕ.
-
-
-## Groups and Rings (levels 36–38)
-
-| # | Level | Kind | Tests |
-|---|---|---|---|
-| 36 | Groups in Mathlib | Write | 8 |
-| 37 | Rings, ideals, polynomials | Write | 10 |
-| 38 | Spot the bug: algebra | Refute | 9 |
-
-**36. Groups in Mathlib.** The names to know:
-
-Predictions: In the additive group `ZMod 12`, `3 • 4 = 0`; A permutation of order 3 and one of order 2 in `Perm (Fin 3)` never commute.
-
-**37. Rings, ideals, polynomials.** The vocabulary:
-
-Predictions: Sam is right: `Ideal.span {4, 6}` is the set of integers divisible by both 4 and 6; `3` has an inverse in `ZMod 7`, although it has none in ℤ.
-
-**38. Spot the bug: algebra.** Sam's structures, in the style of level 35:
-
-Predictions: Sam's Claim 4 holds for `n = 7`: in `ZMod 7`, every nonzero element has an inverse.
+Questions: The numbers `≥ 1` form an additive submonoid of ℕ; `{0, 1}` is an additive submonoid of ℕ; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊔ K` is `H ∪ K`, that is `((H ⊔ K : Subgroup G) : Set G) = (H : Set G) ∪ K`; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊓ K` is `H ∩ K`; For `H : Subgroup G`, what is an element `x : ↥H`.
 
 
-## Linear Algebra (levels 39–42)
+## Algebra (levels 33–34)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 39 | Vector spaces and linear maps | Construct | 10 |
-| 40 | Subspaces and quotients | Write | 12 |
-| 41 | Endomorphisms | Read | 10 |
-| 42 | Matrices, bases and dimension | Write | 11 |
+| 33 | Groups in Mathlib | Write | 8 |
+| 34 | Rings, ideals, polynomials | Write | 11 |
 
-**39. Vector spaces and linear maps.** Linear algebra in Mathlib starts with these hypotheses:
+**33. Groups in Mathlib.** A textbook says "let `G` be a finite group". Lean has two ways to say it, each paired with its own counting function:
 
-Predictions: `shift v = v + ![1, 0]` sends the zero vector to the zero vector.
+Questions: In Mathlib, `orderOf (-1 : ℤ) = 2`; What is `orderOf (2 : ℤ)` in Mathlib; In `Equiv.Perm (Fin 3)`, what is `(Equiv.swap 0 1 * Equiv.swap 1 2) 0`; True or false: your `cauchy`, with the finiteness assumption deleted (and still counting with `Nat.card`), is a true statement; True or false: with `[Group G] [Fintype G]` and `H : Subgroup G`, the term `Fintype.card H` typechecks.
 
-**40. Subspaces and quotients.** A subspace of `V` is a `Submodule K V`, with `K` and `V` as in level 39 (for the plane, `ℚ` and `Fin 2 → ℚ`). Like the sub-objects of level 35, it's a set (its `carrier`) bundled with proofs that it's closed under the operations. Roughly:
+**34. Rings, ideals, polynomials.** `Polynomial R` is written `R[X]` after `open Polynomial`. `X` is the variable and `C a` the constant `a`. Numerals work directly: `X ^ 2 - 3 * X + 7`.
 
-Questions: `![2, 1]` lies on the line `y = 2x`; For subspaces `U` and `W`, what is `U ⊔ W`; What is `⊥ : Submodule K V`; True or false: the line `{v | v 1 = 2 * v 0 + 1}` is a subspace of `ℚ²`.
-
-**41. Endomorphisms.** Linear maps from a space to itself are **endomorphisms** (`K` and `V` as in level 39):
-
-Questions: What is `Module.End K V`; True or false: by Mathlib's definition, `0` is an eigenvector of every endomorphism, for every `μ`; What is the type of `minpoly K f`; True or false: every endomorphism of a nontrivial finite-dimensional *real* vector space has a real eigenvalue.
-
-**42. Matrices, bases and dimension.** `Matrix (Fin 2) (Fin 2) ℚ` is the type of 2 × 2 rational matrices. A matrix is a function of two indices: `M i j` is the entry in **row `i`, column `j`**, both counted from 0. The notation lists the rows, separated by `;`:
-
-Predictions: In `A = !![1, 2; 3, 4]`, the entry `A 0 1` is `2`; The entry `(fibM ^ n) 0 1` is `F n` for every `n`, including `n = 0`.
+Questions: 6 is in your ideal `I`; In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`; In ℤ, `Ideal.span {4, 6}` is equal to:; What is `ZMod 0`; What is `((X - 1) ^ 2 * (X + 1) : ℚ[X]).roots.card`; What is `(0 : ℚ[X]).degree`.
 
 
-## Topology (levels 43–47)
+## Linear Algebra (levels 35–36)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 43 | Filters | Write | 8 |
-| 44 | Metric spaces | Write | 9 |
-| 45 | Topological spaces | Write | 13 |
-| 46 | Separation and compactness | Write | 11 |
-| 47 | Spot the bug: topology | Refute | 12 |
+| 35 | Vector spaces and linear maps | Write | 12 |
+| 36 | Endomorphisms, matrices, dimension | Write | 8 |
 
-**43. Filters.** Here is the `ConvergesTo` you wrote in level 12:
+**35. Vector spaces and linear maps.** `K` is a field. `[AddCommGroup V]` gives `V` an addition with `0` and `-`. `[Module K V]` lets `K` act on `V` by scalar multiplication `c • v` (type `\smul`). Mathlib says "module" for "vector space": over a field they are the same. Each space needs both instances, and nothing creates them for you.
 
-Questions: Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`; In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go; True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`.
+Questions: `shift v = v + ![1, 0]` sends the zero vector to the zero vector; For subspaces `U` and `W`, what is `U ⊔ W`; True or false: the line `{v | v 1 = 2 * v 0 + 1}` is the carrier of a subspace of `ℚ²`; True or false: Mathlib's `LinearMap.ker_eq_bot` (your `ker_bot`) assumes that the scalars form a field.
 
-**44. Metric spaces.** A **metric space** is a type `X` with a distance `dist : X → X → ℝ`. Mathlib's axioms:
+**36. Endomorphisms, matrices, dimension.** A linear map from a space to itself is an **endomorphism**. Mathlib's type for them:
 
-Predictions: `(x - y) ^ 2` is a distance on the points 0, 1, 2, 3; The distance that is always `0` is a metric.
-
-**45. Topological spaces.** A **topology** on a type `X` says which subsets are *open*:
-
-Predictions: The identity map from Sierpiński space to the discrete space on {0, 1} is continuous; {∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}.
-
-**46. Separation and compactness.** How well do open sets tell points apart? Mathlib has a class for each answer:
-
-Questions: Sierpiński space is T1; The space with one point is Hausdorff; True or false: every T1 topology on the three points `{0, 1, 2}` is the discrete topology; In which space does some sequence converge to two different points.
-
-**47. Spot the bug: topology.** The spaces live on `Fin 2 = {0, 1}`: Sierpiński space `sierpinski` (`{1}` open, `{0}` not) and `discrete 2` (every set open), both from the gallery of level 45. The line `open Top` in the code lets you write them without the `Top.` prefix.
-
-Questions: Every continuous bijection from Sierpiński space to itself has a continuous inverse; True or false: `SamContAt (fun _ => 0) 1` holds, that is, Sam's definition says that the constant function `0` is continuous at `1`.
+Questions: `rotM ^ 4 = 1`, where `1` is the identity matrix; For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M 1 0`; True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement; True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement; True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`.
 
 
-## Differential Calculus (levels 48–49)
+## Analysis and Topology (levels 37–41)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 48 | Derivatives | Write | 7 |
-| 49 | Derivatives in normed spaces | Read | 8 |
+| 37 | Filters | Write | 11 |
+| 38 | Metric spaces | Write | 10 |
+| 39 | Topological spaces | Write | 22 |
+| 40 | Derivatives | Write | 9 |
+| 41 | Integrals and measures | Write | 6 |
 
-**48. Derivatives.** Mathlib has three ways to talk about the derivative of `f : ℝ → ℝ` at `x`:
+**37. Filters.** Here is the `ConvergesTo` you wrote in 13:
 
-Questions: In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0; Mathlib's Rolle theorem has no hypothesis that `f` is differentiable. Why is it still true; True or false: `HasDerivAt f 3 2` says that the derivative of `f` at `3` is `2`.
+Questions: Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`; In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go; True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`; `tendsto_nhds_unique` (in the lesson) assumes `[l.NeBot]`. Why; True or false: `Tendsto (fun x : ℝ => if x = 0 then 1 else 0) (𝓝[≠] 0) (𝓝 0)`.
 
-**49. Derivatives in normed spaces.** Mathlib differentiates functions `f : E → F` between **normed spaces**: vector spaces over `ℝ` with a norm `‖x‖` (read-only here; `\norm` in VS Code), such as `ℝ × ℝ` and `ℝ`. The derivative of `f` at a point is the best linear approximation of `f` there. For a linear map like `rot`, it's the map itself, at every point.
+**38. Metric spaces.** A **metric space** is a type `X` with a distance `dist : X → X → ℝ`. Mathlib's axioms:
 
-Questions: Let `f : ℝ × ℝ → ℝ` and `x : ℝ × ℝ`. What kind of object is `fderiv ℝ f x`; Which arguments of `fderiv` does a user write explicitly; True or false: for `f : ℝ → ℝ`, `fderiv ℝ f x 1 = deriv f x`.
+Questions: `(x - y) ^ 2` is a distance on the points 0, 1, 2, 3; The distance that is always `0` is a metric; In Mathlib, what is `dist ((0 : ℝ), (0 : ℝ)) (3, 4)`; In Mathlib, what is `dist (2 : ℕ) 5`.
+
+**39. Topological spaces.** A **topology** on a type `X` says which subsets are *open*:
+
+Questions: The identity map from Sierpiński space to the discrete space on {0, 1} is continuous; {∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}; Sam writes continuity at a point as `def SamContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 (f x)) (𝓝 x)`. True or false: `SamContAt f x` holds for every constant function `f` and every `x`.
+
+**40. Derivatives.** `Set.Icc a b` is `[a, b]` and `Set.Ioo a b` is `(a, b)` (closed or open at each end). "Some `c` in `(a, b)` has `P c`" is `∃ c ∈ Set.Ioo a b, P c`.
+
+Questions: In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0; Mathlib's Rolle theorem, `exists_deriv_eq_zero`, has no hypothesis that `f` is differentiable. Why is it still true; True or false: `HasDerivAt f 3 2` says that the derivative of `f` at `3` is `2`; Let `f : ℝ × ℝ → ℝ` and `x : ℝ × ℝ`. What kind of object is `fderiv ℝ f x`.
+
+**41. Integrals and measures.** Mathlib's **interval integral** is the integral of a first calculus course:
+
+Questions: In Mathlib, `∫ x in (1:ℝ)..0, x = 1 / 2` (the bounds are in the "wrong" order); True or false: `∫ x in (0:ℝ)..1, 1 / x = 0` is a theorem of Mathlib; What does `∀ᵐ x ∂μ, f x = 0` say.
 
 
-## Integration and Measure Theory (level 50)
+## Audits (levels 42–44)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 50 | Integrals and measures | Write | 7 |
+| 42 | Audit: true for the wrong reason | Audit | 17 |
+| 43 | Audit: faithful to the paper? | Audit | 9 |
+| 44 | Final audit: the AI proved Goldbach! | Audit | 11 |
 
-**50. Integrals and measures.** Mathlib's **interval integral** is the integral of a first calculus course:
+**42. Audit: true for the wrong reason.** An audit asks two things about each theorem.
 
-Questions: In Mathlib, `∫ x in (1:ℝ)..0, x = 1 / 2` (the bounds are in the "wrong" order); True or false: Lean refuses to write `∫ x in (0:ℝ)..1, 1 / x`, because this integral diverges; What does `∀ᵐ x ∂μ, f x = 0` say; In the dominated convergence theorem shown in the lesson, which hypothesis says that the functions `F n` are dominated by `bound`.
+Questions: `100 ∈ Finset.range 100`; `(4 : ℝ) ^ (1/2) = 1`, written exactly so; `ai_A` (claim A: if 0 < x < 1, then x² < x). True or false: the statement says what the claim says; `ai_B` (claim B: a function continuous on [0, 1] is bounded there). True or false: the statement says what the claim says; `ai_C` (claim C: at a local minimum, the derivative is zero). True or false: the statement says what the claim says; `ai_D` (claim D: a function whose derivative is zero everywhere is constant). True or false: the statement says what the claim says; `ai_E` (claim E: for x ≥ 1, √x ≤ x). True or false: the statement says what the claim says; `ai_F` (claim F: every even number from 4 to 100 is a sum of two primes). True or false: the statement says what the claim says; `ai_G` (claim G: halving a positive real number makes it smaller). What does `#check @ai_G` print; `ai_H` (claim H: for every real x, √(x²) = |x|). True or false: the statement says what the claim says; `ai_I` (claim I: the sum of the first n odd numbers is n²). True or false: the statement says what the claim says; Leaving the statements aside, which proofs do you send back to the Prover.
 
+**43. Audit: faithful to the paper?.** A paper leaves things unsaid: `[a, b]` comes with `a ≤ b`, "a subsequence" means the indices increase, `1 + 2 + ⋯ + n` starts at 1. A formalization has to say all of it. For each candidate, ask what it says on the cases the paper never thinks about: an empty interval, a constant index map, the term `k = 0`. Then check it against the auditor's checklist of 42.
 
-## Final Audit (level 51)
+Questions: `∑ k ∈ Finset.range 1, (1 : ℝ) / (k * (k + 1)) = 1 / 2`; Bolzano–Weierstrass: which candidate says what the paper says; The extreme value theorem: which candidate says what the paper says; The telescoping sum: which candidate says what the paper says.
 
-| # | Level | Kind | Tests |
-|---|---|---|---|
-| 51 | Final audit: the AI proved Goldbach! | Audit | 11 |
-
-**51. Final audit: the AI proved Goldbach!.** theorem ai_collatz : ∀ n, ∃ k, collatz^[k] n ≤ n := fun n => ⟨0, le_refl n⟩ ```
+**44. Final audit: the AI proved Goldbach!.** theorem ai_collatz : ∀ n, ∃ k, collatz^[k] n ≤ n := fun n => ⟨0, le_refl n⟩ ```
 
 Questions: `GoldbachFor (fun _ => False)`: Goldbach holds in a world where no number is prime; `CollatzFor (fun n k => if k = 0 then n else 0)`: every positive start reaches 1 if the process falls to 0 after one step; Claim: *there are infinitely many primes*. The Prover's theorem: `∀ n : ℕ, ∃ p, n ≤ p ∨ Nat.Prime p`. True or false: the statement says what the claim says; Claim: *every convergent sequence is bounded*. The Prover's theorem: `∀ s : ℕ → ℝ, (∃ a, ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε) → ∃ M, ∀ n, |s n| ≤ M`. True or false: the statement says what the claim says; Claim: *`|x|` has no derivative at `0`*. The Prover's theorem: `deriv (fun x : ℝ => |x|) 0 = 0`. True or false: the statement says what the claim says.

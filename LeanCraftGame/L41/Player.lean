@@ -66,9 +66,7 @@ Mathlib's dominated convergence theorem,
 1. `I2`: the integral of `x ↦ x²` from `0` to `1`, written with `∫`.
 2. `vol`: the measure of the closed interval `[0, 2]` of `ℝ`, written with
    `MeasureTheory.volume`.
-3. `ftc`: the fundamental theorem of calculus, as stated above. The referee compares the
-   variables in order, so start with `(f f' : ℝ → ℝ) (a b : ℝ)`; the hypotheses may come
-   in any order.
+3. `ftc`: the fundamental theorem of calculus, as stated above.
 4. Answer the questions below the lesson.
 -/
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

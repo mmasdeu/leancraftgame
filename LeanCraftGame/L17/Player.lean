@@ -50,8 +50,7 @@ The inclusion `s ⊆ f ⁻¹' (f '' s)` always holds. The other one is the quest
 1. `squares`: the perfect squares, as the range of `n ↦ n ^ 2`.
 2. `evensPre`: the even numbers, as the preimage of `{m | m % 4 = 0}` under `n ↦ 2 * n`.
 3. `preimage_inter'`: the preimage of `u ∩ v` under `f : α → β` is the intersection of the
-   preimages. The referee compares statements binder by binder, so declare the variables
-   as `image_union'` does: the types, then `f`, then the two sets.
+   preimages.
 4. A counterexample to `f '' (s ∩ t) = f '' s ∩ f '' t` on ℕ: a function `f₀`, sets `s₀`,
    `t₀`, and a point `y₀` in `f₀ '' s₀` and in `f₀ '' t₀` but not in `f₀ '' (s₀ ∩ t₀)`.
 5. A counterexample to Sam's lemma: `f₁`, `s₁` and a point `x₁` in `f₁ ⁻¹' (f₁ '' s₁)`

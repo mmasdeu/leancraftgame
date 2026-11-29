@@ -49,9 +49,6 @@ statement tendsToInfinity_add (s : ℕ → ℝ) (c : ℝ) (h : TendsToInfinity s
    `s` and `t` converges to `a + b`.
 4. `convergesTo_unique`: a sequence has at most one limit.
 
-Introduce the sequences before the reals (`s t`, then `a b`). The referee compares
-binders in the order they come, so `(a : ℝ) (s : ℕ → ℝ)` would not match.
-
 :::more The Mathlib version
 Mathlib states convergence with filters: `Filter.Tendsto s atTop (𝓝 a)`, "`s n` gets into
 every neighbourhood of `a` as `n` goes to infinity". The lemma `Metric.tendsto_atTop`

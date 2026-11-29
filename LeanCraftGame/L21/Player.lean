@@ -45,9 +45,7 @@ Without `Nat.Coprime m n`, the ℕ version is false: `m = n = 0` gives `0 = 0`. 
 2. `no_rat_sqrt`: no rational number, cast to ℝ, equals `√2`.
 3. `sqrt2_nat`: for all natural numbers `m` and `n`, if they are coprime then
    `m ^ 2 ≠ 2 * n ^ 2`.
-4. `prime_sqrt`: the version for a prime `p`, with whatever hypotheses it needs. The
-   referee compares statements binder by binder, so declare the three variables first
-   (`m n p : ℕ`, in brackets of your choice). The hypotheses may then come in any order.
+4. `prime_sqrt`: the version for a prime `p`, with whatever hypotheses it needs.
 5. `ratio_lt`: for every natural number `n`, `n / (n + 1) < 1`, the fraction you would
    write on paper.
 

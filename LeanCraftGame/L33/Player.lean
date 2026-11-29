@@ -66,9 +66,7 @@ group it is additive: the order of `4` in `ZMod 12` is `addOrderOf (4 : ZMod 12)
 ## Your task
 
 1. `cauchy`: state Cauchy's theorem. *If `G` is a finite group and a prime `p` divides
-   the order of `G`, then `G` has an element of order `p`.* Count with `Nat.card`. Put the
-   type and its instances first: the referee compares binders of types in order (the
-   hypotheses may come in any order).
+   the order of `G`, then `G` has an element of order `p`.* Count with `Nat.card`.
 2. `σ`: a permutation of `{0, 1, 2}` of order 3.
 3. Answer the questions below the lesson.
 -/

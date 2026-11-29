@@ -79,9 +79,6 @@ Mathlib's statements usually ask for `DifferentiableOn ℝ f (Set.Ioo a b)` or u
 4. `Df`: replace the first `sorry` by the type of `fderiv ℝ f p`, and the second by
    `fderiv ℝ f p`.
 5. Answer the questions below the lesson.
-
-For `rolle` and `mvt`, the referee compares the variables in order, so write them as
-`(f : ℝ → ℝ) (a b : ℝ)`. The hypotheses may come in any order.
 -/
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Abs
