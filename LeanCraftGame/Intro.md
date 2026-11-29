@@ -19,8 +19,8 @@ things. It needs you to say exactly what you mean.*
 * **The referee** tests everything you write.
 
 What you build keeps coming back. The mean you define on day one turns up in the AM-GM
-inequality, the sequences of the Logic world come back as filters in Topology, and your
-hand-built Gaussian integers later become one of Mathlib's rings.
+inequality, the sequences of the Logic world come back as filters in Topology, and the
+mistakes you learn to spot along the way become the checklist of the final audits.
 
 ## What is Lean?
 
