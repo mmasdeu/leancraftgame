@@ -4,10 +4,10 @@
   "title": "The right generality",
   "skill": "writing statements",
   "exercise": "Write",
-  "public": ["max a b is a or b in every lattice: false for sets"],
+  "public": ["max {0} {1} is {0} or {1}, for finite sets"],
   "hintsAfter": 1,
   "predict": [
-    {"test": "max a b is a or b in every lattice: false for sets", "statement": "For all sets `a b : Set ℕ`, `max a b = a ∨ max a b = b` (in the lattice of sets, `max` is `∪`)."}
+    {"test": "max {0} {1} is {0} or {1}, for finite sets", "statement": "For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}` (in the lattice of sets, `max` is `∪`)."}
   ],
   "questions": [
     {"answer": "q1", "text": "True or false: Lean finds an instance `CommRing ℕ`."},

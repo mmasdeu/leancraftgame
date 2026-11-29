@@ -26,8 +26,8 @@ import LeanCraftGame.L8.Player
   using fun a b => mul_inv_rev a b
 #expect_type "max_cases' applies to ℕ, as `h 3 2`" :
   (fun h : L8.max_cases' => h (3 : ℕ) 2) : L8.max_cases' → _
-#expect_false "max a b is a or b in every lattice: false for sets" :
-  ∀ a b : Set ℕ, max a b = a ∨ max a b = b
+#expect_false "max {0} {1} is {0} or {1}, for finite sets" :
+  max ({0} : Finset (Fin 2)) {1} = {0} ∨ max ({0} : Finset (Fin 2)) {1} = {1}
 #expect_equiv "max_cases' says max a b = a ∨ max a b = b in every linear order" :
   L8.max_cases' ↔ ∀ {α : Type} [LinearOrder α] (a b : α), max a b = a ∨ max a b = b
   using fun a b => max_choice a b

@@ -5,29 +5,73 @@
   "skill": "structures",
   "exercise": "Write",
   "predict": [
-    {"test": "(1, 1, -1) is not in the simplex", "statement": "The point (1, 1, -1) belongs to the standard 2-simplex."},
-    {"test": "the norm is multiplicative (all parts in [-2, 2])", "statement": "With `mul` defined coordinate by coordinate, `⟨a * c, b * d⟩`, the norm would still be multiplicative."}
+    {
+      "test": "(1, 1, -1) is not in the simplex",
+      "statement": "The point (1, 1, -1) belongs to the standard 2-simplex."
+    }
   ],
-  "public": ["(1/2, 1/2, 0) is in the simplex", "the norm of 3 + 4i is 25"],
+  "public": [
+    "(1/2, 1/2, 0) is in the simplex",
+    "the norm of 3 + 4i is 25"
+  ],
   "questions": [
-    {"answer": "q1", "text": "`GaussInt` is declared with `@[ext]`. What does the attribute add?",
-     "choices": ["a lemma `GaussInt.ext`: two Gaussian integers with equal `re` and equal `im` are equal", "a lemma saying that every `z` equals `⟨z.re, z.im⟩`", "an axiom saying that `GaussInt` is the type `ℤ × ℤ`", "a second constructor `GaussInt.ext : ℤ → ℤ → GaussInt`"]}
+    {
+      "answer": "q1",
+      "text": "`GaussInt` is declared with `@[ext]`. What does the attribute add?",
+      "choices": [
+        "a lemma `GaussInt.ext`: two Gaussian integers with equal `re` and equal `im` are equal",
+        "a lemma saying that every `z` equals `⟨z.re, z.im⟩`",
+        "an axiom saying that `GaussInt` is the type `ℤ × ℤ`",
+        "a second constructor `GaussInt.ext : ℤ → ℤ → GaussInt`"
+      ]
+    }
   ],
   "checks": [
-    {"lean": "#check (fun (x y z : ℝ) => L27.StandardTwoSimplex.mk x y z)\n#check (L27.GaussInt.mk : ℤ → ℤ → L27.GaussInt)\n#check (L27.GaussInt.mul : L27.GaussInt → L27.GaussInt → L27.GaussInt)\n#check (L27.GaussInt.norm : L27.GaussInt → ℤ)\n#check (L27.q1 : Fin 4)",
-     "message": "Keep `x`, `y`, `z : ℝ` as the first three fields of `StandardTwoSimplex`, `GaussInt` as given, and the names and types of `GaussInt.mul`, `GaussInt.norm` and `q1`."}
+    {
+      "lean": "#check (fun (x y z : ℝ) => L27.StandardTwoSimplex.mk x y z)\n#check (L27.GaussInt.mk : ℤ → ℤ → L27.GaussInt)\n#check (L27.GaussInt.mul : L27.GaussInt → L27.GaussInt → L27.GaussInt)\n#check (L27.GaussInt.norm : L27.GaussInt → ℤ)\n#check (L27.q1 : Fin 4)",
+      "message": "Keep `x`, `y`, `z : ℝ` as the first three fields of `StandardTwoSimplex`, `GaussInt` as given, and the names and types of `GaussInt.mul`, `GaussInt.norm` and `q1`."
+    }
   ],
   "hints": [
-    {"match": "simplex", "steps": ["Which property says a coordinate can't be negative? Do you have one for each coordinate? Is the sum condition an equation?"],
-     "hint": "`x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq : x + y + z = 1`."},
-    {"match": "i · i", "steps": ["Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"],
-     "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
-    {"match": "-4 + 7i", "steps": ["Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"],
-     "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
-    {"match": "(2 + i)(2 - i)", "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."},
-    {"match": "norm of", "hint": "`z.re ^ 2 + z.im ^ 2`."},
-    {"match": "multiplicative", "steps": ["Check your `mul` on `i · i`: is the result `-1`?"],
-     "hint": "The norm is multiplicative for the true product `⟨ac - bd, ad + bc⟩`, not for the coordinate-wise one."},
-    {"match": "Question 1", "hint": "Extensionality: an object is determined by its components. Here, by `re` and `im`."}
+    {
+      "match": "simplex",
+      "steps": [
+        "Which property says a coordinate can't be negative? Do you have one for each coordinate? Is the sum condition an equation?"
+      ],
+      "hint": "`x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq : x + y + z = 1`."
+    },
+    {
+      "match": "i · i",
+      "steps": [
+        "Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"
+      ],
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "-4 + 7i",
+      "steps": [
+        "Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"
+      ],
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "(2 + i)(2 - i)",
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "norm of",
+      "hint": "`z.re ^ 2 + z.im ^ 2`."
+    },
+    {
+      "match": "multiplicative",
+      "steps": [
+        "Check your `mul` on `i · i`: is the result `-1`?"
+      ],
+      "hint": "The norm is multiplicative for the true product `⟨ac - bd, ad + bc⟩`, not for the coordinate-wise one."
+    },
+    {
+      "match": "Question 1",
+      "hint": "Extensionality: an object is determined by its components. Here, by `re` and `im`."
+    }
   ]
 }

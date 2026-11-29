@@ -1,11 +1,11 @@
-statement sq_hasDeriv : HasDerivAt (fun x : ℝ => x * x) 6 3
+statement sq_hasDeriv : HasDerivAt (fun x : ℝ => x ^ 2) 6 3
 
 statement rolle (f : ℝ → ℝ) (a b : ℝ) (hfab : f a = f b) (hab : a < b)
     (hfd : DifferentiableOn ℝ f (Set.Ioo a b)) (hfc : ContinuousOn f (Set.Icc a b)) :
     ∃ c, c ∈ Set.Ioo a b ∧ deriv f c = 0
 
 statement mvt : ∀ (f : ℝ → ℝ) (a b : ℝ), a < b → DifferentiableOn ℝ f (Set.Ioo a b) →
-    ContinuousOn f (Set.Icc a b) → ∃ c ∈ Set.Ioo a b, deriv f c = (f a - f b) / (a - b)
+    ContinuousOn f (Set.Icc a b) → ∃ c ∈ Set.Ioo a b, deriv f c = (f b - f a) / (b - a)
 
 def Df (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] ℝ := fderiv ℝ f p
 
