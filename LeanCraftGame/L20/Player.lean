@@ -42,6 +42,30 @@ any commutative ring or monoid: `x` is not `0`, not a unit, and `x ∣ a * b` im
 On ℕ, `a / 0 = 0` (see {{level:junk-values}}). So a formula with a division has *some*
 value at zero, not an error. Work it out before you run.
 
+:::more How Mathlib defines a prime
+`#print Nat.Prime` shows `fun p => Irreducible p`: a natural number is prime when it is
+irreducible in the monoid ℕ (not a unit, and not a product of two non-units). The
+"only divisors are 1 and p" form is a theorem, not the definition:
+
+```lean
+Nat.Prime.eq_one_or_self_of_dvd : Nat.Prime p → ∀ m, m ∣ p → m = 1 ∨ m = p
+Nat.prime_iff : Nat.Prime p ↔ Prime p     -- the two kinds of prime agree on ℕ
+```
+
+So when an AI statement defines its own `IsPrime`, compare it with these, not with your
+memory of a textbook. For a concrete number, `norm_num` or `decide` proves
+`Nat.Prime 97`.
+:::
+
+:::more Divisibility is a proposition, `%` is a number
+`a ∣ b` unfolds to `∃ c, b = a * c`, which says nothing about computing. Lean links it to
+the remainder by a theorem, `Nat.dvd_iff_mod_eq_zero : m ∣ n ↔ n % m = 0`. The theorem
+holds even at `m = 0`, thanks to the convention `n % 0 = n`: so `0 ∣ n` exactly when
+`n = 0`, and `0 ∣ 0` is true (take `c = 0`). `Nat.Coprime m n` is reducible to
+`Nat.gcd m n = 1`, so lemmas about `gcd` apply to it directly. For integers, `Int.gcd`
+returns a natural number.
+:::
+
 ## Your task
 
 1. `TwinPrime p`: `p` and `p + 2` are both prime.
