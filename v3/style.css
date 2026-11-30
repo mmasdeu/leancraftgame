@@ -154,6 +154,7 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; padding: 0 4px;
 }
 .gutter .err { color: var(--fail); font-weight: 700; }
 .gutter .warn { color: var(--unknown); font-weight: 700; }
+.gutter .info { color: var(--accent); font-weight: 700; }
 /* The code area is as wide as the longest line (`flex-basis: auto`), so the textarea, which fills
    it, covers all the text. The editor scrolls, by touch too; a textarea only as wide as the screen
    leaves the rest of a long line untouchable. */
@@ -190,7 +191,9 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; padding: 0 4px;
   background: var(--surface);
   font-family: var(--mono); font-size: 13px; white-space: pre-wrap;
 }
-.diag.warning, .diag.information { border-left-color: var(--unknown); }
+.diag.warning { border-left-color: var(--unknown); }
+.diag.information { border-left-color: var(--accent); }
+.diag.information .where { color: var(--accent); }
 .diag .where { font-family: var(--sans); font-weight: 600; display: block; margin-bottom: 2px; }
 
 /* report */
@@ -210,6 +213,7 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; padding: 0 4px;
 .test .icon { width: 1.4em; flex: none; text-align: center; }
 .test .name { flex: 1; }
 .test .name mjx-container { font-size: 105%; }
+.test .neg { font-size: 12px; font-weight: 600; color: var(--fail); text-transform: uppercase; letter-spacing: .02em; }
 .test .kind { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .test .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .test .detail { margin: 4px 0 0 2.1em; font-size: 14px; color: var(--muted); white-space: pre-wrap; }
@@ -343,7 +347,6 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; padding: 0 4px;
 }
 
 /* reading questions (level.json "questions") */
-.mil-ref { font-size: 13px; color: var(--muted); margin: -4px 0 8px; }
 .questions { border-top: 1px solid var(--border); margin-top: 1.5rem; padding-top: .5rem; }
 .questions ol { padding-left: 1.4em; }
 .questions li { margin: 0 0 14px; }
@@ -357,3 +360,23 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; padding: 0 4px;
 /* the timeline of a failed connection to the Lean Playground (live.js) */
 .conn-details { margin-top: 6px; font-size: 13px; }
 .conn-details pre { white-space: pre-wrap; margin: 4px 0 0; font-size: 12px; }
+
+/* "More info" boxes in lessons (`:::more Title` … `:::`): optional material, closed by default */
+details.more { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px;
+  margin: 12px 0; padding: 0 12px; background: var(--surface); }
+details.more > summary { cursor: pointer; padding: 8px 0; font-weight: 600; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "▸"; display: inline-block; width: 1em; color: var(--accent); transition: transform .15s; }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more .more-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--accent);
+  margin-right: 6px; }
+details.more[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+details.more .more-body { padding-bottom: 8px; }
+
+table.md { border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+table.md th, table.md td { border: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+table.md th { background: var(--code-bg); }
+
+details.read { margin: 10px 0; border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; background: var(--surface); }
+details.read > summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+details.read pre { font-size: 12.5px; white-space: pre-wrap; }
