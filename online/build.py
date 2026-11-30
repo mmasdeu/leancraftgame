@@ -33,7 +33,7 @@ INITIALIZE = re.compile(r"^initialize (\w+) : (.+?) ← (.+)$", re.M)
 LOCAL_NOTE = re.compile(r"The \*\*Report a problem\*\* button only\s+opens a prefilled GitHub page, which you choose whether to send\.")
 # Checking code online is paused: the online version does not contact the Lean Playground.
 LIVE_PAUSED = True
-PAUSED_NOTE = ("Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, download the app from the Lean Craft Game website: it checks your code on your own computer."
+PAUSED_NOTE = ("Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, [download the app](download/): it checks your code on your own computer."
                " The **Report a problem** button at the top only opens a prefilled page on GitHub, "
                "which you send yourself.")
 ONLINE_NOTE = ("When you run the tests, your code is sent to the Lean Playground (live.lean-lang.org), "
@@ -136,6 +136,8 @@ def main():
     (out / "data" / "levels.json").write_text(json.dumps(levels(), ensure_ascii=False), encoding="utf-8")
     (out / "data" / "intro.md").write_text(intro(paused, opts.live_server), encoding="utf-8")
     (out / "data" / "prelude.lean").write_text(prelude() + "\n", encoding="utf-8")
+    (out / "download").mkdir()
+    shutil.copy(ROOT / "online" / "download.html", out / "download" / "index.html")
     print(f"Wrote {out}")
 
 
