@@ -26,7 +26,8 @@ const REPO = "mmasdeu/leancraftgame";          // where "Report a problem" opens
 function inline(s) {
   return s.split("`").map((part, i) => i % 2
     ? `<code>${esc(part)}</code>`
-    : esc(part).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(\S.*?)\*/g, "<i>$1</i>")).join("");
+    : esc(part).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(\S.*?)\*/g, "<i>$1</i>")
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join("");
 }
 function markdown(text) {
   const out = [];

@@ -142,7 +142,7 @@ is to find out what it really proved.
 
 ## Good to know
 
-* Your code and progress are saved in your browser. Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, download the app from the Lean Craft Game website: it checks your code on your own computer. The **Report a problem** button at the top only opens a prefilled page on GitHub, which you send yourself.
+* Your code and progress are saved in your browser. Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, [download the app](download/): it checks your code on your own computer. The **Report a problem** button at the top only opens a prefilled page on GitHub, which you send yourself.
 * The game counts, anonymously, how often each level is run and cleared, so we can see
   which levels are too hard. Only the level number is sent (through GoatCounter: no
   cookies, nothing personal, never your code). Untick the box at the bottom of this page
