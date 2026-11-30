@@ -30,7 +30,7 @@ import server  # noqa: E402  (its level loading is reused as it is)
 INITIALIZE = re.compile(r"^initialize (\w+) : (.+?) ← (.+)$", re.M)
 
 # What the Welcome page says about saving and privacy, locally and online.
-LOCAL_NOTE = re.compile(r"Your code never leaves your computer,.*?which you send yourself\.", re.S)
+LOCAL_NOTE = re.compile(r"The \*\*Report a problem\*\* button only\s+opens a prefilled GitHub page, which you choose whether to send\.")
 # Checking code online is paused: the online version does not contact the Lean Playground.
 LIVE_PAUSED = True
 PAUSED_NOTE = ("Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, download the app from the Lean Craft Game website: it checks your code on your own computer."
