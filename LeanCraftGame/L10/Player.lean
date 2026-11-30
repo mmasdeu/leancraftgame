@@ -1,47 +1,84 @@
 /-
-# ¬ and the order of quantifiers
+# ∀ and →
 
-MIL §3.3 is about negation. To work with `¬ FnHasUb f` ("`f` has no upper bound") you
-first **push the negation inwards**, turning each quantifier over:
+*A new project: bounds, monotone functions and, at the end, convergent sequences. Noor
+starts with definitions that say "for every". Your `FnUb` comes back in later levels.*
 
-* `¬ ∀ x, P x` is `∃ x, ¬ P x` (a counterexample exists);
-* `¬ ∃ x, P x` is `∀ x, ¬ P x`;
-* `¬ (a ≤ b)` is `b < a`; `¬ (P ∧ Q)` is `P → ¬ Q`.
+```lean
+def FnPos (f : ℝ → ℝ) : Prop :=
+  ∀ x, 0 < f x
+```
 
-So `¬ FnHasUb f` = `¬ ∃ a, ∀ x, f x ≤ a` = `∀ a, ∃ x, ¬ (f x ≤ a)` = `∀ a, ∃ x, a < f x`:
-"whatever bound you propose, some value exceeds it". Mathlib's tactic `push_neg` does
-this mechanically, and its output is what you will read in proofs, so you should be able
-to do it by hand.
+`FnPos f` says "for every `x`, `f x` is positive". A `def` whose type is `Prop` defines a
+statement, which can be true or false. `FnPos (fun x ↦ x ^ 2 + 1)` is true,
+`FnPos (fun x ↦ x)` is false.
 
-## The order of quantifiers
+Between two statements, `→` means **implies**: `P → Q` is "if `P` then `Q`". It is
+false only when `P` holds and `Q` doesn't.
 
-`∀ a, ∃ x, …` and `∃ x, ∀ a, …` are different statements. In the first, `x` may depend
-on `a`; in the second, one `x` must work for every `a`. For sequences:
+## ∀ with a hypothesis
 
-* `∃ M, ∀ n, u n ≤ M`: the sequence is **bounded** (one `M` for all `n`);
-* `∀ n, ∃ M, u n ≤ M`: every term is below *some* number, which is true of every
-  sequence (take `M = u n`).
+"For every `x > 0`, …" puts a hypothesis inside the quantifier. Lean writes it
+`∀ x, 0 < x → …`, or `∀ x > 0, …` for short:
+
+```lean
+def PosOnPos (f : ℝ → ℝ) : Prop := ∀ x > 0, 0 < f x
+```
+
+Drop the hypothesis and you get `FnPos f`, a much stronger claim.
+
+A **set** of reals has type `Set ℝ`. For `s : Set ℝ`, `x ∈ s` (type `\in`) is the
+statement "`x` belongs to `s`", and `∀ x ∈ s, …` works like `∀ x > 0, …`. The set
+`{x | 0 ≤ x}` is `[0, ∞)`, the reals `x` with `0 ≤ x`, and `∅` is the empty set. Sets get
+their own world later ({{level:sets}}).
+
+## Implicit variables
+
+Curly brackets make a variable implicit: from `h : ∀ {x : ℝ}, 0 < x → 0 < f x` and
+`hx : 0 < 2`, Lean builds `h hx : 0 < f 2`. It reads `x` off `hx`. With `∀ x` you'd
+write `h 2 hx`. Mathlib's definitions often use `⦃x⦄` (type `\[[` and `\]]`), which is
+implicit too.
+
+## A preview of ∃
+
+`∃ p, P p` says "there is a `p` with `P p`". The next level is about it. Here you need
+it once.
 
 ## Your task
 
-Write the negations **pushed inwards**: no `¬` in front of a quantifier, and no `¬ (_ ≤ _)`.
+Write the four definitions as a paper would mean them.
 
-* `NotFnUb f a`: `a` is *not* an upper bound of `f`.
-* `NoUpperBound f`: `f` has *no* upper bound.
-* `NotMonotone f`: `f` is *not* monotone.
-* `BoundedSeq u`: the sequence `u : ℕ → ℕ` is bounded.
+* `FnUb f a`: `a` is an upper bound of `f`.
+* `MonotoneOn' f s`: `f` is non-decreasing on the set `s`.
+* `Lipschitz f K`: `f` is Lipschitz with constant `K`.
+* `Periodic f`: `f` is periodic.
+
+Then answer the question below the lesson.
+
+:::more Binder notation
+`∀ x > 0, P x` is notation for `∀ x, x > 0 → P x`, and `∀ x ∈ s, P x` for
+`∀ x, x ∈ s → P x`. The same works with `≥`, `<`, `≤`, `≠` and `∉`. Lean prints the
+short form back when it can, so `#check` shows what you wrote.
+:::
+
+:::more Mathlib's versions
+Mathlib has `Monotone f`, `MonotoneOn f s`, `StrictMono f` and `Antitone f`. Its Lipschitz
+condition is `LipschitzWith K f`, with `K : ℝ≥0` (a nonnegative real) and distances in
+place of `|x - y|`. `Function.Periodic f c` says `∀ x, f (x + c) = f x` and has no
+`c ≠ 0`: Mathlib keeps such a hypothesis out of the definition and puts it into the
+theorems that need it (for example `0 < c` in `Function.Periodic.exists_mem_Ico₀`).
+:::
 -/
 namespace L10
 
-def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a, FnUb f a
+def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := sorry
 
-def NotFnUb (f : ℝ → ℝ) (a : ℝ) : Prop := sorry
+def MonotoneOn' (f : ℝ → ℝ) (s : Set ℝ) : Prop := sorry
 
-def NoUpperBound (f : ℝ → ℝ) : Prop := sorry
+def Lipschitz (f : ℝ → ℝ) (K : ℝ) : Prop := sorry
 
-def NotMonotone (f : ℝ → ℝ) : Prop := sorry
+def Periodic (f : ℝ → ℝ) : Prop := sorry
 
-def BoundedSeq (u : ℕ → ℕ) : Prop := sorry
+def q1 : Fin 4 := sorry
 
 end L10

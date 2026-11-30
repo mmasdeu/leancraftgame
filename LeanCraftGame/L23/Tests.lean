@@ -1,4 +1,4 @@
-/- Hidden test battery for Level 23: Infinitely many primes. -/
+/- Hidden test battery: Infinitely many primes. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L23.Player
 
@@ -14,7 +14,6 @@ end L23Ref
 #no_sorry L23.euclid
 #no_sorry L23.euclid_mod4
 #no_sorry q1
-#no_sorry q2
 #level_start "Infinitely many primes"
 
 #expect_true "Toy world: every number is 'prime'" unfolding Unbounded : Unbounded (fun _ => True)
@@ -23,17 +22,20 @@ end L23Ref
 #expect_true "Toy world: the 'primes' are the odd numbers" unfolding Unbounded : Unbounded (fun p => p % 2 = 1)
 #expect_true "Your world: nothing outside [2, 100]" unfolding smallWorld :
   ∀ p, smallWorld p → 2 ≤ p ∧ p ≤ 100
-#expect_true "Your world: the AI's claim holds there" unfolding AIClaim smallWorld : AIClaim smallWorld
+-- `AIClaim P` holds exactly when `P` has two different members. Inside [2, 100] (the test
+-- above) that is a finite check, which the referee settles for any decidable rule; the
+-- literal `AIClaim smallWorld` is a `∀ n, ∃ p` that it often can't.
+#expect_true "Your world: two 'primes' in [2, 100], so the Prover's claim holds there" unfolding smallWorld :
+  ∃ a ∈ Finset.Icc 2 100, ∃ b ∈ Finset.Icc 2 100, a ≠ b ∧ smallWorld a ∧ smallWorld b
 #expect_false "Your world: infinitely many 'primes' there" unfolding L23Ref.Real smallWorld :
   L23Ref.Real smallWorld
-#expect_true "Your fakePrime: the AI's IsPrime accepts it" unfolding IsPrime fakePrime : IsPrime fakePrime
+#expect_true "Your fakePrime: the Prover's IsPrime accepts it" unfolding IsPrime fakePrime : IsPrime fakePrime
 #expect_false "Your fakePrime: it is a real prime" unfolding fakePrime : Nat.Prime fakePrime
 #expect_equiv "euclid says: for every n, a prime p ≥ n" :
   L23.euclid ↔ ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p
   using Nat.exists_infinite_primes
 #expect_equiv "euclid_mod4 says: for every n, a prime p ≥ n with p % 4 = 3" :
   L23.euclid_mod4 ↔ ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3
-#expect_choice "Question 1: why Lean accepts the recursion of `digitSum`" : q1 = 1
-#expect_choice "Question 2: `digitSum 1234 = 10`?" : q2 = true
+#expect_choice "Question 1: is `{p | p.Prime}.Infinite` the same as Euclid's form?" : q1 = true
 
 #level_report

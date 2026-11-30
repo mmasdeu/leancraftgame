@@ -1,64 +1,101 @@
 /-
-# Gaussian integers
+# Instance arguments in the wild
 
-MIL 7.3 builds the **Gaussian integers** `ℤ[i]`: the complex numbers `a + bi` with `a`
-and `b` integers. As a structure, a Gaussian integer is just its two integer parts:
+*Sam states a fact about `ZMod p`, the integers modulo a prime `p`, and Lean refuses it.
+Sam did assume that `p` is prime. Noor: Lean has to *find* that assumption, and it only
+looks in one place.*
 
 ```lean
-structure GaussInt where
-  re : ℤ
-  im : ℤ
+statement samDiv (p : ℕ) (hp : p.Prime) (a b : ZMod p) (hb : b ≠ 0) : a / b * b = a
+-- failed to synthesize instance of type class
+--   HDiv (ZMod p) (ZMod p) ?m
 ```
 
-so `⟨3, 4⟩` is `3 + 4i`, and `z.re`, `z.im` are the parts of `z`.
+## How Lean finds instances
 
-## Operations
+When a term needs a class, here `HDiv` for `/`, Lean runs **instance search**: it tries the
+declared instances, and the ones they lead to through `extends` (a `Field` gives a
+`CommRing`, which gives a `Ring`, …), until one fits. Two ways to ask Lean directly:
 
-The operations come from the rules of complex numbers, with `i² = -1`:
+```lean
+#synth Field ℚ                         -- prints the instance it finds: Rat.instField
+example : Field ℚ := inferInstance      -- compiles exactly when the search succeeds
+```
 
-* `(a + bi) + (c + di) = (a + c) + (b + d)i`
-* `(a + bi)(c + di) = (ac - bd) + (ad + bc)i`
-* the conjugate of `a + bi` is `a - bi`
-* the norm of `a + bi` is `a² + b²`
+The search looks only at instances and at the instance arguments `[…]` in scope. It never
+looks at ordinary hypotheses like `hp`, and it doesn't prove theorems.
 
-The trap is multiplication: it is **not** coordinate by coordinate. `i · i` must be
-`-1`, but multiplying coordinates would give `0 · 0 + (1 · 1)i = i`.
+## Hypotheses as instances: `Fact`
 
-## Sums of two squares
+`ZMod n` is a commutative ring for every `n`, but a field only when `n` is prime. Mathlib
+declares that instance with an instance argument:
 
-The norm is multiplicative: `N(zw) = N(z) N(w)`. Written out, this is Brahmagupta's
-identity, which shows that a product of sums of two squares is again a sum of two
-squares. For instance `5 = 2² + 1²` and `13 = 3² + 2²`, so multiplying a Gaussian
-integer of norm 5 by one of norm 13, or by its conjugate, writes `65` as a sum of two
-squares, in two *different* ways.
+```lean
+instance ZMod.instField (p : ℕ) [Fact p.Prime] : Field (ZMod p)
+```
+
+`Fact P` is a class with a single field, a proof of the proposition `P`. Wrapping a
+hypothesis in `Fact` turns it into something instance search can see. So a statement about
+the field `ZMod p` takes `[Fact p.Prime]` where a paper says "let `p` be prime". This is how
+Mathlib's own lemmas read:
+
+```lean
+ZMod.pow_card : ∀ {p : ℕ} [Fact (Nat.Prime p)] (x : ZMod p), x ^ p = x
+```
 
 ## Your task
 
-Write the structure (fields `re` then `im`), the four operations, and two Gaussian
-integers of norm 5 and 13. Each operation lives in the namespace `GaussInt`, so you
-can write `z.mul w` and `w.conj`.
+1. `divMul`: for a prime `p` and `a, b ∈ ZMod p` with `b ≠ 0`, `(a / b) · b = a`.
+2. `fermat`, Fermat's little theorem in `ZMod p`: for a prime `p`, every nonzero `a ∈ ZMod p`
+   has `a^(p−1) = 1`.
+3. For each snippet in the questions, does instance search succeed? Predict first, then
+   check in the editor with `example : … := inferInstance`.
+
+:::more `Fact p.Prime`
+`Fact P` is declared `class Fact (p : Prop) : Prop` with one field, `out : p`. In a
+statement, write `[Fact p.Prime]`. In a proof that only has `hp : p.Prime`, the line
+`haveI := Fact.mk hp` puts the instance in scope. A few instances exist outright:
+`Nat.fact_prime_two` and `Nat.fact_prime_three`, so `Field (ZMod 2)` needs nothing.
+:::
+
+:::more Asking Lean
+`#synth C` prints the instance Lean finds for the class `C`, or fails with the same
+`failed to synthesize` error as your code. `inferInstance` is the term "whatever instance
+search finds", and `inferInstanceAs C` does the same at a given type. To watch the search
+step by step, put `set_option trace.Meta.synthInstance true in` before a command.
+:::
+
+:::more Search details
+Some class arguments are *out-params*: Lean computes them instead of matching them. In
+`HDiv α β γ` the result type `γ` is one, which is why the error above shows `?m`.
+*Default instances* settle a type when nothing else does: a bare numeral `2` becomes a
+natural number because `instOfNatNat` is a default instance for `OfNat`.
+:::
 -/
 import Mathlib.Tactic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Complex.Basic
 
 namespace L30
 
--- a Gaussian integer a + b·i: the integer fields `re` and `im`, in this order
-structure GaussInt where
-  -- your fields here
+-- for a prime p and a, b ∈ ZMod p with b ≠ 0: (a / b) * b = a
+statement divMul : sorry
 
-def GaussInt.add (z w : GaussInt) : GaussInt := sorry
+-- Fermat's little theorem in ZMod p
+statement fermat : sorry
 
--- (a + bi)(c + di) = (ac - bd) + (ad + bc)i
-def GaussInt.mul (z w : GaussInt) : GaussInt := sorry
-
--- the conjugate a - bi
-def GaussInt.conj (z : GaussInt) : GaussInt := sorry
-
--- the norm a² + b²
-def GaussInt.norm (z : GaussInt) : ℤ := sorry
-
--- a Gaussian integer of norm 5, and one of norm 13
-def z5 : GaussInt := sorry
-def w13 : GaussInt := sorry
+-- Question 1: Field (ZMod 7)
+def q1 : Bool := sorry
+-- Question 2: Field ℤ
+def q2 : Bool := sorry
+-- Question 3: LinearOrder ℂ
+def q3 : Bool := sorry
+-- Question 4: Inv ℕ
+def q4 : Bool := sorry
+-- Question 5: Fintype (Fin 3 → Bool)
+def q5 : Bool := sorry
+-- Question 6: DecidableEq ℝ
+def q6 : Bool := sorry
 
 end L30

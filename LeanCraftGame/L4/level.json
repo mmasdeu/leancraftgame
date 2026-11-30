@@ -1,31 +1,57 @@
 {
-  "world": "Basics",
-  "title": "Anatomy of a theorem",
+  "slug": "error-messages",
+  "world": "First Contact",
+  "title": "Reading error messages",
   "skill": "reading",
-  "exercise": "Read",
-  "mil": "§2.3–2.4",
+  "exercise": "Repair",
   "public": "all",
   "hintsAfter": 1,
   "questions": [
-    {"answer": "q1", "text": "How many **explicit** arguments does `mul_le_mul` take?", "choices": ["4", "8", "10", "2"]},
-    {"answer": "q2", "text": "What is the conclusion of `mul_le_mul`?", "choices": ["`a ≤ b`", "`a * c ≤ b * d`", "`0 ≤ b`", "`Preorder α`"]},
-    {"answer": "q3", "text": "In `add_pow_two`, the arguments `a` and `b` are…", "choices": ["explicit: you write `add_pow_two x y`", "implicit: Lean infers them", "instance arguments: Lean finds them in the library"]},
-    {"answer": "q4", "text": "In `add_pow_two`, what is `[CommSemiring α]`?", "choices": ["a hypothesis you must prove when you use the theorem", "the conclusion", "an instance argument: Lean finds by itself that `α` has `+` and `*` with the usual laws"]},
-    {"answer": "q5", "text": "True or false: `pow_le_pow_left₀` says that for all real numbers `a ≤ b` implies `a ^ n ≤ b ^ n`."},
-    {"answer": "q6", "text": "You have `h : (2 : ℝ) ≤ 3`. Which of these is a correct use of `pow_le_pow_left₀`, giving `2 ^ 5 ≤ 3 ^ 5`?", "choices": ["`pow_le_pow_left₀ h 5`", "`pow_le_pow_left₀ (by norm_num) h 5`", "`pow_le_pow_left₀ 2 3 h 5`"]},
-    {"answer": "q7", "text": "With `hc : (0 : ℝ) < 3`, what does `le_div_iff₀ hc` say about reals `a` and `b`?", "choices": ["`a ≤ b / 3 ↔ a * 3 ≤ b`", "`a ≤ b / 3`", "`0 < 3`"]}
+    {"answer": "q1", "text": "Snippet A: what is the right repair?", "choices": [
+      "write `(x + 1 : ℕ)`, so that Lean converts the sum",
+      "write `1 + x`: Lean takes the type from the first term",
+      "decide what `g` should mean: make the result type `ℝ`, or round down with `⌊x + 1⌋₊`",
+      "mark `g` as `noncomputable`"]},
+    {"answer": "q2", "text": "Snippet B: what is wrong?", "choices": [
+      "an import is missing",
+      "`p` must be declared prime before `hp` can mention it",
+      "the name: Mathlib calls it `Nat.Prime`",
+      "the brackets: write `Nat.prime(p)`"]},
+    {"answer": "q3", "text": "Snippet C: what is wrong?", "choices": [
+      "`f` takes one argument and was given two",
+      "`x y` applies `x` to `y`; the product is `x * y`",
+      "`f` must be written with `fun`",
+      "`=` cannot compare two values of `f`"]},
+    {"answer": "q4", "text": "Snippet D: what is the repair?", "choices": [
+      "none: Lean has no empty list",
+      "mark `noRoots` as `noncomputable`",
+      "write `∅` instead of `[]`",
+      "say what the list holds: `def noRoots : List ℝ := []`"]},
+    {"answer": "q5", "text": "Snippet E compiles. What does the hypothesis `hε` assume?", "choices": [
+      "`0 < ε`: Lean reads the typo `ε'` as `ε`",
+      "`0 < ε'` for a new real number `ε'`",
+      "`0 < ε'` for a new natural number `ε'`, and nothing about `ε`",
+      "nothing: Lean drops a hypothesis it can't read"]},
+    {"answer": "q6", "text": "True or false: snippet F fails with a type mismatch, because `n` is a natural number and `x` a real."}
   ],
   "checks": [
-    {"lean": "#check (L4.q1 : Fin 4)\n#check (L4.q2 : Fin 4)\n#check (L4.q3 : Fin 3)\n#check (L4.q4 : Fin 3)\n#check (L4.q5 : Bool)\n#check (L4.q6 : Fin 3)\n#check (L4.q7 : Fin 3)",
-     "message": "Keep the seven answer lines, and only change the value after `:=`."}
+    {
+      "lean": "#check (L4.q1 : Fin 4)\n#check (L4.q2 : Fin 4)\n#check (L4.q3 : Fin 4)\n#check (L4.q4 : Fin 4)\n#check (L4.q5 : Fin 4)\n#check (L4.q6 : Bool)",
+      "message": "Keep the six answer lines. Only change the value after `:=`."
+    },
+    {
+      "lean": "#check (L4.recip : ℕ → ℝ)\n#check (L4.fib : ℕ → ℕ)",
+      "message": "`recip` should take a natural number to a real number (`recip : ℕ → ℝ`), and `fib` stays `ℕ → ℕ`."
+    }
   ],
   "hints": [
-    {"match": "Question 1", "hint": "Count the round brackets: `h₁`, `h₂`, `c0`, `b0`."},
-    {"match": "Question 2", "hint": "The conclusion comes after the last colon."},
-    {"match": "Question 3", "hint": "Round brackets mean explicit."},
-    {"match": "Question 4", "hint": "Square brackets are instance arguments: Lean finds them."},
-    {"match": "Question 5", "steps": ["Which hypotheses does `pow_le_pow_left₀` have, besides `a ≤ b`?"], "hint": "It also needs `ha : 0 ≤ a`: `-2 ≤ 1` but `(-2) ^ 2 = 4 > 1`."},
-    {"match": "Question 6", "steps": ["What is the first explicit argument of `pow_le_pow_left₀`?"], "hint": "The first explicit argument is `ha : 0 ≤ a`, a proof that `0 ≤ 2`; `a` and `b` are implicit."},
-    {"match": "Question 7", "hint": "The conclusion of `le_div_iff₀` is an `↔`, with `c` replaced by `3`."}
+    {"match": "Question 1", "hint": "Lean never casts ℝ down to ℕ, with or without an ascription. Someone has to decide how to round, or that the result is real."},
+    {"match": "Question 2", "hint": "`import Mathlib` loads everything, so the name itself is wrong. Mathlib writes properties with a capital: `Nat.Prime p`."},
+    {"match": "Question 3", "hint": "Two names side by side are an application. A product needs `*`."},
+    {"match": "Question 4", "hint": "`[]` could be a list of anything. The hole `?m.3` is the type of its entries."},
+    {"match": "Question 5", "steps": ["`ε'` is not declared, and `autoImplicit` is on. What type makes `0 < ε'` typecheck when nothing else decides?"], "hint": "A new implicit argument `{ε' : ℕ}`: numerals default to ℕ. Try `#check @conv_unique`."},
+    {"match": "Question 6", "hint": "Lean casts `n` up to ℝ: the hypothesis is `↑n = x`."},
+    {"match": "recip", "steps": ["Which type has no `⁻¹`? Which type should the result have?"], "hint": "Give the result type: `def recip (n : ℕ) : ℝ := (n : ℝ)⁻¹`."},
+    {"match": "fib", "steps": ["Which input does no case handle? `Nat.succ Nat.zero` is `1`."], "hint": "Add the case `| 1 => 1`."}
   ]
 }

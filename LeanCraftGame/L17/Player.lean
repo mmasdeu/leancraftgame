@@ -1,57 +1,93 @@
 /-
-# Injective, surjective, inverses
+# Images and preimages
 
-MIL §4.2 defines injectivity, and Mathlib has it under the name `Function.Injective`:
+*Schröder–Bernstein moves sets back and forth along functions. Before that, Noor wants the
+team fluent with the two moves, images and preimages. Sam has a lemma about them too.*
 
-```lean
-def Function.Injective (f : α → β) : Prop := ∀ ⦃a₁ a₂⦄, f a₁ = f a₂ → a₁ = a₂
-```
-
-"If two inputs have the same output, they are the same input." The **order** matters:
-the hypothesis is about outputs, the conclusion about inputs. The converse,
-`a₁ = a₂ → f a₁ = f a₂`, holds for every function and says nothing.
-
-`Function.Surjective f` says that every `b : β` is an output: `∀ b, ∃ a, f a = b`. Here
-too the order of quantifiers matters: `∃ a, ∀ b, f a = b` would say that one input hits
-everything at once.
-
-## Variants in Mathlib
-
-* `Set.InjOn f s`: `f` is injective *on the set* `s`: `∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y`.
-  The squaring map on ℝ is not injective, but it is injective on `{x | 0 ≤ x}`.
-* `Function.LeftInverse g f`: `∀ x, g (f x) = x`. "`g` undoes `f`."
-* `Function.invFun f`: *an* inverse, built by choice. Its type, as `#check` prints it:
+A function `f : α → β` moves sets both ways:
 
 ```lean
-Function.invFun {α : Sort u} {β : Sort v} [Nonempty α] (f : α → β) : β → α
+f '' s      -- the image of s : Set α, a Set β:      {y | ∃ x, x ∈ s ∧ f x = y}
+f ⁻¹' t     -- the preimage of t : Set β, a Set α:   {x | f x ∈ t}
+Set.range f -- the image of everything:               {y | ∃ x, f x = y}
 ```
 
-  For `y` in the range of `f` it returns some `x` with `f x = y`. For `y` outside the
-  range it must still return *something* of type `α`, so `α` must have an element: that
-  is the instance argument `[Nonempty α]`. It is a left inverse of `f` when `f` is injective.
+Type `''` as two apostrophes and `⁻¹'` as `\inv'`. The preimage needs no inverse function:
+it exists for every `f`. For a sequence `u : ℕ → ℝ` (as in {{level:convergence}}),
+`Set.range u` is the set of its terms, so "`u` is bounded above by `a`" can be written
+`Set.range u ⊆ Set.Iic a`, where `Set.Iic a` is `{x | x ≤ a}`.
 
-## Truncated subtraction, again
+## Example
 
-On ℕ, `n - 1` is `0` when `n = 0`. So `fun n => n - 1` sends both `0` and `1` to `0`.
+Take `f n = 2 * n` on ℕ and `M = {m | m % 3 = 0}`, the multiples of 3:
+
+* `f '' M` is the multiples of 6. So `3 ∉ f '' M`.
+* `f ⁻¹' M` is the `n` with `2 n` a multiple of 3: the multiples of 3. So `3 ∈ f ⁻¹' M`.
+
+## Statements about images
+
+The image of a union is the union of the images:
+
+```lean
+statement image_union' {α β : Type*} (f : α → β) (s t : Set α) :
+    f '' (s ∪ t) = f '' s ∪ f '' t
+```
+
+`Type*` means "a type, in any universe". `α` and `β` are implicit (in `{ }`): Lean finds them
+from `f`. For intersections the same claim fails. `f '' (s ∩ t)` can be smaller than
+`f '' s ∩ f '' t`, when a point of `s` and a different point of `t` have the same image.
+
+Sam's lemma, for every `f : ℕ → ℕ` and `s : Set ℕ`:
+
+```lean
+f ⁻¹' (f '' s) = s
+```
+
+The inclusion `s ⊆ f ⁻¹' (f '' s)` always holds. The other one is the question.
 
 ## Your task
 
-1. Write your own `Inj` and `Surj` for functions `ℕ → ℕ`, as above (without using
-   Mathlib's names). The referee tests them on functions such as `n + 1`, `n - 1`, `2 n`.
-2. `pred'`: a left inverse of `fun n => n + 1`.
-3. Answer the questions under the lesson.
+1. `squares`: the perfect squares, as the range of `n ↦ n ^ 2`.
+2. `evensPre`: the even numbers, as the preimage of `{m | m % 4 = 0}` under `n ↦ 2 * n`.
+3. `preimage_inter'`: the preimage of `u ∩ v` under `f : α → β` is the intersection of the
+   preimages.
+4. A counterexample to `f '' (s ∩ t) = f '' s ∩ f '' t` on ℕ: a function `f₀`, sets `s₀`,
+   `t₀`, and a point `y₀` in `f₀ '' s₀` and in `f₀ '' t₀` but not in `f₀ '' (s₀ ∩ t₀)`.
+5. A counterexample to Sam's lemma: `f₁`, `s₁` and a point `x₁` in `f₁ ⁻¹' (f₁ '' s₁)`
+   but not in `s₁`.
+
+:::more Images in Mathlib
+`f '' s` is notation for `Set.image f s`, and `f ⁻¹' t` for `Set.preimage f t`. Finite sets
+(`Finset`, from {{level:finset}} on) have their own `Finset.image f s`, with no `''`
+notation. `Set.range f` equals `f '' Set.univ` (the lemma `Set.image_univ`), but it is its own
+definition, so a proof sometimes has to rewrite one into the other.
+:::
+
+:::more The lemma names
+Mathlib names these facts after their shape: `Set.image_union` (`f '' (s ∪ t) = …`),
+`Set.preimage_inter` (`f ⁻¹' (u ∩ v) = …`), `Set.image_inter_subset` (only `⊆` for
+the image of an intersection), and `Set.preimage_image_eq`, which proves Sam's lemma with
+the extra hypothesis `Function.Injective f`. Write `#check @Set.preimage_image_eq` in your
+own Lean to see its arguments.
+:::
 -/
 namespace L17
 
-def Inj (f : ℕ → ℕ) : Prop := sorry
+def squares : Set ℕ := sorry
 
-def Surj (f : ℕ → ℕ) : Prop := sorry
+def evensPre : Set ℕ := sorry
 
--- a left inverse of `fun n => n + 1`
-def pred' : ℕ → ℕ := sorry
+statement preimage_inter' : sorry
 
-def q1 : Fin 3 := sorry
-def q2 : Bool := sorry
-def q3 : Fin 3 := sorry
+-- the image of an intersection
+def f₀ : ℕ → ℕ := sorry
+def s₀ : Set ℕ := sorry
+def t₀ : Set ℕ := sorry
+def y₀ : ℕ := sorry
+
+-- Sam's lemma `f ⁻¹' (f '' s) = s`
+def f₁ : ℕ → ℕ := sorry
+def s₁ : Set ℕ := sorry
+def x₁ : ℕ := sorry
 
 end L17

@@ -1,25 +1,105 @@
 {
-  "world": "Linear Algebra",
-  "title": "Vector spaces and linear maps",
-  "skill": "constructing examples",
-  "exercise": "Construct",
-  "mil": "§10.1",
+  "slug": "finite-topology",
+  "world": "Analysis and Topology",
+  "title": "Topological spaces",
+  "skill": "writing definitions",
+  "exercise": "Write",
   "predict": [
-    {"test": "shift sends the zero vector to zero", "statement": "`shift v = v + ![1, 0]` sends the zero vector to the zero vector."}
+    {
+      "test": "The identity from Sierpiński space to the discrete space on {0, 1} is continuous",
+      "statement": "The identity map from Sierpiński space to the discrete space on {0, 1} is continuous."
+    },
+    {
+      "test": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is ruled out",
+      "statement": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}."
+    }
   ],
-  "public": ["rot sends ![1, 0] to ![0, 1]", "proj sends ![3, 5] to ![3, 0]", "your u and w: shift (u + w) ≠ shift u + shift w"],
+  "public": [
+    "Sierpiński space satisfies your axioms",
+    "{∅, {0}} on 2 points is ruled out"
+  ],
   "checks": [
-    {"lean": "#check (L39.rot : (Fin 2 → ℚ) → (Fin 2 → ℚ))\n#check (L39.proj : (Fin 2 → ℚ) → (Fin 2 → ℚ))\n#check (L39.u : Fin 2 → ℚ)\n#check (L39.w : Fin 2 → ℚ)",
-     "message": "Keep `rot`, `proj : (Fin 2 → ℚ) → (Fin 2 → ℚ)` and `u`, `w : Fin 2 → ℚ`."}
+    {
+      "lean": "#check fun (T : Family 2) => L39.FinTopology.mk T",
+      "message": "Keep `opens : Family n` as the first field of `FinTopology`; the axioms come after it."
+    },
+    {
+      "lean": "#check (L39.mySierpinski : Family 2)\n#check (@L39.IsCont : {m n : Nat} → Family m → Family n → (Fin m → Fin n) → Prop)\n#check (@L39.IsT2 : {n : Nat} → Family n → Prop)\n#check (L39.p : Fin 2)\n#check (L39.x : Fin 2)\n#check (L39.y : Fin 2)\n#check (L39.f₂ : Fin 2 → Fin 2)\n#check (L39.q1 : Bool)",
+      "message": "Keep the names and types: `mySierpinski : Family 2`, `IsCont (T : Family m) (S : Family n) (f : Fin m → Fin n) : Prop`, `IsT2 (T : Family n) : Prop`, `p x y : Fin 2`, `f₂ : Fin 2 → Fin 2` and `q1 : Bool`."
+    }
   ],
   "hints": [
-    {"match": "rot sends", "steps": ["Where does the quarter turn send the point `(x, y)`? Try `(1, 0)` and `(0, 1)`."],
-     "hint": "`fun v => ![-v 1, v 0]`: `(x, y) ↦ (-y, x)`."},
-    {"match": "proj sends", "steps": ["Which coordinate survives, and what does the other one become?"],
-     "hint": "`fun v => ![v 0, 0]`."},
-    {"match": "additive", "hint": "A linear map is built from the coordinates by sums and constant multiples only: no `+ 1`, no products of coordinates."},
-    {"match": "scalars", "hint": "A linear map is built from the coordinates by sums and constant multiples only: no `+ 1`, no products of coordinates."},
-    {"match": "your u and w", "steps": ["Compute `shift (u + w)` and `shift u + shift w` for `u = w = 0`. How many times is `![1, 0]` added on each side?"],
-     "hint": "Any two vectors work, for instance `u = ![0, 0]` and `w = ![0, 0]`: one side adds `![1, 0]` once, the other twice."}
+    {
+      "match": "{∅, {0}} on 2 points",
+      "steps": [
+        "Which open set must every topology contain, besides ∅?"
+      ],
+      "hint": "Add `univ_mem : Finset.univ ∈ opens`."
+    },
+    {
+      "match": "{∅, {0, 1}, {1, 2}",
+      "steps": [
+        "{0, 1} and {1, 2} are open. Which set built from them is missing?"
+      ],
+      "hint": "Add `inter_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∩ V ∈ opens`."
+    },
+    {
+      "match": "{∅, {0}, {1}, {0, 1, 2}}",
+      "steps": [
+        "{0} and {1} are open. Which set built from them is missing?"
+      ],
+      "hint": "Add `union_mem : ∀ U ∈ opens, ∀ V ∈ opens, U ∪ V ∈ opens`."
+    },
+    {
+      "match": "satisfies your axioms",
+      "hint": "One of your axioms is too strong. A real topology breaks it, and the report names it. Did you ask for complements or for every set to be open?"
+    },
+    {
+      "match": "Sierpiński space is the referee's",
+      "hint": "`{∅, {1}, Finset.univ}`. `{1}` is open, `{0}` is not."
+    },
+    {
+      "match": "continuous",
+      "steps": [
+        "Continuity pulls open sets back. For every `V ∈ S`, which set must be in `T`?"
+      ],
+      "hint": "`∀ V ∈ S, Top.Ref.pre f V ∈ T`. With images (`img f U ∈ S`) you get open maps instead."
+    },
+    {
+      "match": "T2",
+      "steps": [
+        "For every pair `x ≠ y`, you need two open sets: `∃ U ∈ T, ∃ V ∈ T, …`.",
+        "Disjoint, for `Finset`s: `U ∩ V = ∅`."
+      ],
+      "hint": "`∀ x y : Fin n, x ≠ y → ∃ U ∈ T, ∃ V ∈ T, x ∈ U ∧ y ∈ V ∧ U ∩ V = ∅`."
+    },
+    {
+      "match": "x and y are different",
+      "hint": "Sierpiński space has only two points: `x` and `y` must be `0` and `1`."
+    },
+    {
+      "match": "constant sequence",
+      "steps": [
+        "Which point lies in every open set that contains `0`, and in every open set that contains `1`?"
+      ],
+      "hint": "`p = 1`: the open sets containing `0` are only `{0, 1}`, and every open set containing `1` contains `1`."
+    },
+    {
+      "match": "f₂",
+      "steps": [
+        "The image of every Sierpiński-open set is open in `discrete 2`: that is automatic. So Sam accepts every map. Which one is not continuous?"
+      ],
+      "hint": "The identity: `{0}` is open in `discrete 2`, and its preimage `{0}` is not open in Sierpiński space."
+    },
+    {
+      "match": "Question 1",
+      "hint": "Take `f = fun _ => 5` and `x = 0`. Sam's statement then says that the constant 5 tends to 0."
+    }
+  ],
+  "questions": [
+    {
+      "answer": "q1",
+      "text": "Sam writes continuity at a point as `def SamContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 (f x)) (𝓝 x)`. True or false: `SamContAt f x` holds for every constant function `f` and every `x`."
+    }
   ]
 }

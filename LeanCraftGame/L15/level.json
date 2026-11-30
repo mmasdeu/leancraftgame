@@ -1,82 +1,119 @@
 {
-  "world": "Sets and Functions",
-  "title": "Set notation",
-  "skill": "sets",
-  "exercise": "Write",
-  "mil": "§4.1",
-  "public": [
-    "6 ∈ evens",
-    "7 ∈ primes",
-    "12 ∈ multiples 4"
-  ],
-  "predict": [
-    {
-      "test": "4 ∈ multiples 12",
-      "statement": "`4 ∈ {n | 12 ∣ n}`"
-    },
-    {
-      "test": "2 ∈ oddPrimes",
-      "statement": "`2 ∈ primes \\ evens`"
-    }
-  ],
+  "slug": "audit-definitions",
+  "world": "Logic",
+  "title": "Audit: Sam's definitions",
+  "skill": "auditing definitions",
+  "exercise": "Audit",
+  "public": "all",
   "questions": [
     {
       "answer": "q1",
-      "text": "How does `s ∩ (t ∪ u)` read?",
+      "text": "`ConvergesA` (\"`u` converges to `a`\") is",
       "choices": [
-        "the elements that are in `s` and `t`, or in `u`",
-        "the elements of `s` that are in `t` or in `u`",
-        "the elements in all three sets"
+        "too strong",
+        "too weak",
+        "correct"
       ]
     },
     {
       "answer": "q2",
-      "text": "True or false: `⋂ i : ℕ, Set.Ici i` is the empty set."
+      "text": "`ConvergesB` (\"`u` converges to `a`\") is",
+      "choices": [
+        "too strong",
+        "too weak",
+        "correct"
+      ]
+    },
+    {
+      "answer": "q3",
+      "text": "`ConvergesC` (\"`u` converges to `a`\") is",
+      "choices": [
+        "too strong",
+        "too weak",
+        "correct"
+      ]
+    },
+    {
+      "answer": "q4",
+      "text": "`SomePositive` (\"some term of `u` is positive\") is",
+      "choices": [
+        "too strong",
+        "too weak",
+        "correct"
+      ]
+    },
+    {
+      "answer": "q5",
+      "text": "`BoundedAbove` (\"`f` is bounded above\") is",
+      "choices": [
+        "too strong",
+        "too weak",
+        "correct"
+      ]
     }
   ],
   "checks": [
     {
-      "lean": "#check (L15.evens : Set ℕ)\n#check (L15.primes : Set ℕ)\n#check (L15.oddPrimes : Set ℕ)\n#check (L15.multiples : ℕ → Set ℕ)\n#check (L15.fourOrSix : Set ℕ)\n#check (L15.q1 : Fin 3)\n#check (L15.q2 : Bool)",
-      "message": "Keep the names and the types: `evens`, `primes`, `oddPrimes`, `fourOrSix : Set ℕ`, `multiples : ℕ → Set ℕ`, and the answers `q1 : Fin 3`, `q2 : Bool`."
+      "lean": "#check (L15.q1 : Fin 3)\n#check (L15.q2 : Fin 3)\n#check (L15.q3 : Fin 3)\n#check (L15.q4 : Fin 3)\n#check (L15.q5 : Fin 3)\n#check (L15.seqA : ℕ → ℝ)\n#check (L15.limA : ℝ)\n#check (L15.seqB : ℕ → ℝ)\n#check (L15.limB : ℝ)\n#check (L15.seqC : ℕ → ℝ)\n#check (L15.limC : ℝ)\n#check (L15.seqD : ℕ → ℝ)\n#check (L15.funE : ℝ → ℝ)",
+      "message": "Keep the names and types: verdicts `q1` … `q5 : Fin 3`, sequences `ℕ → ℝ`, limits `ℝ`, `funE : ℝ → ℝ`."
     }
   ],
   "hints": [
     {
       "match": "Question 1",
-      "hint": "The brackets are computed first: `t ∪ u`, then the intersection with `s`."
+      "steps": [
+        "What does `ConvergesA` ask for when `ε = 0`, or `ε = -1`?"
+      ],
+      "hint": "With `ε = 0` it needs `|u n - a| < 0`, which never holds: `ConvergesA` rejects every sequence. Too strong."
     },
     {
       "match": "Question 2",
-      "hint": "A number `n` would have to satisfy `i ≤ n` for every `i`, including `i = n + 1`."
-    },
-    {
-      "match": "evens",
-      "hint": "`{n | Even n}`."
-    },
-    {
-      "match": "primes",
-      "hint": "`{n | Nat.Prime n}`."
-    },
-    {
-      "match": "oddPrimes",
       "steps": [
-        "Is `2` prime? Is it odd? Which operation removes the elements of one set from another?"
+        "Is one close term per `ε` enough to converge? Look at `blink`."
       ],
-      "hint": "`primes \\ evens`, or `primes ∩ evensᶜ`."
+      "hint": "`∃ n` asks for a single close term. `blink` has infinitely many terms equal to `0` and doesn't converge. Too weak."
     },
     {
-      "match": "multiples",
+      "match": "Question 3",
       "steps": [
-        "`a ∣ b` reads \"a divides b\". Which of `k` and `n` divides the other?"
+        "Does `≤ ε` in place of `< ε` change anything, when it must hold for every `ε > 0`?",
+        "Is a real threshold `N` any different from the natural number just above it?"
       ],
-      "hint": "`{n | k ∣ n}`: `k` divides `n`."
+      "hint": "Both changes are harmless: `|x| ≤ ε/2 < ε`, and `n ≥ ⌈N⌉` is the same as `n ≥ N` for natural `n`. Correct."
     },
     {
-      "match": "fourOrSix",
+      "match": "Question 4",
       "steps": [
-        "A multiple of 4 *or* of 6: for some k in {4, 6}, or for every k? Which of `⋃` and `⋂` is \"for some\"?"
+        "Which index does `n > 0` leave out?"
       ],
-      "hint": "`⋃ k ∈ ({4, 6} : Set ℕ), multiples k`."
+      "hint": "`u 0` is a term too: a sequence whose only positive term is `u 0` is rejected. Too strong."
+    },
+    {
+      "match": "Question 5",
+      "steps": [
+        "In `∀ x, ∃ M, f x ≤ M`, may `M` depend on `x`?"
+      ],
+      "hint": "`M = f x` works for every `x`, so every function passes. Too weak."
+    },
+    {
+      "match": "ConvergesA,",
+      "hint": "Any convergent sequence: `fun _ ↦ 0` with limit `0`."
+    },
+    {
+      "match": "ConvergesB,",
+      "hint": "`blink`: `fun n ↦ if n % 2 = 0 then 0 else 1`, limit `0`."
+    },
+    {
+      "match": "ConvergesC,",
+      "hint": "If you judged `ConvergesC` wrong, your example has to show it. Compare it with `ConvergesTo` once more."
+    },
+    {
+      "match": "SomePositive,",
+      "hint": "Too strong: a sequence whose only positive term is `u 0`, such as `fun n ↦ if n = 0 then 1 else 0`."
+    },
+    {
+      "match": "BoundedAbove,",
+      "hint": "Too weak: a function that is not bounded above, such as `fun x ↦ x`."
     }
   ]
 }

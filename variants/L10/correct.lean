@@ -1,6 +1,5 @@
 def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a, FnUb f a
-def NotFnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∃ x, f x > a
-def NoUpperBound (f : ℝ → ℝ) : Prop := ∀ a, ∃ x, f x > a
-def NotMonotone (f : ℝ → ℝ) : Prop := ∃ a b, a ≤ b ∧ f a > f b
-def BoundedSeq (u : ℕ → ℕ) : Prop := ∃ M, ∀ n, u n ≤ M
+def MonotoneOn' (f : ℝ → ℝ) (s : Set ℝ) : Prop := ∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b
+def Lipschitz (f : ℝ → ℝ) (K : ℝ) : Prop := ∀ x y, |f x - f y| ≤ K * |x - y|
+def Periodic (f : ℝ → ℝ) : Prop := ∃ p ≠ 0, ∀ x, f (x + p) = f x
+def q1 : Fin 4 := 0

@@ -8,7 +8,7 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 /* Version 3 has its own levels and numbering, and is served from the same site as the earlier
    versions (…/play/, …/v2/ and …/v3/ share the browser's storage), so it keeps its progress
    under its own prefix. */
-const STORE = "leancraftgame.v3.";
+const STORE = "leancraftgame.v3r.";   // v3r: the revised v3 (44 levels); its numbering differs from v3
 const store = {
   get(key, fallback) {
     try { const v = localStorage.getItem(STORE + key); return v === null ? fallback : JSON.parse(v); }
@@ -30,23 +30,44 @@ function inline(s) {
 }
 function markdown(text) {
   const out = [];
-  let para = [], list = [], ordered = false, quote = [], code = null;
+  let para = [], list = [], ordered = false, quote = [], code = null, table = [];
+  const cells = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
   const flush = () => {
+    if (table.length) {
+      const rows = table.filter((r) => !/^\s*\|?\s*:?-{2,}/.test(r)).map(cells);
+      const [head, ...body] = rows;
+      out.push(`<table class="md"><thead><tr>${head.map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead>` +
+        `<tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+    }
     if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`);
     if (list.length) {
       const tag = ordered ? "ol" : "ul";
       out.push(`<${tag}>${list.map((l) => `<li>${inline(l)}</li>`).join("")}</${tag}>`);
     }
     if (quote.length) out.push(`<blockquote>${inline(quote.join(" "))}</blockquote>`);
-    para = []; list = []; quote = [];
+    para = []; list = []; quote = []; table = [];
   };
+  let more = null;          // lines of an open `:::more Title` … `:::` box
   for (const line of text.split("\n")) {
     let m;
+    if (more) {
+      if (/^:::\s*$/.test(line) && !more.code) {
+        out.push(`<details class="more"><summary><span class="more-tag">More info</span> ${inline(more.title)}</summary>` +
+          `<div class="more-body">${markdown(more.lines.join("\n"))}</div></details>`);
+        more = null;
+      } else {
+        if (line.startsWith("```")) more.code = !more.code;
+        more.lines.push(line);
+      }
+      continue;
+    }
+    if (!code && (m = /^:::more\s*(.*)$/.exec(line))) { flush(); more = { title: m[1] || "", lines: [], code: false }; continue; }
     if (line.startsWith("```")) {
       if (code) { out.push(`<pre class="hl">${highlight(code.join("\n"))}</pre>`); code = null; }
       else { flush(); code = []; }
     } else if (code) code.push(line);
     else if (!line.trim()) flush();
+    else if (/^\s*\|.*\|\s*$/.test(line)) { if (!table.length) flush(); table.push(line); }
     else if ((m = /^(#{1,3})\s+(.*)/.exec(line))) { flush(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); }
     else if ((m = /^(?:([*-])|\d+\.)\s+(.*)/.exec(line))) {
       if (para.length || quote.length || (list.length && ordered !== !m[1])) flush();
@@ -157,6 +178,8 @@ const ABBREV = {
   "a": "α", "alpha": "α", "b": "β", "beta": "β", "g": "γ", "gamma": "γ", "d": "δ", "delta": "δ",
   "e": "ε", "epsilon": "ε", "mu": "μ", "pi": "π", "sigma": "σ", "phi": "φ", "G": "Γ",
   "^2": "²", "^3": "³", "u": "↑",
+  "MCN": "𝓝", "nhds": "𝓝", "^f": "ᶠ", "^m": "ᵐ", "^c": "ᶜ", "compl": "ᶜ", "norm": "‖",
+  "quot": "⧸", "sup": "⊔", "inf": "⊓", "sqrt": "√", "nabla": "∇",
 };
 for (let i = 0; i <= 9; i++) ABBREV["_" + i] = "₀₁₂₃₄₅₆₇₈₉"[i];
 const NAMES = Object.keys(ABBREV);
@@ -164,6 +187,7 @@ const NAMES = Object.keys(ABBREV);
 const src = $("src"), hl = $("hl"), gutter = $("gutter"), marks = $("marks");
 let expanding = false;
 let diagnostics = [];
+let readOpen = false;        // the "What Lean read" box stays open across runs once opened
 
 const TOKEN = /(\/-[\s\S]*?(?:-\/|$)|--[^\n]*)|("(?:[^"\\\n]|\\.)*"?)|\b(sorry)\b|\b(def|structure|namespace|end|where|fun|theorem|lemma|abbrev|open|by|if|then|else|let|match|with|instance|class|example|deriving|import|variable|section|noncomputable)\b|\b(Prop|Type|Nat|Int|Bool|Fin|True|False)\b|([∀∃λ→↔∧∨¬≤≥≠⟨⟩×∣∘∈∉⊆∅↑ℕℤℚℝ])|(\b\d+\b)/g;
 const CLASSES = [null, "com", "str", "sorry", "kw", "ty", "sym", "num"];
@@ -186,7 +210,7 @@ function render() {
   const sev = {};
   for (const d of diagnostics)
     for (let l = d.line; l <= Math.max(d.line, d.endLine); l++)
-      if (sev[l] !== "err") sev[l] = d.severity === "error" ? "err" : "warn";
+      if (sev[l] !== "err") sev[l] = d.severity === "error" ? "err" : d.severity === "warning" ? "warn" : sev[l] || "info";
   gutter.innerHTML = Array.from({ length: n }, (_, i) =>
     sev[i + 1] ? `<span class="${sev[i + 1]}">${i + 1}</span>` : String(i + 1)).join("\n");
   marks.innerHTML = Object.entries(sev).filter(([l]) => l <= n).map(([l, s]) =>
@@ -312,14 +336,34 @@ function currentAnswer(q) {
   return v === "true" ? true : v === "false" ? false : null;
 }
 
+/* Reading questions are graded here, without Lean: the level carries each key as a hash
+   (answer_hash in web/server.py), and the player's answer is hashed the same way. */
+function answerHash(answer, value) {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(`${level.namespace}.${answer}=${value}`))
+    h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/* The local verdict of a question's test: a result, or a problem (a string) when unanswered. */
+function gradeQuestion(q) {
+  if (!answerLine(q.answer).exec(src.value))
+    return `The line \`def ${q.answer} …\` is missing. Press Reset to get it back.`;
+  const a = currentAnswer(q);
+  if (a === null) return `Question \`${q.answer}\` has no answer yet.`;
+  return answerHash(q.answer, String(a)) === q.key
+    ? { status: "pass", detail: "", seconds: 0 }
+    : { status: "fail", detail: "Not the right answer. Read the question and the lesson again.", seconds: 0 };
+}
+
 function renderQuestions() {
   const qs = level.questions || [];
   if (!qs.length) return;
   const box = document.createElement("section");
   box.className = "questions";
   box.id = "questions";
-  box.innerHTML = `<h2>Questions</h2><p class="muted">Your choices are written into the code on the right
-    (the lines <code>def ${esc(qs[0].answer)} …</code>); <b>Run tests</b> checks them.</p><ol>${qs.map((q, i) => {
+  box.innerHTML = `<h2>Questions</h2><p class="muted">Click an answer and it's written into the code on the right
+    (<code>def ${esc(qs[0].answer)} …</code>). <b>Run tests</b> checks your answers.</p><ol>${qs.map((q, i) => {
     const opts = q.choices ? q.choices.map((c, k) => [k, c]) : [[true, "true"], [false, "false"]];
     return `<li data-q="${i}"><div class="q-text">${markdown(q.text)}</div><div class="q-opts">${opts.map(([v, label]) =>
       `<button type="button" class="q-opt" data-v="${v}"><span class="q-key">${q.choices ? `(${v})` : ""}</span> ${inline(label)}</button>`).join("")}</div></li>`;
@@ -328,7 +372,7 @@ function renderQuestions() {
   box.querySelectorAll(".q-opt").forEach((b) => b.onclick = () => {
     const q = qs[+b.closest("li").dataset.q];
     const m = answerLine(q.answer).exec(src.value);
-    if (!m) { alert(`The line \`def ${q.answer} …\` is missing from your code: press Reset to get it back.`); return; }
+    if (!m) { alert(`The line \`def ${q.answer} …\` is missing. Press Reset to get it back.`); return; }
     const start = m.index + m[1].length;
     src.value = src.value.slice(0, start) + " " + b.dataset.v + src.value.slice(m.index + m[0].length);
     codeChanged();
@@ -485,16 +529,15 @@ async function openLevel(id) {
   renderTabs();
   // the kind of exercise (level.json "exercise"), as a tag above the lesson
   const EXERCISE_TIPS = {
-    Write: "Write a definition or a statement from a mathematical description.",
-    Read: "Read Lean code and say what it means: answer the questions.",
-    Construct: "Build an example: a witness, a function, a set, a structure.",
-    Refute: "A claim or a colleague's definition is wrong: give the counterexample.",
-    Repair: "A colleague's definition or statement is wrong: fix it.",
-    Audit: "Check whether a formal statement says what it claims to say.",
+    Write: "Write a definition or a statement.",
+    Read: "Read some Lean and answer questions about it.",
+    Construct: "Build an example.",
+    Refute: "Something is wrong. Find the counterexample.",
+    Repair: "Sam's code is wrong. Fix it.",
+    Audit: "Check whether a statement says what it claims.",
   };
   const tag = level.exercise ? `<p class="exercise-tag" title="${esc(EXERCISE_TIPS[level.exercise] || "")}">${esc(level.exercise)}</p>` : "";
-  const mil = level.mil ? `<p class="mil-ref">Follows <i>Mathematics in Lean</i>, ${esc(level.mil)}</p>` : "";
-  $("intro").innerHTML = tag + mil + markdown(level.intro);
+  $("intro").innerHTML = tag + markdown(level.intro);
   renderQuestions();
   src.value = store.get(`draft.${id}`, level.template);
   diagnostics = [];
@@ -507,7 +550,7 @@ async function openLevel(id) {
 
 $("reset").onclick = () => {
   if (!level) return;
-  if (src.value !== level.template && !confirm("Discard your changes and restore the original file?")) return;
+  if (src.value !== level.template && !confirm("Throw away your changes and start over?")) return;
   src.value = level.template;
   codeChanged();
 };
@@ -590,9 +633,8 @@ function renderPredict() {
   }).join("");
   const ready = probes().every((q) => q.test in draftPredictions);
   box.innerHTML = `<h3>Before you run: predict</h3>
-    <p class="muted">For each statement, what should the answer be, if the definitions mean what the
-      lesson says? Your answers lock in when you confirm them, and the referee then checks your
-      definitions on exactly these statements, among others.</p>
+    <p class="muted">If the definitions mean what the lesson says, is each statement true or false?
+      Once you lock in, you can't change your answers. The referee will test these statements too.</p>
     <ol class="probes">${rows}</ol>
     <div class="predict-buttons"><button class="quiet" id="predict-skip">Skip (no ★ for predictions)</button>
       <button class="primary" id="predict-lock"${ready ? "" : " disabled"}>Lock in my predictions</button></div>`;
@@ -613,8 +655,8 @@ function afterPredict() {
     return p[q.test] !== expectedTrue(t.kind);
   }).length : 0;
   updateSummary(p === "skipped" ? "" : wrong
-    ? `${wrong === 1 ? "One prediction was" : `${wrong} predictions were`} wrong: see ✗ below. Re-read the lesson before you write your definition.`
-    : "All your predictions are right. Now make your definition agree with them.");
+    ? `${wrong === 1 ? "One prediction was" : `${wrong} predictions were`} wrong (see ✗ below). Reread the lesson before you write your definition.`
+    : "All your predictions are right. Now make your definition agree.");
 }
 
 /* Hints: the tiers of the first hint that matches the test, and how many are unlocked. */
@@ -633,11 +675,11 @@ function hintHtml(t) {
   if (k === 0) {
     const more = hintsAfter() - failedRuns();
     return `<div class="hint-locked">🔒 A hint unlocks after ${more === 1 ? "one more failed run" : `${more} more failed runs`}.
-      Until then: which input would show what is wrong?</div>`;
+      Meanwhile, which input would show the problem?</div>`;
   }
   const label = tiers.length > 1 ? `Hint (${k} of ${tiers.length})` : "Hint";
   const items = tiers.slice(0, k).map((h) => `<li>${inline(h)}</li>`).join("");
-  const more = k < tiers.length ? '<p class="muted">The next step of this hint unlocks after your next failed run.</p>' : "";
+  const more = k < tiers.length ? '<p class="muted">The next step unlocks after your next failed run.</p>' : "";
   return `<details data-name="${esc(t.name)}"${openHints.has(t.name) ? " open" : ""}><summary>${label}</summary>
     <ol class="hint-steps">${items}</ol>${more}</details>`;
 }
@@ -675,6 +717,9 @@ const KIND = {
   expect_caught: "must be caught", expect_equiv: "must say the same", expect_type: "must typecheck",
   expect_choice: "your answer",
 };
+/* Tests that check that something does NOT hold: the label states the claim, the tag says
+   which way it must go, so that "✅ x ↦ x² is monotone" is not read as a claim that holds. */
+const NEG = { expect_false: "false:", expect_not_model: "ruled out:", expect_caught: "caught:" };
 const ICON = { pass: "✅", fail: "❌", unknown: "❓", error: "⚠️" };
 let tests = [], ticker = null, controller = null;
 let setupReady = true;     // false while the app is still installing Lean and Mathlib
@@ -723,7 +768,7 @@ function renderTests() {
       ${p.right ? "✓" : `✗: the intended answer is <b>${p.said ? no : yes}</b>.`}
       ${p.right && v === "fail" ? " You knew the answer; your definition does not say it yet." : ""}</div>`;
     return `<li class="test ${v}">
-      <div class="row"><span class="icon" title="${title}">${icon}</span><span class="name">${nameToHtml(t.name)}</span>
+      <div class="row"><span class="icon" title="${title}">${icon}</span><span class="name">${NEG[t.kind] ? `<span class="neg" title="${KIND[t.kind]}">${NEG[t.kind]}</span> ` : ""}${nameToHtml(t.name)}</span>
         <span class="kind">${KIND[t.kind] || ""}</span><span class="time">${time}</span>
         <button class="run1" data-id="${t.id}" title="Run only this test on the current code"${busy ? " disabled" : ""}>▶</button></div>
       ${said || ""}
@@ -741,9 +786,8 @@ function renderTests() {
 }
 
 /* Shown under a ❓ instead of a hint: hints are written for a test that failed. */
-const UNSETTLED = `<div class="hint-locked">❓ is not a verdict against your definition: the referee could
-  neither prove nor refute this one in time. If the other tests pass, try a simpler way of writing
-  your definition or your example (the referee is a small search, not a mathematician).</div>`;
+const UNSETTLED = `<div class="hint-locked">❓ doesn't count against you. The referee couldn't decide this one in
+  time. If everything else passes, try writing your definition or example more simply.</div>`;
 
 /* One row standing for the tests that are still hidden. */
 function hiddenRow(hidden) {
@@ -755,7 +799,7 @@ function hiddenRow(hidden) {
   return `<li class="test hidden-tests"><div class="row"><span class="icon">🔒</span>
     <span class="name">${hidden.length === 1 ? "1 hidden test" : `${hidden.length} hidden tests`}</span>
     <span class="kind">${parts.join(" · ")}</span></div>
-    <div class="detail">A hidden test shows up when it fails. Do not wait for it: which inputs could break your definition?</div></li>`;
+    <div class="detail">Hidden tests show up when they fail. Which inputs could break your definition?</div></li>`;
 }
 
 /* The summary box, from the results that hold for the current code. */
@@ -775,18 +819,17 @@ function updateSummary(note = "") {
     renderTabs();
     if (wasHidden) renderTests();          // a cleared level shows every test
     const next = levels[levels.findIndex((l) => l.id === level.id) + 1];
-    setSummary("cleared", `🏆 <b>Level cleared!</b> Every test passed on this code.${line}${starsLine()}` +
-      (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "You have cleared the last level."));
+    setSummary("cleared", `🏆 <b>Level cleared.</b> Every test passed.${line}${starsLine()}` +
+      (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "That was the last level. Well done."));
     if (next) $("next").onclick = () => openLevel(next.id);
   } else if (failed) {
-    setSummary("failed", `${pre}🔁 <b>Not yet.</b> Read the ❌ test below: it tells you what your
-      definition gets wrong.${line}`);
+    setSummary("failed", `${pre}🔁 <b>Not yet.</b> The ❌ below shows what's wrong.${line}`);
   } else if (passed || n("unknown")) {
     setSummary("", `${pre}${line}${n("unknown") ? `${n("unknown")} could not be settled. ` : ""}
       Press <b>Run tests</b> to run the rest, or ▶ to run a single test.`);
   } else {
     setSummary("muted", pre + (stale
-      ? "Your code changed since the last run, so the earlier results no longer apply. Press <b>Run tests</b>."
+      ? "Your code changed since the last run. Press <b>Run tests</b> again."
       : "Write your definition, then press <b>Run tests</b>."));
   }
 }
@@ -802,8 +845,14 @@ function showCompile(c) {
   diagnostics = c.diagnostics;
   render();
   $("diagnostics").innerHTML = c.diagnostics.map((d, i) =>
-    `<button class="diag ${d.severity}" data-i="${i}"><span class="where">${d.severity === "error" ? "Error" : "Warning"} on line ${d.line}</span>${esc(d.text)}</button>`).join("") +
-    c.problems.map((p) => `<div class="diag error">${inline(p)}</div>`).join("");
+    `<button class="diag ${d.severity}" data-i="${i}"><span class="where">${{ error: "Error", warning: "Warning" }[d.severity] || "Lean says"} on line ${d.line}</span>${esc(d.text)}</button>`).join("") +
+    c.problems.map((p) => `<div class="diag error">${inline(p)}</div>`).join("") +
+    (c.read && c.read.length ? `<details class="read"${readOpen ? " open" : ""}><summary>What Lean read</summary>
+      <p class="muted">Your declarations as Lean understood them, with every bracket and the type of every
+      numeral shown. Check here where a cast (<code>↑</code>) went, or how an expression was grouped. (A <code>statement</code> shows as a <code>def … : Prop</code>.)</p>
+      ${c.read.map((r) => `<pre class="hl">${highlight(r.text)}</pre>`).join("")}</details>` : "");
+  const rd = $("diagnostics").querySelector("details.read");
+  if (rd) rd.addEventListener("toggle", () => { readOpen = rd.open; });
   for (const b of $("diagnostics").querySelectorAll("button.diag"))
     b.onclick = () => jumpTo(c.diagnostics[Number(b.dataset.i)]);
 }
@@ -813,7 +862,7 @@ function showCompile(c) {
 async function runTests(ids = null) {
   if (!setupReady) return;
   if (predictionsPending()) {
-    updateSummary("<b>Predict first.</b> Lock in your predictions above (or skip them): they cannot be changed once you have seen the referee's verdicts.");
+    updateSummary("<b>Predict first.</b> Lock in your predictions above, or skip them.");
     $("predict").classList.remove("flash");
     void $("predict").offsetWidth;                 // restart the animation
     $("predict").classList.add("flash");
@@ -829,14 +878,15 @@ async function runTests(ids = null) {
   ticker = setInterval(() => tests.some((t) => t.state === "running") && renderTests(), 1000);
   const handle = (event, data) => {
     if (event === "tests") {
-      run = data.map((t) => t.id);
-      for (const i of run) Object.assign(tests[i], { state: "queued", code, detail: "", cached: false });
+      const fresh = data.map((t) => t.id);      // after any questions graded locally
+      run = [...new Set([...run, ...fresh])];
+      for (const i of fresh) Object.assign(tests[i], { state: "queued", code, detail: "", cached: false });
       setSummary("", '<span class="spin"></span> Compiling your code…');
     } else if (event === "compile") {
       showCompile(data);
       if (!data.ok) {
         for (const i of run) Object.assign(tests[i], { state: "waiting", code: undefined });
-        outcome = "Your code does not compile yet, or does not fit the level. Fix the problems shown below the editor.";
+        outcome = "Your code doesn't compile yet, or doesn't fit the level. Fix the problems below the editor.";
       } else progress(run);
     } else if (event === "start") {
       Object.assign(tests[data.id], { state: "running", started: Date.now() });
@@ -848,21 +898,45 @@ async function runTests(ids = null) {
     } else if (event === "skipped") {
       Object.assign(tests[data.id], { state: "skipped", detail: "", code });
     } else if (event === "done") {
-      outcome = data.stopped ? "Stopped at the first failure: the remaining tests were not run." : "";
+      outcome = data.stopped ? "Stopped at the first failure." : "";
     } else if (event === "fatal") {
       outcome = `The server hit an error: ${esc(data.message)}`;
     }
     renderTests();
   };
+  // reading questions: graded at once, without Lean; the rest goes to the referee
+  const byTest = new Map((level.questions || []).filter((q) => q.key).map((q) => [q.test, q]));
+  const wanted = ids ?? tests.map((t) => t.id);
+  const local = wanted.filter((i) => byTest.has(tests[i].name));
+  const rest = wanted.filter((i) => !byTest.has(tests[i].name));
+  const graded = local.map((i) => [i, gradeQuestion(byTest.get(tests[i].name))]);
+  const missing = graded.filter(([, g]) => typeof g === "string").map(([, g]) => g);
+  let remote = rest;
+  if (missing.length) {
+    handle("tests", local.map((id) => ({ id })));
+    handle("compile", { ok: false, diagnostics: [], problems: missing });
+    remote = [];
+  } else if (local.length) {
+    handle("tests", local.map((id) => ({ id })));
+    for (const [id, g] of graded) handle("result", { id, ...g });
+    const failed = graded.some(([, g]) => g.status === "fail");
+    if (ids === null && failed && rest.length) {
+      for (const id of rest) handle("skipped", { id });
+      outcome = "Stopped at the first failure.";
+      remote = [];
+    } else if (!rest.length) outcome = "";
+  }
   try {
-    if (ONLINE) {
+    if (!remote.length) {
+      /* nothing for Lean to do */
+    } else if (ONLINE) {
       const full = hosted.levels.find((l) => l.id === level.id);
-      await LiveRunner.run({ level: full, prelude: hosted.prelude, code, ids, stopOnFail: ids === null }, handle, ctl.signal);
+      await LiveRunner.run({ level: full, prelude: hosted.prelude, code, ids: remote, stopOnFail: ids === null }, handle, ctl.signal);
     } else {
       const res = await fetch(`/api/levels/${level.id}/run`, {
         method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, tests: ids, stopOnFail: ids === null }),
+        body: JSON.stringify({ code, tests: remote, stopOnFail: ids === null }),
       });
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "";
@@ -885,7 +959,7 @@ async function runTests(ids = null) {
       : `Lost contact with the server (${esc(String(err))}). Is <code>web/server.py</code> still running?`;
   }
   if (controller !== ctl) return;           // superseded or stopped
-  if (outcome === null) outcome = "The run ended unexpectedly. Check the server's terminal.";
+  if (outcome === null) outcome = "The run stopped unexpectedly. Check the server's terminal.";
   if (failedThisRun) {
     const before = tiersUnlocked();
     store.set(levelKey("failedRuns"), failedRuns() + 1);
@@ -943,6 +1017,13 @@ const SYMBOLS = [
   ["α", ["\\a", "\\alpha"], "a type variable", ""],
   ["ε", ["\\e", "\\epsilon"], "epsilon", ""],
   ["₀ ₁ ₂", ["\\_0", "\\_1", "\\_2"], "subscripts, as in Group₂", ""],
+  ["‖", ["\\norm"], "norm, as in ‖x‖", ""],
+  ["√", ["\\sqrt"], "square root", "Real.sqrt x"],
+  ["ᶜ", ["\\^c", "\\compl"], "complement, as in sᶜ", ""],
+  ["⊔", ["\\sup"], "join (sup)", ""],
+  ["⧸", ["\\quot"], "quotient, as in R ⧸ I", ""],
+  ["𝓝", ["\\MCN", "\\nhds"], "neighbourhood filter, as in 𝓝 x", "nhds x"],
+  ["ᶠ", ["\\^f"], "as in ∀ᶠ (eventually) and ∃ᶠ (frequently)", "Filter.Eventually"],
 ];
 const PRIMARY = {};
 for (const [sym, keys] of SYMBOLS) if (sym.length === 1) PRIMARY[sym] = keys[0];

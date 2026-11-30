@@ -1,4 +1,5 @@
 def divs (n : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (· ∣ n)
-def squaresUpTo (n : ℕ) : Finset ℕ := (Finset.Icc 0 n).image (fun i => i * i)
-def subsetsOfSize (s : Finset ℕ) (k : ℕ) : Finset (Finset ℕ) := Finset.powersetCard k s
-def numFns : ℕ := 2 ^ 3
+statement five_primes : ((Finset.Icc 1 11).filter (fun p => p.Prime)).card = 5
+def q1 : Bool := true
+def q2 : Fin 4 := 1
+def q3 : Fin 4 := 2

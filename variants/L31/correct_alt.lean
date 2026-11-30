@@ -1,14 +1,6 @@
-structure GaussInt where
-  re : ℤ
-  im : ℤ
-
-structure Point where
-  x : ℚ
-  y : ℚ
-  z : ℚ
-
-def gz : GaussInt := ⟨1, 2⟩
-def gw : GaussInt := ⟨3, -1⟩
-def pa : Point := ⟨0, 0, 0⟩
-def pb : Point := ⟨1, 1, 1⟩
-def badT : ℚ := -1
+def IsMonoidHom {M N : Type} [Monoid M] [Monoid N] (f : M → N) : Prop :=
+  (∀ x y : M, f (x * y) = f x * f y) ∧ f 1 = 1
+statement comp_mul {M N P : Type*} [Monoid M] [Monoid N] [Monoid P] (f : M →* N) (g : N →* P) :
+    ∀ x y : M, (g.comp f) (x * y) = (g.comp f) x * (g.comp f) y
+def q1 : Bool := true
+def q2 : Fin 4 := 1

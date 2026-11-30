@@ -1,23 +1,32 @@
 {
+  "slug": "forall",
   "world": "Logic",
-  "title": "¬ and the order of quantifiers",
+  "title": "∀ and →",
   "skill": "writing definitions",
   "exercise": "Write",
-  "mil": "§3.3",
   "predict": [
-    {"test": "the sequence 0, 1, 2, 3, … is bounded", "statement": "Written as `∀ n, ∃ M, u n ≤ M`, the sequence `u n = n` is \"bounded\"."}
+    {"test": "every function is monotone on the empty set", "statement": "Every `f : ℝ → ℝ` is non-decreasing on the empty set `∅`."},
+    {"test": "x ↦ x² is monotone on (-∞, 0]", "statement": "`x ↦ x ^ 2` is non-decreasing on `(-∞, 0]`."}
   ],
-  "public": ["x ↦ x has no upper bound", "the constant sequence 5 is bounded"],
+  "public": ["3 is an upper bound of the constant function 3", "x ↦ 2x is Lipschitz with constant 2", "the constant function 1 is periodic"],
+  "questions": [
+    {"answer": "q1", "text": "Mathlib defines `Monotone f` as `∀ ⦃a b : ℝ⦄, a ≤ b → f a ≤ f b`. You have `h : Monotone f` and `hab : (1 : ℝ) ≤ 2`. Which term has type `f 1 ≤ f 2`?",
+     "choices": ["`h hab`", "`h 1 2 hab`", "`h 1 2`", "none of them: `h` needs its variables written in braces, `h {1} {2} hab`"]}
+  ],
   "checks": [
-    {"lean": "#check (L10.NotFnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.NoUpperBound : (ℝ → ℝ) → Prop)\n#check (L10.NotMonotone : (ℝ → ℝ) → Prop)\n#check (L10.BoundedSeq : (ℕ → ℕ) → Prop)",
-     "message": "Keep the names and the types of the four definitions."}
+    {"lean": "#check (L10.FnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.MonotoneOn' : (ℝ → ℝ) → Set ℝ → Prop)\n#check (L10.Lipschitz : (ℝ → ℝ) → ℝ → Prop)\n#check (L10.Periodic : (ℝ → ℝ) → Prop)\n#check (L10.q1 : Fin 4)",
+     "message": "Keep the names and types: `FnUb : (ℝ → ℝ) → ℝ → Prop`, `MonotoneOn' : (ℝ → ℝ) → Set ℝ → Prop`, `Lipschitz : (ℝ → ℝ) → ℝ → Prop`, `Periodic : (ℝ → ℝ) → Prop`, and the answer `q1 : Fin 4`."}
   ],
   "hints": [
-    {"match": "NotFnUb", "hint": "`∃ x, a < f x`: some value exceeds `a`."},
-    {"match": "NoUpperBound f means", "hint": "`∀ a, ∃ x, a < f x`."},
-    {"match": "no upper bound", "steps": ["Which comes first: the proposed bound `a`, or the point `x` that beats it?"], "hint": "`∀ a, ∃ x, a < f x`: `x` may depend on `a`."},
-    {"match": "not monotone", "steps": ["Push `¬` through `∀ a b, a ≤ b → f a ≤ f b`."], "hint": "`∃ a b, a ≤ b ∧ f b < f a`."},
-    {"match": "means ¬ Monotone", "hint": "`∃ a b, a ≤ b ∧ f b < f a`."},
-    {"match": "bounded", "steps": ["Is it one `M` for all `n`, or an `M` for each `n`?"], "hint": "`∃ M, ∀ n, u n ≤ M`."}
+    {"match": "upper bound of the constant", "steps": ["Is 3 strictly greater than 3?"], "hint": "`∀ x, f x ≤ a`, with `≤`, not `<`."},
+    {"match": "upper bound of x ↦", "hint": "`FnUb f a` is `∀ x, f x ≤ a`."},
+    {"match": "monotone on (-∞, 0]", "steps": ["Which pairs of points does your definition compare? Are both of them required to lie in `s`?"], "hint": "Both points must be in `s`, and the hypothesis `a ≤ b` must be there: `∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "monotone on [0, ∞)", "steps": ["Take `a = -1` and `b = 0`. Is `-1` in `[0, ∞)`? Does your definition still compare `f (-1)` with `f 0`?"], "hint": "`∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "empty set", "steps": ["A statement `∀ a ∈ ∅, …` has nothing to check. Does yours?"], "hint": "Put the membership hypotheses before the conclusion: `∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "Mathlib's MonotoneOn", "hint": "`∀ a ∈ s, ∀ b ∈ s, a ≤ b → f a ≤ f b`."},
+    {"match": "Lipschitz with constant", "steps": ["Lipschitz compares distances. Is `f x - f y` a distance? What about `x - y` when `x < y`?", "When `x = y`, both sides are `0`. Does your inequality allow that?"], "hint": "`∀ x y, |f x - f y| ≤ K * |x - y|`."},
+    {"match": "x ↦ x is periodic", "steps": ["Which number `p` satisfies `x + p = x` for every `x`? Is that a period?"], "hint": "A period must be nonzero: `∃ p ≠ 0, ∀ x, f (x + p) = f x`."},
+    {"match": "is periodic", "hint": "`∃ p ≠ 0, ∀ x, f (x + p) = f x`."},
+    {"match": "Question 1", "hint": "`⦃a b⦄` are implicit: Lean reads `a` and `b` off the type of `hab`."}
   ]
 }

@@ -1,71 +1,88 @@
 /-
-# Reading the hierarchy
+# Groups in Mathlib
 
-In the last level you built a three-class hierarchy. Mathlib's has hundreds of classes,
-and reading it is a daily skill: a lemma states its assumptions as classes, and you must
-know whether your type has them.
+*A new project: the library moves from home-made classes to Mathlib's groups. Noor's first
+job is to state Cauchy's theorem the way Mathlib would, and to learn where Mathlib's
+conventions differ from the textbook's.*
 
-## Classes extend classes
+## The vocabulary
 
-Mathlib declares, roughly:
+* `[Group G]`: `G` is a group, written with `*`, `1` and `x⁻¹`. `[AddGroup A]` is the
+  additive version, with `+`, `0` and `-x`.
+* `H : Subgroup G`: a subgroup, a carrier set with its axioms, as in
+  {{level:subobjects}}. Used as a type, `↥H` (often printed `H`), it holds the elements of
+  `G` that lie in `H`.
+* `orderOf x`: the least `n > 0` with `x ^ n = 1`, and `0` if there is none.
+* `Nat.card α`: the number of elements of the type `α`, and `0` if `α` is infinite.
+* `Equiv.Perm α`: the permutations of `α`, a group under composition. `Equiv.swap a b`
+  exchanges `a` and `b` and fixes the rest. For example `Equiv.swap 0 1` swaps 0 and 1 in
+  `Fin 3 = {0, 1, 2}` and fixes 2: its order is 2. `Equiv.Perm (Fin 3)` is S₃, the
+  symmetries of a triangle. In a product `σ * τ`, one of the two acts first. Lean decides
+  which by `(σ * τ) x = σ (τ x)`.
 
-```lean
-class Ring (R : Type*) extends Semiring R, AddCommGroup R, …
-class CommRing (R : Type*) extends Ring R, CommMonoid R
-class DivisionRing (K : Type*) extends Ring K, DivInvMonoid K, …
-class Field (K : Type*) extends CommRing K, DivisionRing K, …
-```
+## Finiteness is an instance
 
-Every `extends` gives an automatic instance: from `Field ℝ`, Lean finds `CommRing ℝ`,
-`Ring ℝ`, `AddCommGroup ℝ`, `Monoid ℝ`, … So a lemma stated for `[Ring R]` applies to
-ℝ. Order is a *separate* branch of the hierarchy (`LinearOrder`, `IsOrderedRing`):
-being a field says nothing about `≤`, and ℂ is a field with no such order.
+A textbook says "let `G` be a finite group". Lean has two ways to say it, each paired with
+its own counting function:
 
-## Reading a signature
+* `[Finite G]`: a class whose only content is the fact that `G` is finite. It goes with
+  `Nat.card G`.
+* `[Fintype G]`: a class that carries an explicit list of the elements. It goes with
+  `Fintype.card G`, which does not even typecheck without it.
 
-`#check @add_comm` prints
-
-```lean
-@add_comm : ∀ {G : Type u_1} [inst : AddCommMagma G] (a b : G), a + b = b + a
-```
-
-* `{G : Type u_1}`: an implicit type, found from `a` and `b`.
-* `[inst : AddCommMagma G]`: an **instance argument**: "`G` has a commutative
-  addition". You never pass it: Lean searches for it.
-* `(a b : G)`: the explicit arguments. You write `add_comm x y`.
-
-When the search fails, Lean says so: `#check (-3 : ℕ)` gives
-`failed to synthesize Neg ℕ`, because ℕ has no negation. That message means "the type
-does not have this structure", not "you made a typo".
-
-## Spaces
-
-Analysis files open with lines such as
+`Nat.card` typechecks for every type, finite or not, so Lean will not remind you to say
+that `G` is finite. Here is how Mathlib states Lagrange's theorem (`Subgroup.card_subgroup_dvd_card`):
 
 ```lean
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+theorem Subgroup.card_subgroup_dvd_card {α : Type*} [Group α] (s : Subgroup α) :
+    Nat.card s ∣ Nat.card α
 ```
 
-Read it as: `E` is a type of vectors that can be added and have a norm, and the norm
-comes from a real inner product `⟪x, y⟫`. `ℝⁿ` (`EuclideanSpace ℝ (Fin n)`) is one.
+Note the instance binder `[Group α]`, and the coercion in `Nat.card s` (the size of `↥s`).
+
+:::more `Nat.card` against `Fintype.card`
+Older Mathlib code uses `Fintype.card` everywhere. Newer code prefers `Nat.card` with
+`[Finite G]`, because `Finite` is a plain proposition, so no two instances can disagree.
+`Nat.card_eq_fintype_card` converts between them when both make sense. Cauchy's theorem
+exists in both forms, `exists_prime_orderOf_dvd_card` (with `Fintype.card`) and
+`exists_prime_orderOf_dvd_card'` (with `Nat.card`).
+:::
+
+:::more `Fact p.Prime`
+Mathlib's Cauchy takes `[hp : Fact p.Prime]` rather than `(hp : p.Prime)`. `Fact P` is a
+class wrapping a proposition, so that the primality of `p` can be found by instance search
+(it is what makes `ZMod p` a field). When you *state* a theorem, an ordinary hypothesis
+`(hp : p.Prime)` says the same and is easier to use.
+:::
+
+:::more Additive and multiplicative names
+Most group lemmas have an additive twin: `orderOf`/`addOrderOf`, `x ^ n`/`n • x`,
+`Subgroup`/`AddSubgroup`, `mul_comm`/`add_comm`. Mathlib writes the multiplicative one
+and generates the other with the `@[to_additive]` attribute. `ZMod n` is a ring, so as a
+group it is additive: the order of `4` in `ZMod 12` is `addOrderOf (4 : ZMod 12)`, and
+`orderOf` there is about multiplication.
+:::
 
 ## Your task
 
-Answer the questions below the lesson. You can test your guesses in the editor with
-`#check`, or with `example : Field ℚ := inferInstance` (which compiles when Lean finds the
-instance).
+1. `cauchy`: state Cauchy's theorem. *If `G` is a finite group and a prime `p` divides
+   the order of `G`, then `G` has an element of order `p`.* Count with `Nat.card`.
+2. `σ`: a permutation of `{0, 1, 2}` of order 3.
+3. Answer the questions below the lesson.
 -/
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Data.Matrix.Mul
+import Mathlib.GroupTheory.Perm.Cycle.Type
+import Mathlib.Data.ZMod.Basic
 
 namespace L33
 
+statement cauchy : sorry
+
+-- a permutation of {0, 1, 2} of order 3
+def σ : Equiv.Perm (Fin 3) := sorry
+
 def q1 : Fin 4 := sorry
-def q2 : Fin 4 := sorry
+def q2 : Fin 3 := sorry
 def q3 : Bool := sorry
-def q4 : Fin 3 := sorry
-def q5 : Bool := sorry
-def q6 : Fin 4 := sorry
-def q7 : Bool := sorry
+def q4 : Bool := sorry
 
 end L33

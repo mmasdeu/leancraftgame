@@ -1,27 +1,33 @@
 {
-  "world": "Groups and Rings",
-  "title": "Groups in Mathlib",
-  "skill": "writing statements",
+  "slug": "matrices",
+  "world": "Linear Algebra",
+  "title": "Endomorphisms, matrices, dimension",
+  "skill": "reading and writing statements",
   "exercise": "Write",
-  "mil": "§9.1",
   "predict": [
-    {"test": "3 • (4 : ZMod 12) = 0", "statement": "In the additive group `ZMod 12`, `3 • 4 = 0`."},
-    {"test": "Perm (Fin 3) is not commutative: σ * τ ≠ τ * σ", "statement": "A permutation of order 3 and one of order 2 in `Perm (Fin 3)` never commute."}
+    {"test": "rotM ^ 4 is the identity", "statement": "`rotM ^ 4 = 1`, where `1` is the identity matrix."}
   ],
-  "public": ["3 • (4 : ZMod 12) = 0"],
+  "public": ["rotM sends ![1, 0] to ![0, 1]"],
+  "questions": [
+    {"answer": "q1", "text": "For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M 1 0`?",
+     "choices": ["`5`", "`6`", "`7`", "`8`"]},
+    {"answer": "q2", "text": "True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement."},
+    {"answer": "q3", "text": "True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement."},
+    {"answer": "q4", "text": "True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`."}
+  ],
   "checks": [
-    {"lean": "#check (L36.lagrange : Prop)\n#check (L36.cauchy : Prop)\n#check (L36.ord4 : ℕ)\n#check (L36.σ : Equiv.Perm (Fin 3))\n#check (L36.τ : Equiv.Perm (Fin 3))",
-     "message": "Keep the names and the types: `lagrange` and `cauchy` are statements, `ord4 : ℕ`, `σ τ : Equiv.Perm (Fin 3)`."}
+    {"lean": "#check (L36.exists_eig : Prop)\n#check (L36.rotM : Matrix (Fin 2) (Fin 2) ℚ)",
+     "message": "Keep the names and types: `exists_eig` is a statement, `rotM : Matrix (Fin 2) (Fin 2) ℚ`."}
   ],
   "hints": [
-    {"match": "lagrange", "hint": "`statement lagrange {G : Type*} [Group G] (H : Subgroup G) : Nat.card H ∣ Nat.card G` (the bar is `\\mid`)."},
-    {"match": "cauchy", "steps": ["The binders, in order: `{G : Type*}`, `[Group G]`, `[Fintype G]`, `(p : ℕ)`, then the hypotheses `(hp : p.Prime)` and `(hdvd : p ∣ Fintype.card G)`.", "The conclusion is an existence statement: `∃ x : G, orderOf x = p`."],
-     "hint": "`statement cauchy {G : Type*} [Group G] [Fintype G] (p : ℕ) (hp : p.Prime) (hdvd : p ∣ Fintype.card G) : ∃ x : G, orderOf x = p`."},
-    {"match": "ord4", "steps": ["List 4, 8, 12, … modulo 12. When do you first reach 0?"],
-     "hint": "`4 + 4 + 4 = 12 = 0`, so `ord4 := 3`."},
-    {"match": "σ ^ 3", "steps": ["A permutation of order 3 moves all three points in a cycle 0 → 1 → 2 → 0."],
-     "hint": "A product of two different swaps: `Equiv.swap 0 1 * Equiv.swap 1 2`."},
-    {"match": "τ ^ 2", "hint": "A single swap has order 2: `Equiv.swap 0 1`."},
-    {"match": "not commutative", "hint": "With σ of order 3 and τ of order 2 this always holds: check σ and τ first."}
+    {"match": "exists_eig", "steps": ["Start with `{V : Type*} [AddCommGroup V] [Module ℂ V]`. Which two hypotheses on `V` does the theorem need?", "Is the zero space `{0}` a counterexample without one of them? Is an infinite-dimensional space?", "The conclusion: `∃ c : ℂ, f.HasEigenvalue c`, for `(f : Module.End ℂ V)`."],
+     "hint": "`statement exists_eig {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V] (f : Module.End ℂ V) : ∃ c : ℂ, f.HasEigenvalue c`."},
+    {"match": "rotM sends", "steps": ["`rotM.mulVec ![1, 0]` is column 0 of `rotM`. Is that a row or a column of `!![a, b; c, d]`?"],
+     "hint": "The columns are the images `![0, 1]` and `![-1, 0]`: `!![0, -1; 1, 0]`."},
+    {"match": "rotM ^ 4", "hint": "Four quarter turns make a full turn. Check `rotM` first."},
+    {"match": "Question 1", "hint": "Row 1 is the second row, `7 8`; column 0 is its first entry."},
+    {"match": "Question 2", "hint": "In the zero space, is any vector nonzero? Then can any `μ` have a nonzero eigenvector?"},
+    {"match": "Question 3", "hint": "The quarter turn of the real plane: does it fix any line?"},
+    {"match": "Question 4", "hint": "`ℕ → ℝ` is infinite-dimensional. `finrank` is a natural number: which value does Mathlib give it then?"}
   ]
 }

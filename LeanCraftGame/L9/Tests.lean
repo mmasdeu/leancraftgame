@@ -1,31 +1,56 @@
-/- Hidden test battery for Level 9: ∃. -/
+/- Hidden test battery: Junk values and missing hypotheses. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L9.Player
 
-#no_sorry L9.FnHasUb
-#no_sorry L9.FnHasLb
-#no_sorry L9.bound
-#no_sorry L9.root
-#no_sorry L9.TakesBothSigns
-#level_start "∃"
+open L9
 
-#expect_true "x ↦ min x 3 has an upper bound" unfolding L9.FnHasUb L9.FnUb :
-  L9.FnHasUb (fun x => min x 3)
-#expect_false "x ↦ x has an upper bound" unfolding L9.FnHasUb L9.FnUb :
-  L9.FnHasUb (fun x => x)
-#expect_true "x ↦ x² has a lower bound" unfolding L9.FnHasLb :
-  L9.FnHasLb (fun x => x ^ 2)
-#expect_false "x ↦ x has a lower bound" unfolding L9.FnHasLb :
-  L9.FnHasLb (fun x => x)
-#expect_true "bound is an upper bound of x ↦ min x 3" unfolding L9.bound :
-  ∀ x : ℝ, min x 3 ≤ L9.bound
-#expect_true "root² - 4·root + 4 = 0" unfolding L9.root :
-  L9.root ^ 2 - 4 * L9.root + 4 = 0
-#expect_false "some real number is both positive and negative" :
-  ∃ x : ℝ, x > 0 ∧ x < 0
-#expect_true "x ↦ x takes both signs" unfolding L9.TakesBothSigns :
-  L9.TakesBothSigns (fun x => x)
-#expect_false "x ↦ x² + 1 takes both signs" unfolding L9.TakesBothSigns :
-  L9.TakesBothSigns (fun x => x ^ 2 + 1)
+/-- A counterexample to `s1`. -/
+def Breaks1 : Option (ℕ × ℕ) → Prop
+  | some (a, b) => (a - b) ^ 2 ≠ a ^ 2 - 2 * a * b + b ^ 2
+  | none => False
+def Breaks2 : Option (ℝ × ℝ) → Prop
+  | some (x, y) => x / y * y ≠ x
+  | none => False
+/-- `Real.log y ≠ 0` (Mathlib's `Real.log_eq_zero`), in a form the referee can decide. -/
+def LogNonzero (y : ℝ) : Prop := y ≠ 0 ∧ y ≠ 1 ∧ y ≠ -1
+/-- A counterexample to `s4`, in a form the referee can decide (`breaks4_iff` below). -/
+def Breaks4 : Option (ℝ × ℝ) → Prop
+  | some (x, y) => (x = 0 ∧ LogNonzero y) ∨ (y = 0 ∧ LogNonzero x)
+  | none => False
+/-- `Breaks4` says exactly that the pair is a counterexample to `s4`. -/
+theorem breaks4_iff (x y : ℝ) :
+    Breaks4 (some (x, y)) ↔ Real.log (x * y) ≠ Real.log x + Real.log y := by
+  simp only [Breaks4, LogNonzero]
+  by_cases hx : x = 0
+  · subst hx
+    simp only [zero_mul, Real.log_zero, zero_add, ne_eq, eq_comm (a := (0:ℝ)), Real.log_eq_zero]
+    tauto
+  by_cases hy : y = 0
+  · subst hy
+    simp only [mul_zero, Real.log_zero, add_zero, ne_eq, eq_comm (a := (0:ℝ)), Real.log_eq_zero]
+    tauto
+  simp [hx, hy, Real.log_mul hx hy]
+
+#no_sorry c1
+#no_sorry c2
+#no_sorry c3
+#no_sorry c4
+#no_sorry c5
+#no_sorry s2_fixed
+#no_sorry s4_fixed
+#level_start "Junk values and missing hypotheses"
+
+#expect_false "√(-1) · √(-1) = -1" : √(-1 : ℝ) * √(-1) = -1
+#expect_true "s1: your verdict and counterexample" unfolding c1 Breaks1 : Breaks1 c1
+#expect_true "s2: your verdict and counterexample" unfolding c2 Breaks2 : Breaks2 c2
+#expect_true "s3: your verdict" unfolding c3 : c3 = none
+#expect_true "s4: your verdict and counterexample" unfolding c4 Breaks4 LogNonzero : Breaks4 c4
+#expect_true "s5: your verdict" unfolding c5 : c5 = none
+#expect_equiv "Part B: s2, repaired with the weakest hypothesis" :
+  L9.s2_fixed ↔ ∀ x y : ℝ, y ≠ 0 → x / y * y = x
+  using fun x y h => div_mul_cancel₀ x h
+#expect_equiv "Part B: s4, repaired with the weakest hypotheses" :
+  L9.s4_fixed ↔ ∀ x y : ℝ, x ≠ 0 → y ≠ 0 → Real.log (x * y) = Real.log x + Real.log y
+  using fun x y hx hy => Real.log_mul hx hy
 
 #level_report

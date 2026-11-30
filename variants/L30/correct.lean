@@ -1,10 +1,8 @@
-structure GaussInt where
-  re : ℤ
-  im : ℤ
-
-def GaussInt.add (z w : GaussInt) : GaussInt := ⟨z.re + w.re, z.im + w.im⟩
-def GaussInt.mul (z w : GaussInt) : GaussInt := ⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩
-def GaussInt.conj (z : GaussInt) : GaussInt := ⟨z.re, -z.im⟩
-def GaussInt.norm (z : GaussInt) : ℤ := z.re ^ 2 + z.im ^ 2
-def z5 : GaussInt := ⟨2, 1⟩
-def w13 : GaussInt := ⟨3, 2⟩
+statement divMul (p : ℕ) [Fact p.Prime] (a b : ZMod p) (hb : b ≠ 0) : a / b * b = a
+statement fermat (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) : a ^ (p - 1) = 1
+def q1 : Bool := false
+def q2 : Bool := false
+def q3 : Bool := false
+def q4 : Bool := false
+def q5 : Bool := true
+def q6 : Bool := true

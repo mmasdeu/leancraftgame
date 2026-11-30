@@ -1,63 +1,32 @@
 {
-  "world": "Structures",
-  "title": "Gaussian integers",
-  "skill": "structures",
+  "slug": "instances",
+  "world": "Structures and Classes",
+  "title": "Instance arguments in the wild",
+  "skill": "instance search",
   "exercise": "Write",
-  "mil": "§7.3",
-  "predict": [
-    {
-      "test": "i · i = -1",
-      "statement": "`i · i = -1`: so `GaussInt.mul ⟨0, 1⟩ ⟨0, 1⟩` must be `⟨-1, 0⟩`, not `⟨0, 1⟩` as coordinate-by-coordinate multiplication would give"
-    }
-  ],
-  "public": [
-    "(1 + 2i) + (3 - i) = 4 + i",
-    "the norm of 3 + 4i is 25"
+  "public": ["divMul says (a / b) · b = a in the field ZMod p"],
+  "questions": [
+    {"answer": "q1", "text": "True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope)."},
+    {"answer": "q2", "text": "True or false: `example : Field ℤ := inferInstance` compiles."},
+    {"answer": "q3", "text": "True or false: `example : LinearOrder ℂ := inferInstance` compiles."},
+    {"answer": "q4", "text": "True or false: `example : Inv ℕ := inferInstance` compiles."},
+    {"answer": "q5", "text": "True or false: `example : Fintype (Fin 3 → Bool) := inferInstance` compiles."},
+    {"answer": "q6", "text": "True or false: Lean finds an instance `DecidableEq ℝ` (`#synth DecidableEq ℝ` succeeds)."}
   ],
   "checks": [
-    {
-      "lean": "#check (L30.GaussInt.mk : ℤ → ℤ → L30.GaussInt)\n#check (fun z : L30.GaussInt => (z.re, z.im) : L30.GaussInt → ℤ × ℤ)",
-      "message": "`GaussInt` needs exactly two fields, `re : ℤ` and then `im : ℤ`."
-    },
-    {
-      "lean": "#check (L30.GaussInt.add : L30.GaussInt → L30.GaussInt → L30.GaussInt)\n#check (L30.GaussInt.mul : L30.GaussInt → L30.GaussInt → L30.GaussInt)\n#check (L30.GaussInt.conj : L30.GaussInt → L30.GaussInt)\n#check (L30.GaussInt.norm : L30.GaussInt → ℤ)\n#check (L30.z5 : L30.GaussInt)\n#check (L30.w13 : L30.GaussInt)",
-      "message": "Keep the names and types of `add`, `mul`, `conj`, `norm`, `z5` and `w13`."
-    }
+    {"lean": "#check (L30.divMul : Prop)\n#check (L30.fermat : Prop)\n#check (L30.q1 : Bool)\n#check (L30.q2 : Bool)\n#check (L30.q3 : Bool)\n#check (L30.q4 : Bool)\n#check (L30.q5 : Bool)\n#check (L30.q6 : Bool)",
+     "message": "Keep the two statements `divMul` and `fermat`, and the six answer lines."}
   ],
   "hints": [
-    {
-      "match": "+ i",
-      "hint": "`⟨z.re + w.re, z.im + w.im⟩`."
-    },
-    {
-      "match": "i · i",
-      "steps": [
-        "Multiply out `(a + bi)(c + di)` and use `i² = -1`: which terms are real?"
-      ],
-      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
-    },
-    {
-      "match": "-4 + 7i",
-      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
-    },
-    {
-      "match": "conjugate",
-      "hint": "`⟨z.re, -z.im⟩`: only the imaginary part changes sign."
-    },
-    {
-      "match": "norm",
-      "hint": "`z.re ^ 2 + z.im ^ 2`."
-    },
-    {
-      "match": "z5",
-      "steps": [
-        "Which two squares add up to 5? To 13?"
-      ],
-      "hint": "`z5 := ⟨2, 1⟩` (4 + 1) and `w13 := ⟨3, 2⟩` (9 + 4)."
-    },
-    {
-      "match": "65",
-      "hint": "Check `z5` and `w13` first: `⟨2, 1⟩` and `⟨3, 2⟩` give 4 + 7i and 8 - i, so 65 = 4² + 7² = 8² + 1²."
-    }
+    {"match": "divMul", "steps": ["Does your statement compile? If Lean fails to synthesize `HDiv (ZMod p) …`, which assumption does instance search not see?", "What is `a / 0` in a field, in Lean?"],
+     "hint": "`statement divMul (p : ℕ) [Fact p.Prime] (a b : ZMod p) (hb : b ≠ 0) : a / b * b = a`."},
+    {"match": "fermat", "steps": ["What is `0 ^ (p - 1)`? Is the exponent `p` or `p - 1`?", "Which form of the primality assumption do Mathlib's lemmas about `ZMod p` use?"],
+     "hint": "`statement fermat (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) : a ^ (p - 1) = 1`."},
+    {"match": "Question 1", "hint": "The field instance needs `Fact (Nat.Prime 7)`, and instance search doesn't prove that 7 is prime. Mathlib only declares `Fact` instances for 2 and 3."},
+    {"match": "Question 2", "hint": "2 has no inverse in ℤ. ℤ is a commutative ring, not a field."},
+    {"match": "Question 3", "hint": "ℂ has no order compatible with its field structure, and Mathlib declares none as an instance."},
+    {"match": "Question 4", "hint": "ℕ has no inverse operation `⁻¹`, so there is no `Inv ℕ` instance."},
+    {"match": "Question 5", "hint": "Functions between finite types (with decidable equality on the domain) form a finite type: 2³ = 8 elements."},
+    {"match": "Question 6", "hint": "Mathlib declares `Real.decidableEq`, built by classical choice. It exists, but it can't be run: `decide` and `#eval` can't use it."}
   ]
 }

@@ -1,31 +1,34 @@
-/- Hidden test battery for Level 7: Spot the bug: statements. -/
+/- Hidden test battery: Stating theorems from a paper. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L7.Player
 
-open L7
+#no_sorry L7.amgm
+#no_sorry L7.bernoulli
+#no_sorry L7.abs_lt'
+#no_sorry L7.abs_add_lt
+#level_start "Stating theorems from a paper"
 
-#no_sorry a₁
-#no_sorry b₁
-#no_sorry a₂
-#no_sorry b₂
-#no_sorry x₃
-#no_sorry y₃
-#no_sorry sq_le_sq_of_le
-#no_sorry div_mul_cancel_ok
-#level_start "Spot the bug: statements"
-
-#expect_false "In ℕ, (0 - 1)² = 0² - 2·0·1 + 1²" :
-  ((0 : ℕ) - 1) ^ 2 = 0 ^ 2 - 2 * 0 * 1 + 1 ^ 2
-#expect_true "Part A: a₁, b₁ break (a - b)² = a² - 2ab + b² in ℕ" unfolding a₁ b₁ :
-  (a₁ - b₁) ^ 2 ≠ a₁ ^ 2 - 2 * a₁ * b₁ + b₁ ^ 2
-#expect_true "Part A: a₂ ≤ b₂ (the hypothesis holds)" unfolding a₂ b₂ : a₂ ≤ b₂
-#expect_true "Part A: a₂² > b₂² (the conclusion fails)" unfolding a₂ b₂ : b₂ ^ 2 < a₂ ^ 2
-#expect_true "Part A: x₃ / y₃ * y₃ ≠ x₃" unfolding x₃ y₃ : x₃ / y₃ * y₃ ≠ x₃
-#expect_equiv "Part B: sq_le_sq_of_le, repaired" :
-  L7.sq_le_sq_of_le ↔ ∀ a b : ℝ, 0 ≤ a → a ≤ b → a ^ 2 ≤ b ^ 2
-  using fun a b ha hab => pow_le_pow_left₀ ha hab 2
-#expect_equiv "Part B: div_mul_cancel_ok, repaired" :
-  L7.div_mul_cancel_ok ↔ ∀ x y : ℝ, y ≠ 0 → x / y * y = x
-  using fun x y h => div_mul_cancel₀ x h
+#expect_false "√(ab) ≤ (a + b) / 2 for all reals" :
+  ∀ a b : ℝ, √(a * b) ≤ (a + b) / 2
+#expect_equiv "amgm says √(ab) ≤ (a + b) / 2 for nonnegative reals" :
+  L7.amgm ↔ ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → √(a * b) ≤ (a + b) / 2
+  using fun a b ha hb => by
+    rw [show (a + b) / 2 = √(((a + b) / 2) ^ 2) from (Real.sqrt_sq (by linarith)).symm]
+    exact Real.sqrt_le_sqrt (by nlinarith [sq_nonneg (a - b)])
+#expect_equiv "bernoulli says (1 + x)ⁿ ≥ 1 + nx for x ≥ -1 and n ∈ ℕ" :
+  L7.bernoulli ↔ ∀ (x : ℝ) (n : ℕ), -1 ≤ x → 1 + n * x ≤ (1 + x) ^ n
+  using fun x n hx => one_add_mul_le_pow (by linarith) n
+#expect_equiv "abs_lt' says |x| < y ↔ -y < x ∧ x < y" :
+  L7.abs_lt' ↔ ∀ x y : ℝ, |x| < y ↔ -y < x ∧ x < y
+  using fun x y => abs_lt
+#expect_equiv "abs_add_lt says |a + b| < |a| + |b| when ab < 0" :
+  L7.abs_add_lt ↔ ∀ a b : ℝ, a * b < 0 → |a + b| < |a| + |b|
+  using fun a b h => by
+    rcases lt_or_gt_of_ne (show a ≠ 0 by rintro rfl; simp at h) with ha | ha <;>
+    rcases lt_or_gt_of_ne (show b ≠ 0 by rintro rfl; simp at h) with hb | hb
+    · nlinarith
+    · rw [abs_of_neg ha, abs_of_pos hb]; rw [abs_lt]; constructor <;> linarith
+    · rw [abs_of_pos ha, abs_of_neg hb]; rw [abs_lt]; constructor <;> linarith
+    · nlinarith
 
 #level_report

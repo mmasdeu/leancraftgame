@@ -1,23 +1,24 @@
 {
-  "world": "Logic",
-  "title": "∃",
-  "skill": "writing definitions",
-  "exercise": "Write",
-  "mil": "§3.2",
+  "slug": "junk-values",
+  "world": "Statements",
+  "title": "Junk values and missing hypotheses",
+  "skill": "reading",
+  "exercise": "Repair",
+  "public": ["√(-1) · √(-1) = -1"],
   "predict": [
-    {"test": "some real number is both positive and negative", "statement": "`∃ x : ℝ, x > 0 ∧ x < 0`"}
+    {"test": "√(-1) · √(-1) = -1", "statement": "`√(-1) * √(-1) = -1` in ℝ."}
   ],
-  "public": ["bound is an upper bound of x ↦ min x 3", "root² - 4·root + 4 = 0"],
   "checks": [
-    {"lean": "#check (L9.FnHasUb : (ℝ → ℝ) → Prop)\n#check (L9.FnHasLb : (ℝ → ℝ) → Prop)\n#check (L9.bound : ℝ)\n#check (L9.root : ℝ)\n#check (L9.TakesBothSigns : (ℝ → ℝ) → Prop)",
-     "message": "Keep the names and types: `FnHasUb FnHasLb TakesBothSigns : (ℝ → ℝ) → Prop`, `bound root : ℝ`."}
+    {"lean": "#check (L9.c1 : Option (ℕ × ℕ))\n#check (L9.c2 : Option (ℝ × ℝ))\n#check (L9.c3 : Option ℝ)\n#check (L9.c4 : Option (ℝ × ℝ))\n#check (L9.c5 : Option (ℝ × ℝ))",
+     "message": "Keep the names and types of Part A: `c1 : Option (ℕ × ℕ)`, `c3 : Option ℝ`, and `Option (ℝ × ℝ)` for the others."}
   ],
   "hints": [
-    {"match": "has an upper bound", "steps": ["Is it *some* `a` or *every* `a`?"], "hint": "`∃ a, FnUb f a`."},
-    {"match": "has a lower bound", "hint": "`∃ a, ∀ x, a ≤ f x`."},
-    {"match": "bound is", "hint": "Any number at least 3."},
-    {"match": "root", "hint": "`x² - 4x + 4 = (x - 2)²`."},
-    {"match": "x ↦ x takes both signs", "steps": ["Can one `x` be both positive and negative?"], "hint": "`(∃ x, f x > 0) ∧ (∃ x, f x < 0)`: two separate `∃`."},
-    {"match": "x² + 1 takes", "hint": "`(∃ x, f x > 0) ∧ (∃ x, f x < 0)`."}
+    {"match": "s1:", "steps": ["Where does truncated subtraction lose information? Try `a < b`."], "hint": "False: `some (0, 1)`. The left side is `(0 - 1) ^ 2 = 0`, the right side `0 - 0 + 1 = 1`."},
+    {"match": "s2:", "steps": ["Which value of `y` has a junk value in `x / y`?"], "hint": "False: `some (1, 0)`. Then `1 / 0 * 0 = 0`."},
+    {"match": "s3:", "steps": ["The identity holds for `x ≠ 0`. What do both sides give at `x = 0`?"], "hint": "True, thanks to `0⁻¹ = 0`: `none`."},
+    {"match": "s4:", "steps": ["Negative numbers are fine, since `log (-x) = log x`. Which value is left?"], "hint": "False: `some (0, 2)`. The left side is `log 0 = 0`, the right side `0 + log 2`."},
+    {"match": "s5:", "steps": ["`x ≥ 0` is given. If `y < 0`, what are `√(x * y)` and `√y`?"], "hint": "True: for `y < 0` both sides are `0`. Answer `none`."},
+    {"match": "s2, repaired", "steps": ["Which single value of `y` breaks it? Exclude only that one."], "hint": "`statement s2_fixed (x y : ℝ) (hy : y ≠ 0) : x / y * y = x`."},
+    {"match": "s4, repaired", "steps": ["Which inputs break it? Negative numbers don't."], "hint": "`statement s4_fixed (x y : ℝ) (hx : x ≠ 0) (hy : y ≠ 0) : Real.log (x * y) = Real.log x + Real.log y`."}
   ]
 }

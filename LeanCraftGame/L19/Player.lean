@@ -1,59 +1,87 @@
 /-
-# Spot the bug: sets
+# Types versus sets
 
-A colleague wrote three things about sets. Each one compiles, and each one is wrong.
-Your job is to **prove them wrong** with counterexamples, then repair the first one.
+*Sam's notes on Schröder–Bernstein have a line `(f : s → ℝ)` with `s : Set ℝ`, and the team
+argues about what `s` means there. Noor: "a set is not a type, so Lean must be doing
+something". This level is about that something.*
 
-## 1. The multiples of `k`
+A set `s : Set ℝ` is a property of reals. A type is what goes after a colon. When you
+write a set where a type is expected, as in `f : s → ℝ`, Lean turns `s` into the type
+`↥s` (often shown `↑s`): the **subtype** of elements of `s`.
 
-```lean
-def multiplesOf (k : ℕ) : Set ℕ := {n | k % n = 0}
-```
-
-meant as "the multiples of `k`". (Recall that `k % n` is the remainder of `k` divided
-by `n`.) Give `k₁` and `n₁` with `n₁` a multiple of `k₁` that is **not** in
-`multiplesOf k₁`.
-
-## 2. Preimage of the image
-
-The colleague's lemma, for every `f : ℕ → ℕ` and `s : Set ℕ`:
+## Subtypes
 
 ```lean
-f ⁻¹' (f '' s) = s
+{x : ℝ // 0 < x}     -- a type: reals packed with a proof that they are positive
+{x : ℝ | 0 < x}      -- a set: the property "is positive"
 ```
 
-The inclusion `s ⊆ f ⁻¹' (f '' s)` always holds. Give `f₁`, `s₁` and a point `x₁` that is
-in `f₁ ⁻¹' (f₁ '' s₁)` but not in `s₁`. (For which kind of `f` is the lemma true?)
+`↥s` is the subtype `{x // x ∈ s}`. An element of a subtype is a pair `⟨x, hx⟩`: a value
+`x` and a proof `hx` of the property. Lean gets them back as `y.val` (also written `↑y`
+or `(y : ℝ)`, a cast) and `y.property`. Two elements are equal when their values are.
 
-## 3. Swapping `⋃` and `⋂`
+So in `f : s → ℝ`, the function only accepts elements of the subtype, and inside a
+statement you see casts: `f x = f y → (x : ℝ) = y`.
 
-For a family `A i j` of sets with two indices, the colleague claims
+## Types of this kind you will meet
 
-```lean
-⋃ i, ⋂ j, A i j = ⋂ j, ⋃ i, A i j
-```
+* `Fin n`: the numbers `0, 1, …, n - 1`, each with a proof that it is `< n`. Numerals and
+  arithmetic in `Fin n` wrap around modulo `n`. For `i : Fin n`, `(i : ℕ)` is its value.
+* `ℝ≥0` (`NNReal`; the notation needs `open NNReal`): the subtype `{r : ℝ // 0 ≤ r}`.
+  It has no negative numbers, so subtraction stops at `0`, as on ℕ.
+* `ℕ+` (`PNat`): the positive natural numbers.
 
-Read both sides: `x ∈ ⋃ i, ⋂ j, A i j` is `∃ i, ∀ j, x ∈ A i j`, and the right-hand side
-is `∀ j, ∃ i, x ∈ A i j`. It is the order of quantifiers again (Logic world). Give a
-family `A : Bool → Bool → Set ℕ` (the indices are `true` and `false`) and a point `x₂` on
-the right-hand side but not on the left. You may use `if i = j then … else …`.
+## Injective on a set, twice
 
-## 4. Repair
+Mathlib's `Set.InjOn f s` says `f` is injective on `s`: `∀ x ∈ s, ∀ y ∈ s, f x = f y → x = y`.
+The same property can be said with a subtype: the restriction of `f` to `s`, a function
+that only accepts elements of `s`, is `Function.Injective`. Mathlib proves the two agree
+(`Set.injOn_iff_injective`).
 
-Write `multiplesOfFixed k`, the multiples of `k`, correctly.
+## Your task
+
+1. `InjOnSub f s`: `f` is injective on `s`, written with `Function.Injective` and a function
+   whose domain is the subtype `s`. The referee tries it on finite sets of naturals.
+2. The positive reals twice: `PosSet`, as a set, and `PosType`, as a subtype.
+3. Answer the four questions.
+
+:::more How a set becomes a type
+Lean has a class `CoeSort` for "things that can stand where a type is expected". Mathlib's
+instance for `Set α` sends `s` to `Set.Elem s`, which is defined as `{x // x ∈ s}`. Lean
+inserts it by itself, in binders such as `(x : s)` and in arrows such as `s → ℝ`. That is
+why `↑s` appears in goals and in `#check` output, where you wrote `s`.
+:::
+
+:::more Type or set?
+For a property of reals you can write a set, and use the `…On` versions of definitions
+(`Set.InjOn`, `ContinuousOn`, `MonotoneOn`), or a subtype, and use the plain ones on it.
+Mathlib mostly prefers sets: every set lives in the same type `ℝ`, so `s ∩ t` and `s ⊆ t`
+make sense, while two subtypes are two unrelated types. Subtypes appear when a structure
+needs a type, as in `ℝ≥0`, `ℕ+` and `Fin n`. The restriction of `f` to `s` is called
+`Set.domRestrict s f` in the pinned Mathlib (older code writes `s.restrict f`, now
+deprecated).
+:::
+
+:::more Building an element of a subtype
+`⟨2, h⟩ : {x : ℝ // 0 < x}` needs a proof `h : 0 < 2`. In your own files that is a short
+tactic such as `by norm_num`. This is why subtypes cost more to use than sets: every value
+carries a proof, and every function into a subtype must produce one.
+:::
 -/
 namespace L19
 
-def k₁ : ℕ := sorry
-def n₁ : ℕ := sorry
+-- `f` is injective on `s`, with `Function.Injective` and a function on the subtype `s`
+def InjOnSub (f : ℕ → ℕ) (s : Set ℕ) : Prop := sorry
 
-def f₁ : ℕ → ℕ := sorry
-def s₁ : Set ℕ := sorry
-def x₁ : ℕ := sorry
+-- the positive reals, as a set
+def PosSet : Set ℝ := sorry
 
-def A : Bool → Bool → Set ℕ := sorry
-def x₂ : ℕ := sorry
+-- the positive reals, as a subtype
+abbrev PosType : Type := sorry
 
-def multiplesOfFixed (k : ℕ) : Set ℕ := sorry
+def q1 : Fin 4 := sorry
+def q2 : Bool := sorry
+def q3 : Fin 4 := sorry
+def q4 : Fin 4 := sorry
 
 end L19

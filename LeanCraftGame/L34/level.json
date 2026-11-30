@@ -1,31 +1,38 @@
 {
-  "world": "Hierarchies",
-  "title": "Morphisms",
-  "skill": "writing definitions",
+  "slug": "rings",
+  "world": "Algebra",
+  "title": "Rings, ideals, polynomials",
+  "skill": "writing statements",
   "exercise": "Write",
-  "mil": "§8.2",
   "predict": [
-    {"test": "The constant map 0 is a homomorphism of (ℕ, *)", "statement": "The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1)."},
-    {"test": "n ↦ n² is a homomorphism of (ℕ, *)", "statement": "`n ↦ n²` is a homomorphism of the monoid (ℕ, *, 1)."}
+    {"test": "6 is in I", "statement": "6 is in your ideal `I`."},
+    {"test": "In Mathlib, natDegree (C 5) = natDegree 0", "statement": "In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`."}
   ],
-  "public": ["n ↦ n² is a homomorphism of (ℕ, *)", "n ↦ 3n is a homomorphism of (ℤ, +)"],
+  "public": ["24 is in I", "In Mathlib, natDegree (C 5) = natDegree 0"],
+  "questions": [
+    {"answer": "q1", "text": "In ℤ, `Ideal.span {4, 6}` is equal to:",
+     "choices": ["`Ideal.span {2}`", "`Ideal.span {12}`", "`Ideal.span {24}`", "the multiples of 4 together with the multiples of 6"]},
+    {"answer": "q2", "text": "What is `ZMod 0`?",
+     "choices": ["`ℤ`", "the zero ring", "the empty type", "nothing: Lean rejects `ZMod 0`"]},
+    {"answer": "q3", "text": "What is `((X - 1) ^ 2 * (X + 1) : ℚ[X]).roots.card`?",
+     "choices": ["`1`", "`2`", "`3`"]},
+    {"answer": "q4", "text": "What is `(0 : ℚ[X]).degree`?",
+     "choices": ["`0`", "`-1`", "`⊥`", "nothing: Lean rejects the term"]}
+  ],
   "checks": [
-    {"lean": "#check (@L34.IsMonoidHom : {M N : Type} → [Monoid M] → [Monoid N] → (M → N) → Prop)\n#check (@L34.IsAddMonoidHom : {M N : Type} → [AddMonoid M] → [AddMonoid N] → (M → N) → Prop)\n#check (L34.homNotOnto : ℤ → ℤ)\n#check (L34.bijNotHom : ℤ → ℤ)",
-     "message": "Keep the names and the types of `IsMonoidHom`, `IsAddMonoidHom`, `homNotOnto` and `bijNotHom`."}
+    {"lean": "#check (L34.I : Ideal ℤ)\n#check (L34.p : Polynomial ℤ)\n#check (L34.q : Polynomial ℤ)\n#check (L34.roots_le : Prop)",
+     "message": "Keep the names and types: `I : Ideal ℤ`, `p q : ℤ[X]`, and `roots_le` a statement."}
   ],
   "hints": [
-    {"match": "constant map 0", "steps": ["The constant map 0 respects multiplication: 0 = 0 · 0. What else must a homomorphism of monoids do?"],
-     "hint": "Ask for `f 1 = 1` as well: `f 1 = 1 ∧ ∀ a b, f (a * b) = f a * f b`."},
-    {"match": "2n is a homomorphism of (ℕ, *)", "hint": "`2 · (a · b)` is not `(2a) · (2b)`: your definition must say `f (a * b) = f a * f b` for all `a`, `b`."},
-    {"match": "-n is a homomorphism", "hint": "`-(a · b) ≠ (-a) · (-b)`: check that your condition compares `f (a * b)` with `f a * f b`."},
-    {"match": "Every bundled f : ℕ →* ℤ", "steps": ["A bundled homomorphism has exactly two properties, `map_one` and `map_mul`. Does your definition ask for more?"],
-     "hint": "Ask for exactly `f 1 = 1 ∧ ∀ a b, f (a * b) = f a * f b`, nothing more (no injectivity, no surjectivity)."},
-    {"match": "n + 1 is a homomorphism", "hint": "`n ↦ n + 1` sends 0 to 1: ask for `f 0 = 0`."},
-    {"match": "2ⁿ is a homomorphism of (ℕ, +)", "hint": "The additive version compares `f (a + b)` with `f a + f b` (a sum, not a product)."},
-    {"match": "Every bundled f : ℤ →+ ℤ", "hint": "Ask for exactly `f 0 = 0 ∧ ∀ a b, f (a + b) = f a + f b`."},
-    {"match": "homNotOnto", "steps": ["Which homomorphisms ℤ → ℤ are there? They are all `n ↦ k · n`. Which `k` misses some integer?"],
-     "hint": "`fun n => 2 * n` misses every odd number."},
-    {"match": "bijNotHom", "steps": ["A reflection `n ↦ c - n` is its own inverse. For which `c` is it not a homomorphism?"],
-     "hint": "`fun n => 1 - n` is its own inverse, and sends 0 to 1."}
+    {"match": "in I", "steps": ["Which numbers are divisible by both 4 and 6? They are the multiples of one number."],
+     "hint": "The multiples of `lcm(4, 6) = 12`: `Ideal.span {12}`."},
+    {"match": "Sam's claim", "steps": ["Over ℤ, degrees add when both polynomials are nonzero. What is left?"],
+     "hint": "Take `p := 0` and `q := X`: `natDegree 0 = 0`, but `natDegree X = 1`."},
+    {"match": "roots_le", "steps": ["The binders: `{R : Type*}`, `[CommRing R]`, `[IsDomain R]`, then `(p : R[X])`.", "Is `p ≠ 0` needed, given that `roots 0 = 0`?"],
+     "hint": "`statement roots_le {R : Type*} [CommRing R] [IsDomain R] (p : R[X]) : p.roots.card ≤ p.natDegree`."},
+    {"match": "Question 1", "hint": "The ideal contains `6 - 4`. Which ideal of ℤ contains 4, 6 and that?"},
+    {"match": "Question 2", "hint": "`ZMod n` is ℤ modulo `n`. What is ℤ modulo `0`?"},
+    {"match": "Question 3", "hint": "`roots` is a multiset: a root of multiplicity 2 appears twice."},
+    {"match": "Question 4", "hint": "`degree` lives in `WithBot ℕ`, with an extra value below `0`. Which polynomial gets it?"}
   ]
 }

@@ -1,17 +1,25 @@
 {
-  "world": "Basics",
-  "title": "Generic statements",
-  "skill": "writing statements",
-  "exercise": "Write",
-  "mil": "§2.2, §2.5",
+  "slug": "finding-lemmas",
+  "world": "Statements",
+  "title": "Finding lemmas",
+  "skill": "reading",
+  "exercise": "Construct",
   "public": "all",
   "hintsAfter": 1,
+  "questions": [
+    {"answer": "q1", "text": "Which Mathlib name states `a < b → a ≤ b`?", "choices": ["`lt_of_le`", "`le_of_lt`", "`le_lt`", "`lt_le_of`"]},
+    {"answer": "q2", "text": "Guess from its name: what does `Nat.le_of_dvd` say, for natural numbers `m` and `n`?", "choices": ["`m ≤ n → m ∣ n`", "`m ∣ n ↔ m ≤ n`", "`m ∣ n → m ≤ n`, for all `m` and `n`", "`0 < n → m ∣ n → m ≤ n`"]}
+  ],
+  "checks": [
+    {"lean": "#check (L6.q1 : Fin 4)\n#check (L6.q2 : Fin 4)", "message": "Keep the answer lines `q1 q2 : Fin 4`."}
+  ],
   "hints": [
-    {"match": "sq_sub_sq' says", "hint": "`statement sq_sub_sq' {R : Type*} [CommRing R] (a b : R) : (a + b) * (a - b) = a ^ 2 - b ^ 2`."},
-    {"match": "absorb", "hint": "`statement absorb {α : Type*} [Lattice α] (x y : α) : x ⊓ (x ⊔ y) = x`."},
-    {"match": "max_comm' says", "steps": ["Which class gives `max`? Does it hold in every partial order?"], "hint": "`statement max_comm' {α : Type*} [LinearOrder α] (a b : α) : max a b = max b a`."},
-    {"match": "dist_triangle'", "hint": "`statement dist_triangle' {X : Type*} [MetricSpace X] (x y z : X) : dist x z ≤ dist x y + dist y z`."},
-    {"match": "used as `h 3 2`", "steps": ["Is the type `R` explicit, in round brackets, in your statement?"], "hint": "Write the type in curly brackets, `{R : Type*}`, so that Lean infers it, and `(a b : R)` in round brackets."},
-    {"match": "used as `h 1 2`", "hint": "Write the type in curly brackets, `{α : Type*}`, and `(a b : α)` in round brackets."}
+    {"match": "Question 1", "hint": "The conclusion comes first, then `_of_` and the hypothesis: `le_of_lt`."},
+    {"match": "Question 2", "steps": ["The name gives the conclusion `m ≤ n` and the hypothesis `m ∣ n`. Is that true for every `n`? Try `n = 0`."], "hint": "Every `m` divides `0`, so a hypothesis `0 < n` is needed too: `Nat.le_of_dvd : 0 < n → m ∣ n → m ≤ n`. Names don't always list every hypothesis; `#check` does."},
+    {"match": "fact1", "steps": ["The conclusion is an antisymmetry law about `∣`, in the namespace `Nat`."], "hint": "`Nat.dvd_antisymm`."},
+    {"match": "fact2", "steps": ["It is about `Nat.Prime`, so it lives in the namespace `Nat.Prime`. How is `2 ≤ p` named?"], "hint": "`Nat.Prime.two_le`."},
+    {"match": "fact3", "steps": ["Conclusion first, then the hypotheses in order: `lt_of_…_of_…`."], "hint": "`lt_of_lt_of_le`. `lt_of_le_of_lt` takes the hypotheses the other way round."},
+    {"match": "fact4", "steps": ["Which side is divided? The `₀` suffix marks the version for types with a zero, such as ℝ."], "hint": "`div_le_iff₀`. `le_div_iff₀` is about `a ≤ b / c`."},
+    {"match": "fact5", "hint": "`abs_sub_comm`: the absolute value of a difference, commuted."}
   ]
 }

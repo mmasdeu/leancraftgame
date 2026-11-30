@@ -1,24 +1,39 @@
 {
-  "world": "Sets and Functions",
-  "title": "Images and preimages",
+  "slug": "sets",
+  "world": "Sets, Functions, Types",
+  "title": "Sets as predicates",
   "skill": "sets",
   "exercise": "Write",
-  "mil": "§4.2",
-  "public": ["9 ∈ squares", "y₀ is in the image of s₀"],
+  "public": ["6 ∈ evens", "7 ∈ primes", "12 ∈ multiples 4"],
   "predict": [
-    {"test": "2 ∈ evensPre", "statement": "`2 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`"},
-    {"test": "3 ∈ evensPre", "statement": "`3 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`"}
+    {"test": "2 ∉ oddPrimes", "statement": "`2 ∈ primes \\ evens`"},
+    {"test": "0 ∈ multiples 5", "statement": "`0` is a multiple of `5`: `0 ∈ {n | 5 ∣ n}`."}
+  ],
+  "questions": [
+    {"answer": "q1", "text": "True or false: `⋂ i : ℕ, Set.Ici i` is the empty set."},
+    {"answer": "q2", "text": "What is `{p : ℕ | p.Prime}.Infinite`?",
+     "choices": ["a `Bool` that Lean computes: `true`", "a proposition: it holds or not, and only a proof settles it", "the set of the primes that are infinite, which is empty", "a number: how many primes there are"]}
   ],
   "checks": [
-    {"lean": "#check (L16.squares : Set ℕ)\n#check (L16.evensPre : Set ℕ)\n#check (L16.f₀ : ℕ → ℕ)\n#check (L16.s₀ : Set ℕ)\n#check (L16.t₀ : Set ℕ)\n#check (L16.y₀ : ℕ)",
-     "message": "Keep the names and types: `squares`, `evensPre`, `s₀`, `t₀ : Set ℕ`, `f₀ : ℕ → ℕ`, `y₀ : ℕ`."}
+    {"lean": "#check (L16.evens : Set ℕ)\n#check (L16.primes : Set ℕ)\n#check (L16.oddPrimes : Set ℕ)\n#check (L16.k₁ : ℕ)\n#check (L16.n₁ : ℕ)\n#check (L16.multiples : ℕ → Set ℕ)\n#check (L16.fourOrSix : Set ℕ)\n#check (L16.A : Bool → Bool → Set ℕ)\n#check (L16.x₂ : ℕ)\n#check (L16.q1 : Bool)\n#check (L16.q2 : Fin 4)",
+     "message": "Keep the names and the types of the template."}
   ],
   "hints": [
-    {"match": "squares", "hint": "`Set.range (fun n => n ^ 2)`."},
-    {"match": "evensPre", "steps": ["Which arrow sends a set of outputs back to the inputs: `''` or `⁻¹'`?"],
-     "hint": "`(fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`."},
-    {"match": "preimage_inter'", "hint": "`statement preimage_inter' {α β : Type*} (f : α → β) (u v : Set β) : f ⁻¹' (u ∩ v) = f ⁻¹' u ∩ f ⁻¹' v`."},
-    {"match": "y₀", "steps": ["You need two *different* points, one in `s₀` and one in `t₀`, with the same image. Then make `s₀` and `t₀` disjoint."],
-     "hint": "`f₀ := fun n => n % 2`, `s₀ := {0}`, `t₀ := {2}`, `y₀ := 0`."}
+    {"match": "evens", "hint": "`{n | Even n}`."},
+    {"match": "primes", "hint": "`{n | Nat.Prime n}`."},
+    {"match": "oddPrimes", "steps": ["Is `2` prime? Is it odd? Which operation removes the elements of one set from another?"],
+     "hint": "`primes \\ evens`, or `primes ∩ evensᶜ`."},
+    {"match": "2. your n₁ is a multiple", "steps": ["`k₁ ∣ n₁` reads \"`k₁` divides `n₁`\": `n₁ = k₁ * c` for some `c`."],
+     "hint": "For example `k₁ := 2` and `n₁ := 4`."},
+    {"match": "2. your n₁ is not", "steps": ["What is `2 % 4`? Is `4` a multiple of `2`?"],
+     "hint": "`k₁ := 2`, `n₁ := 4`: `4` is a multiple of `2`, but `2 % 4 = 2`. Sam wrote \"`n` divides `k`\"."},
+    {"match": "multiples", "steps": ["`a ∣ b` reads \"`a` divides `b`\". Which of `k` and `n` divides the other?"],
+     "hint": "`{n | k ∣ n}`: `k` divides `n`."},
+    {"match": "fourOrSix", "steps": ["A multiple of 4 *or* of 6: for some `k` in `{4, 6}`, or for every `k`? Which of `⋃` and `⋂` is \"for some\"?"],
+     "hint": "`⋃ k ∈ ({4, 6} : Set ℕ), multiples k`."},
+    {"match": "4.", "steps": ["The right side says: for every `j` some `i` works. The left side: one `i` works for every `j`. Let the right `i` be `j` itself."],
+     "hint": "`A := fun i j => if i = j then {0} else ∅` and `x₂ := 0`."},
+    {"match": "Question 1", "hint": "A number `n` in the intersection would satisfy `i ≤ n` for every `i`, including `i = n + 1`."},
+    {"match": "Question 2", "hint": "`s.Infinite` is `Set.Infinite s`. Is \"there are infinitely many primes\" something Lean computes, or a theorem?"}
   ]
 }

@@ -1,58 +1,76 @@
 /-
-# Be the referee
+# Sequences and convergence
 
-So far the referee tested *your* definitions. Now you write the tests, and the referee
-tries to slip wrong definitions past them.
+*The project's main definition: convergence of a sequence. It uses every quantifier so
+far, and Noor has seen it written wrong in every way. Sam keeps two test sequences pinned
+above the desk.*
 
-Here is the right definition, for limit `0`:
+A sequence of reals is a function `s : ℕ → ℝ`, and `s n` is its `n`-th term. Here is a
+cousin of convergence, "`s` tends to `+∞`":
 
 ```lean
-def ConvergesTo0 (s : ℕ → ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n| < ε
+def TendsToInfinity (s : ℕ → ℝ) : Prop :=
+  ∀ M : ℝ, ∃ N : ℕ, ∀ n ≥ N, M < s n
 ```
 
-Your test suite is four sequences:
+For every height `M` there is an index `N` from which every term is above `M`. As in
+{{level:forall}}, `∀ n ≥ N, …` is short for `∀ n, n ≥ N → …`, and `∀ ε > 0, …` works the
+same way (`ε` is then a real number, since it is compared with distances between reals).
+Indices are natural numbers: Lean infers `N : ℕ` from `n ≥ N` even if you leave the type
+out.
 
-* two that **do** converge to 0 (`good₁`, `good₂`), and
-* two that do **not** (`bad₁`, `bad₂`).
+Sam's two test sequences:
 
-The referee first checks that your labels are honest. Then it brings out the
-**mutants**: hidden *wrong* definitions of convergence, of the kind people write from
-memory. A mutant is **caught** when it gets at least one of your sequences wrong: it
-rejects a `good` one, or accepts a `bad` one. A mutant that gets all four right
-**survives**: your tests cannot tell it apart from the right definition. This is
-*mutation testing*, and it is how the tests of this game were chosen.
+```lean
+def late : ℕ → ℝ := fun n ↦ if n < 5 then 7 else 0      -- 7, 7, 7, 7, 7, 0, 0, …
+def blink : ℕ → ℝ := fun n ↦ if n % 2 = 0 then 0 else 1  -- 0, 1, 0, 1, …
+```
 
-## Choosing good tests
+`if c then x else y` is `x` when `c` holds and `y` otherwise. `n % 2` is the remainder of
+`n` divided by `2`.
 
-A suite of obvious examples (`fun _ ↦ 0` and `fun n ↦ n`) catches little. Each probe
-should sit **on the boundary** of the notion:
+## Theorems about your definition
 
-* a sequence that converges *despite* lacking a property people confuse with
-  convergence (it is not monotone; it is not always positive);
-* a sequence that does not converge *despite* having such a property (it comes close
-  to `0` again and again; it stays small; it stays below every `ε`, but on the wrong
-  side).
+You'll also state three theorems, without proving them. A statement can use your own
+definitions:
 
-The referee proves things about sequences by computing, so use sequences that are
-**eventually constant** or that **alternate**, such as
-`fun n ↦ if n < 3 then 5 else 0` or `fun n ↦ if n % 2 = 0 then 0 else 1`, and small
-numbers (`1`, `2`, `1/2`, `-1`).
+```lean
+statement tendsToInfinity_add (s : ℕ → ℝ) (c : ℝ) (h : TendsToInfinity s) :
+    TendsToInfinity (fun n ↦ s n + c)
+```
+
+`fun _ ↦ a` is the constant sequence `a, a, a, …` (the `_` is an unused index).
 
 ## Your task
 
-Fill in the four sequences so that every mutant is caught. The report says how many
-mutants there are; a mutant that survives is revealed, with its definition.
+1. Define `ConvergesTo s a`: `s` converges to `a`, with the usual `ε`-`N` definition.
+2. `convergesTo_const`: a constant sequence converges to its value.
+3. `convergesTo_add`: if `s` converges to `a` and `t` to `b`, then the termwise sum of
+   `s` and `t` converges to `a + b`.
+4. `convergesTo_unique`: a sequence has at most one limit.
+
+:::more The Mathlib version
+Mathlib states convergence with filters: `Filter.Tendsto s atTop (𝓝 a)`, "`s n` gets into
+every neighbourhood of `a` as `n` goes to infinity". The lemma `Metric.tendsto_atTop`
+turns it into `∀ ε > 0, ∃ N, ∀ n ≥ N, dist (s n) a < ε`, which is your definition, since
+`dist x y = |x - y|` on `ℝ`. Uniqueness of limits is `tendsto_nhds_unique`. The world on
+analysis and topology comes back to this ({{level:filters}}).
+:::
+
+:::more Functions add pointwise
+For `s t : ℕ → ℝ`, Lean also accepts `s + t`. It means `fun n ↦ s n + t n`: functions
+into `ℝ` inherit `+`, `*` and the rest pointwise (Mathlib's `Pi` instances, with
+`Pi.add_apply : (s + t) n = s n + t n`). Both spellings are fine here.
+:::
 -/
 namespace L13
 
-def ConvergesTo0 (s : ℕ → ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n| < ε
+def ConvergesTo (s : ℕ → ℝ) (a : ℝ) : Prop := sorry
 
--- two sequences that converge to 0
-def good₁ : ℕ → ℝ := sorry
-def good₂ : ℕ → ℝ := sorry
+statement convergesTo_const : sorry
 
--- two sequences that do not
-def bad₁ : ℕ → ℝ := sorry
-def bad₂ : ℕ → ℝ := sorry
+statement convergesTo_add : sorry
+
+statement convergesTo_unique : sorry
 
 end L13

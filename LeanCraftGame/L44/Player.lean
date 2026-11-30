@@ -1,50 +1,88 @@
 /-
-# Metric spaces
+# Final audit: the AI proved Goldbach!
 
-MIL §11.2 works in a metric space: a type `X` with a distance `dist : X → X → ℝ`.
-
-```lean
-variable {X : Type*} [MetricSpace X] (a b c : X)
-#check (dist a b : ℝ)
-#check (dist_nonneg : 0 ≤ dist a b)
-#check (dist_eq_zero : dist a b = 0 ↔ a = b)
-#check (dist_comm a b : dist a b = dist b a)
-#check (dist_triangle a b c : dist a c ≤ dist a b + dist b c)
-```
-
-From the distance come the open ball `Metric.ball x r = {y | dist y x < r}`, the closed
-ball `Metric.closedBall x r = {y | dist y x ≤ r}`, Cauchy sequences, compactness, and
-continuity in ε–δ form:
+*The Prover posts: "The AI proved Goldbach's conjecture! And Collatz!" Lean accepts both
+proofs, and `#print axioms` finds nothing unusual: no `sorryAx`, no `native_decide`. Noor
+opens the statements and hands them to you.*
 
 ```lean
-theorem Metric.continuous_iff {f : X → Y} :
-    Continuous f ↔ ∀ b, ∀ ε > 0, ∃ δ > 0, ∀ a, dist a b < δ → dist (f a) (f b) < ε
+theorem ai_goldbach :
+    ∀ n, 2 < n → n % 2 = 0 → ∃ p q, Nat.Prime p ∧ Nat.Prime q → p + q = n :=
+  fun _ _ _ => ⟨0, 0, fun h => absurd h.1 Nat.not_prime_zero⟩
+
+theorem ai_collatz : ∀ n, ∃ k, collatz^[k] n ≤ n :=
+  fun n => ⟨0, le_refl n⟩
 ```
 
-The `δ` may depend on the point `b`. When one `δ` works for all points at once, `f` is
-**uniformly continuous**: the quantifier `∃ δ` moves before `∀ b`. In Mathlib that is
-`UniformContinuous f`, and its ε–δ form is `Metric.uniformContinuous_iff`.
+`collatz^[k] n` is `collatz` applied `k` times to `n`. The Prover proved exactly these
+statements. A one-line proof of a famous open problem means the statement is wrong. The
+checklist of {{level:audit-vacuous}} finds both bugs:
 
-## Part A: the axioms
+* In `ai_goldbach`, `→` binds more loosely than `∧`, so the body is
+  `∃ p q, (Nat.Prime p ∧ Nat.Prime q) → p + q = n`. Take `p = q = 0`, which aren't prime,
+  and the implication holds vacuously. It's the trap of {{level:exists}}, `→` under `∃`.
+* In `ai_collatz`, take `k = 0`. After zero steps you're at `n`, and `n ≤ n`.
 
-The class `MetricSpace` bundles `dist` with its axioms. Write them yourself, for a
-distance with values in `ℤ` (so that the referee can check examples on four points):
-one field per axiom, after `dist`. The referee feeds your structure genuine metrics, which
-must satisfy your axioms, and impostors, each of which must break at least one.
+## Toy worlds
 
-## Part B: uniform continuity
+As in {{level:infinitely-many-primes}}, test a statement nobody can prove in worlds where
+you know the answer. So write it **parametrised** by the notion it depends on:
 
-State `UnifCont f`: for every `ε > 0` there is `δ > 0` such that for all `x` and `y`,
-`dist x y < δ` implies `dist (f x) (f y) < ε`. Write the quantifiers in this order.
+* `GoldbachFor P`: "every even number greater than `2` is the sum of two numbers that
+  satisfy `P`". With `P := Nat.Prime` it's Goldbach's conjecture. With
+  `P := fun p => 2 ≤ p` it must be true.
+* `CollatzFor o`: "from every **positive** start `n`, some step `k` has `o n k = 1`",
+  where `o n k` is the number reached after `k` steps from `n`. With the Collatz map it's
+  the Collatz conjecture. Positive, because the map sends `0` to `0 / 2 = 0`, so `0`
+  never reaches `1`.
+
+The referee checks your statements in several toy worlds (the tests name them: world A,
+B, C for Goldbach, process A, B, C for Collatz), and in the real one, where it must *not*
+settle them. If a simple search settles your version of an open problem, it's vacuous or
+false for a silly reason.
+
+## Your task
+
+1. `GoldbachFor` and `CollatzFor`, as described.
+2. Audit three more theorems the Prover proved, about primes, convergence and
+   derivatives (the questions below the lesson). For each, say whether the Lean
+   statement says what the English claim says.
+:::more Open problems in Lean
+Mathlib contains only proved theorems, so Goldbach and Collatz aren't in it. Community
+collections of formalized conjectures state open problems in Lean, without proofs, so that
+a claimed proof can be checked against an agreed statement. Even there, a statement is
+reviewed by people before it is trusted, for the reasons of this level.
+:::
+
+:::more Iterates
+`f^[k]` is `Nat.iterate f k`: `f^[0] = id` and `f^[k + 1] x = f^[k] (f x)`. So
+`collatz^[k] n` is the number reached after `k` steps from `n`, and `collatz^[0] n = n`,
+which is what made `ai_collatz` easy. Mathlib's lemmas about it start with
+`Function.iterate_` (`Function.iterate_succ_apply'`, `Function.iterate_add_apply`).
+:::
+
+:::more Red flags in a claimed proof
+* A short proof of a famous problem: read the statement before anything else.
+* A hypothesis the proof never uses (the linter warns "unused variable").
+* `sorryAx`, a `native_decide` axiom or an `axiom` declared in the file.
+* `set_option autoImplicit true`, or a definition with the same name as a Mathlib one.
+* A witness at a border: `0`, `1`, an empty set, a constant map.
+:::
 -/
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Tactic
 
 namespace L44
 
-structure Metric' (α : Type) where
-  dist : α → α → ℤ
-  -- your axioms here
+def collatz (n : ℕ) : ℕ := if n % 2 = 0 then n / 2 else 3 * n + 1
 
-def UnifCont (f : ℝ → ℝ) : Prop := sorry
+def GoldbachFor (P : ℕ → Prop) : Prop :=
+  sorry
+
+def CollatzFor (o : ℕ → ℕ → ℕ) : Prop :=
+  sorry
+
+def q1 : Bool := sorry
+def q2 : Bool := sorry
+def q3 : Bool := sorry
 
 end L44

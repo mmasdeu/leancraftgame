@@ -1,104 +1,87 @@
 /-
-# Classes and instances
+# Sub-objects
 
-`x ^ n` means repeated multiplication in `ℕ`, in `ℤ`, in a ring of matrices, in a group
-of permutations: the *same* definition, read in different structures. MIL's chapter 8
-shows how Mathlib does this with **type classes**, by building a small copy of the
-hierarchy. This level follows it.
+*Noor needs sub-objects next: the even numbers inside ℕ, the multiples of 12 inside ℤ. Sam
+proposed "a subset closed under `+`", and the referee quickly found a subset that passes
+and shouldn't. Sam's second claim, for the Prover tonight: "a set of integers that contains
+0 and is closed under `+` is a subgroup".*
 
-## Classes
-
-A class is a structure whose instances Lean will *search for* by itself:
-
-```lean
-class One₁ (α : Type) where
-  one : α
-
-class Dia₁ (α : Type) where
-  dia : α → α → α
-
-infixl:70 " ⋄ " => Dia₁.dia
-
-class Monoid₁ (α : Type) extends Dia₁ α, One₁ α
-```
-
-`One₁ α` says "`α` has a distinguished element", `Dia₁ α` "`α` has a binary operation",
-written `a ⋄ b` (type `\diamond`). `extends` builds a bigger class from smaller ones: a
-`Monoid₁ α` has both. (MIL's real `Monoid₁` also has the axioms; they are left out
-here, and the tests check them on your examples.)
-
-## Instances
-
-An **instance** says that a particular type has the structure:
+A submonoid is a structure that bundles a set with the facts that make it closed under the
+operations:
 
 ```lean
-instance natMul : Monoid₁ ℕ where
-  dia a b := a * b
-  one := 1
+structure Submonoid₁ (M : Type) [Monoid M] where
+  carrier : Set M                -- the subset
+  -- the product of two elements of the submonoid is in it
+  mul_mem {a b} : a ∈ carrier → b ∈ carrier → a * b ∈ carrier
+  -- the unit is in it
+  one_mem : 1 ∈ carrier
 ```
 
-## Using a class
+* `carrier : Set M` holds data, the subset.
+* `mul_mem` and `one_mem` hold propositions, the axioms. `mul_mem {a b} : …` has its own
+  binders, and `{a b}` makes `a` and `b` implicit.
 
-A definition can ask for "any type with a monoid structure" with an *instance argument*
-in square brackets, `[Monoid₁ α]`. Lean then finds the instance each time the definition
-is used:
+Leave out an axiom and junk gets in. The numbers `≥ 2` are closed under multiplication,
+but they aren't a submonoid of `(ℕ, *, 1)`: `1` is missing. A subgroup has one more axiom:
+the inverse of an element is in it.
 
-```lean
-def mpow {α : Type} [Monoid₁ α] (x : α) : ℕ → α
-  | 0 => One₁.one
-  | n + 1 => mpow x n ⋄ x
-```
+## Mathlib's sub-objects
 
-`mpow 2 10` finds `natMul` and gives `1024`. This search is how Mathlib knows that `ℝ` is
-a field and `ℤ` a ring, and why one lemma about monoids applies to all of them. A type
-gets **one** instance of a class, so `ℕ` cannot be a `Monoid₁` both under `*` and
-under `+`; Mathlib has separate additive classes (`AddMonoid`) for that reason.
+Mathlib's `Submonoid M`, `Subgroup G`, `AddSubgroup G`, `Ideal R` and `Submodule R M` are
+built the same way, and share their notation:
+
+* `x ∈ H` means `x ∈ H.carrier`.
+* `H ≤ K` means that every element of `H` is in `K`.
+* `H ⊔ K` (type `\sup`) is the *smallest* subgroup that contains both `H` and `K`.
+* `↥H` (type `\u-`) is `H` used as a type, for instance to say that `H` is itself a group.
 
 ## Your task
 
-Write three instances. Powers then come for free:
+1. Complete `AddSubmonoid₁`, the additive version: the carrier is closed under `+` and
+   contains `0`. Keep `carrier` as the first field, and name the axioms as you like.
+2. Refute Sam's claim: `junk`, a set of integers that contains `0` and is closed under `+`,
+   but isn't closed under negation.
+3. Answer the questions.
 
-* `(Bool, xor, false)`: `xor a b` is "exactly one of `a`, `b`". Then `mpow true n` is the
-  parity of `n`.
-* `(ℤ, +, 0)`: here `x ⋄ y` means `x + y`, so `mpow x n` is `n * x`.
-* `(ℕ → ℕ, ∘, id)`: `f ⋄ g` is the composition "first `g`, then `f`", as in `f ∘ g`.
-  Then `mpow f n` is `f` applied `n` times.
+:::more `SetLike`
+The notation comes from one class: `SetLike A M` says that each `H : A` has a carrier
+`Set M`, and that different `H` have different carriers. From it Mathlib defines
+`x ∈ H`, the coercion `(H : Set M)`, and the order `H ≤ K`, so every kind of sub-object
+gets them at once. The lemma `SetLike.le_def` unfolds `H ≤ K` to
+`∀ x, x ∈ H → x ∈ K`.
+:::
+
+:::more Sub-objects form a complete lattice
+The subgroups of `G` are ordered by `≤`, and every family has a largest lower bound and a
+smallest upper bound: `H ⊓ K`, `H ⊔ K`, `⊥` (just `1`) and `⊤` (all of `G`). The lower bound
+`H ⊓ K` is the intersection, but `H ⊔ K` is the subgroup *generated* by `H ∪ K`:
+`Subgroup.closure (H ∪ K)`. For commutative groups, `Subgroup.mem_sup` says
+`x ∈ H ⊔ K ↔ ∃ y ∈ H, ∃ z ∈ K, y * z = x`.
+:::
+
+:::more `↥H` and `Nat.card H`
+`↥H` is the subtype `{x : G // x ∈ H}` ({{level:subtypes}}): its elements are pairs of an
+`x : G` and a proof that `x ∈ H`. Mathlib gives it the instance `Group ↥H`, so `H` is a group
+in its own right, and `Nat.card H` is its order, the number of its elements.
+:::
 -/
+import Mathlib.Tactic
+
 namespace L32
 
-class One₁ (α : Type) where
-  one : α
+structure AddSubmonoid₁ (M : Type) [AddMonoid M] where
+  carrier : Set M
+  -- add the axioms here
 
-class Dia₁ (α : Type) where
-  dia : α → α → α
+-- contains 0 and is closed under +, but isn't closed under negation
+def junk : Set ℤ := sorry
 
-infixl:70 " ⋄ " => Dia₁.dia
-
-class Monoid₁ (α : Type) extends Dia₁ α, One₁ α
-
--- x ⋄ x ⋄ ⋯ ⋄ x (n times), in every monoid at once (done)
-def mpow {α : Type} [Monoid₁ α] (x : α) : ℕ → α
-  | 0 => One₁.one
-  | n + 1 => mpow x n ⋄ x
-
--- (ℕ, *, 1) (done)
-instance natMul : Monoid₁ ℕ where
-  dia a b := a * b
-  one := 1
-
--- (Bool, xor, false)
-instance boolXor : Monoid₁ Bool where
-  dia a b := sorry
-  one := sorry
-
--- (ℤ, +, 0)
-instance intAdd : Monoid₁ ℤ where
-  dia a b := sorry
-  one := sorry
-
--- (ℕ → ℕ, composition, identity): f ⋄ g is "first g, then f"
-instance endo : Monoid₁ (ℕ → ℕ) where
-  dia f g := sorry
-  one := sorry
+-- Question 1
+def q1 : Bool := sorry
+-- Question 2
+def q2 : Bool := sorry
+-- Question 3
+def q3 : Fin 4 := sorry
 
 end L32

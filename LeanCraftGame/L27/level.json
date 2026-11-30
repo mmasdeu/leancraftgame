@@ -1,25 +1,77 @@
 {
-  "world": "Discrete Mathematics",
-  "title": "Spot the bug: counting",
-  "skill": "reading",
-  "exercise": "Refute",
-  "mil": "§6.1–6.3",
-  "public": "all",
+  "slug": "structures",
+  "world": "Structures and Classes",
+  "title": "Structures",
+  "skill": "structures",
+  "exercise": "Write",
   "predict": [
-    {"test": "the colleague's triangle is right at 0", "statement": "The colleague's `triangle 0` is the right value, 0"}
+    {
+      "test": "(1, 1, -1) is not in the simplex",
+      "statement": "The point (1, 1, -1) belongs to the standard 2-simplex."
+    }
+  ],
+  "public": [
+    "(1/2, 1/2, 0) is in the simplex",
+    "the norm of 3 + 4i is 25"
+  ],
+  "questions": [
+    {
+      "answer": "q1",
+      "text": "`GaussInt` is declared with `@[ext]`. What does the attribute add?",
+      "choices": [
+        "a lemma `GaussInt.ext`: two Gaussian integers with equal `re` and equal `im` are equal",
+        "a lemma saying that every `z` equals `⟨z.re, z.im⟩`",
+        "an axiom saying that `GaussInt` is the type `ℤ × ℤ`",
+        "a second constructor `GaussInt.ext : ℤ → ℤ → GaussInt`"
+      ]
+    }
   ],
   "checks": [
-    {"lean": "#check (L27.tn : ℕ)\n#check (L27.dn : ℕ)\n#check (L27.tree : L27.BinTree)\n#check (L27.gn : ℕ)",
-     "message": "Keep `tn`, `dn`, `gn : ℕ` and `tree : BinTree`, and keep `BinTree` as given."}
+    {
+      "lean": "#check (fun (x y z : ℝ) => L27.StandardTwoSimplex.mk x y z)\n#check (L27.GaussInt.mk : ℤ → ℤ → L27.GaussInt)\n#check (L27.GaussInt.mul : L27.GaussInt → L27.GaussInt → L27.GaussInt)\n#check (L27.GaussInt.norm : L27.GaussInt → ℤ)\n#check (L27.q1 : Fin 4)",
+      "message": "Keep `x`, `y`, `z : ℝ` as the first three fields of `StandardTwoSimplex`, `GaussInt` as given, and the names and types of `GaussInt.mul`, `GaussInt.norm` and `q1`."
+    }
   ],
   "hints": [
-    {"match": "triangle is wrong", "steps": ["`Finset.range n` stops before `n`. On which inputs does that change the sum?"],
-     "hint": "Any `n ≥ 1`: `triangle 1 = 0`, but `1 + ⋯ + 1 = 1`. (At 0 both are 0.)"},
-    {"match": "numDivisors", "steps": ["Which divisor of `n` is missing from `Finset.Ico 1 n`?"],
-     "hint": "`n` itself is missing, so any `n ≥ 1` works: `numDivisors 1 = 0`, but 1 has one divisor. At 0 both are 0."},
-    {"match": "size", "steps": ["On the empty tree both functions give 0. What about a tree with one node?"],
-     "hint": "`node empty empty`: the colleague's `size` gives 0, the right answer is 1."},
-    {"match": "formula", "steps": ["Try small values of `n`: which `n` makes both sides 0?"],
-     "hint": "`gn = 1`: the sum over `range 1` is 0, but `1 * 2 / 2 = 1`."}
+    {
+      "match": "simplex",
+      "steps": [
+        "Which property says a coordinate can't be negative? Do you have one for each coordinate? Is the sum condition an equation?"
+      ],
+      "hint": "`x_nonneg : 0 ≤ x`, `y_nonneg : 0 ≤ y`, `z_nonneg : 0 ≤ z` and `sum_eq : x + y + z = 1`."
+    },
+    {
+      "match": "i · i",
+      "steps": [
+        "Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"
+      ],
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "-4 + 7i",
+      "steps": [
+        "Multiply out `(a + bi)(c + di)` and use `i² = -1`. Which of the four terms are real?"
+      ],
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "(2 + i)(2 - i)",
+      "hint": "`⟨z.re * w.re - z.im * w.im, z.re * w.im + z.im * w.re⟩`."
+    },
+    {
+      "match": "norm of",
+      "hint": "`z.re ^ 2 + z.im ^ 2`."
+    },
+    {
+      "match": "multiplicative",
+      "steps": [
+        "Check your `mul` on `i · i`: is the result `-1`?"
+      ],
+      "hint": "The norm is multiplicative for the true product `⟨ac - bd, ad + bc⟩`, not for the coordinate-wise one."
+    },
+    {
+      "match": "Question 1",
+      "hint": "Extensionality: an object is determined by its components. Here, by `re` and `im`."
+    }
   ]
 }

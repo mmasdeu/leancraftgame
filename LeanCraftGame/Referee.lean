@@ -450,24 +450,24 @@ def runTest (name : String) (t : Term) (unfolds : Array Ident) (mode : Nat) : Co
   match mode, pos, neg with
   -- should be true
   | 0, true, _ => bump 0; logInfo m!"✅ {name}"
-  | 0, false, true => bump 1; logWarning m!"❌ {name}\n   Under your definition this is FALSE, but it should be TRUE. The referee has a Lean proof that it fails, so this is a genuine counterexample to your definition."
-  | 0, false, false => bump 2; logWarning m!"❓ {name}\n   Inconclusive: the referee could neither prove nor refute this. This is not evidence against your definition."
+  | 0, false, true => bump 1; logWarning m!"❌ {name}\n   This should be true, but with your definition it's false. The referee has a proof, so this is a real counterexample."
+  | 0, false, false => bump 2; logWarning m!"❓ {name}\n   Undecided: the referee could neither prove nor disprove this. It doesn't count against you."
   -- should be false
   | 1, false, true => bump 0; logInfo m!"✅ {name}"
-  | 1, true, _ => bump 1; logWarning m!"❌ {name}\n   Under your definition this is TRUE, but it should be FALSE. The referee has a Lean proof that it holds, so your definition accepts something it should reject."
-  | 1, false, false => bump 2; logWarning m!"❓ {name}\n   Inconclusive: the referee could neither prove nor refute this. This is not evidence against your definition."
+  | 1, true, _ => bump 1; logWarning m!"❌ {name}\n   This should be false, but with your definition it's true. The referee has a proof: your definition accepts something it should reject."
+  | 1, false, false => bump 2; logWarning m!"❓ {name}\n   Undecided: the referee could neither prove nor disprove this. It doesn't count against you."
   -- a mutant should be caught (`P`, "the mutant agrees with every probe", is false)
-  | 3, false, true => bump 0; logInfo m!"✅ {name}\n   (one of your probes tells it apart from the right definition)"
-  | 3, true, _ => bump 1; logWarning m!"❌ {name}\n   This wrong definition survives: it gives the right verdict on every one of your examples, so they cannot tell it apart from the right definition."
-  | 3, false, false => bump 2; logWarning m!"❓ {name}\n   Inconclusive: the referee could not decide whether one of your probes catches this wrong definition."
+  | 3, false, true => bump 0; logInfo m!"✅ {name}\n   (one of your examples catches it)"
+  | 3, true, _ => bump 1; logWarning m!"❌ {name}\n   This wrong definition gets every one of your examples right, so your examples can't catch it."
+  | 3, false, false => bump 2; logWarning m!"❓ {name}\n   Undecided: the referee couldn't tell whether your examples catch this wrong definition."
   -- should be open
-  | 2, false, false => bump 0; logInfo m!"✅ {name}\n   (the referee could not settle it, as expected)"
-  | 2, true, _ => bump 1; logWarning m!"❌ {name}\n   The referee PROVED this. A famous open problem should not be this easy: your statement is probably vacuous."
-  | 2, false, true => bump 1; logWarning m!"❌ {name}\n   The referee REFUTED this. Your statement is false for a silly reason."
+  | 2, false, false => bump 0; logInfo m!"✅ {name}\n   (undecided, as it should be)"
+  | 2, true, _ => bump 1; logWarning m!"❌ {name}\n   The referee proved this. An open problem shouldn't be this easy, so your statement probably says nothing."
+  | 2, false, true => bump 1; logWarning m!"❌ {name}\n   The referee disproved this. Your statement is false for a silly reason."
   -- an answer to a question (`#expect_choice`): settled by evaluation
   | _, true, _ => bump 0; logInfo m!"✅ {name}"
-  | _, false, true => bump 1; logWarning m!"❌ {name}\n   This is not the right answer. Read the question and the lesson again."
-  | _, false, false => bump 2; logWarning m!"❓ {name}\n   Inconclusive: the referee could not evaluate your answer."
+  | _, false, true => bump 1; logWarning m!"❌ {name}\n   Not the right answer. Read the question and the lesson again."
+  | _, false, false => bump 2; logWarning m!"❓ {name}\n   Undecided: the referee couldn't evaluate your answer."
 
 elab_rules : command
   | `(#expect_true $n:str $[$u]? : $t) => runTest n.getString t (getUnfolds u) 0
@@ -499,7 +499,8 @@ says the same as the reference `Q`.
 For a **closed statement** (a theorem statement: the test is `foo ↔ Q`), logical
 equivalence is the wrong notion: any two true statements are equivalent, so `1 = 1` would
 "say" AM-GM. The referee therefore compares their *shape*: the same binders, hypotheses and
-conclusion, in the same order. The two sides of an `=` may be swapped and reordered (`a * b`
+conclusion. Binders may come in any order (a variable is matched with a variable of the same
+type), implicit or explicit, and `P ∧ Q` as a hypothesis counts as `P` and `Q`. The two sides of an `=` may be swapped and reordered (`a * b`
 for `b * a`), the sides of `≤` and `<` may be rewritten by algebra (`ring`), `≥`/`>` are
 read as `≤`/`<`, and `¬`, `≠` may be pushed inwards (`push_neg`). When the shapes differ, the referee looks for a proof that the
 statements differ (one true and the other false), so that a ❌ is always backed by a proof.
@@ -569,6 +570,19 @@ partial def hypotheses (e : Expr) : MetaM (Array Expr × Expr) := do
     return (#[], e)
   | _ => return (#[], e)
 
+/-- A hypothesis as a list of hypotheses: `P ∧ Q` counts as `P` and `Q`. -/
+partial def splitAnd (h : Expr) : MetaM (List Expr) := do
+  let h ← canonRel h
+  if h.isAppOfArity ``And 2 then
+    return (← splitAnd (h.getArg! 0)) ++ (← splitAnd (h.getArg! 1))
+  return [h]
+
+/-- Open every leading `∀` (and `→`) of `e`, unfolding reducibly as `canonRel` does. -/
+partial def openForalls {α : Type} (e : Expr) (k : Array Expr → Expr → TermElabM α) : TermElabM α := do
+  match ← canonRel e with
+  | .forallE n t b bi => withLocalDecl n bi t fun x => openForalls (b.instantiate1 x) fun xs c => k (#[x] ++ xs) c
+  | c => k #[] c
+
 mutual
 /-- Can the hypotheses `xs` be paired with `ys`, each pair of the same shape? -/
 partial def matchAll : List Expr → List Expr → TermElabM Bool
@@ -588,18 +602,7 @@ partial def sameShape (a b : Expr) : TermElabM Bool := do
   let b ← canonRel b
   if a == b then return true
   match a, b with
-  | .forallE n t₁ b₁ bi, .forallE _ t₂ b₂ _ =>
-    if !b₁.hasLooseBVars && !b₂.hasLooseBVars && (← isProp t₁) then
-      -- implications: the hypotheses in a row may come in any order (`(hab : a ≤ b)
-      -- (ha : 0 ≤ a)` for `(ha : 0 ≤ a) (hab : a ≤ b)`), then the conclusions must match
-      let (hs₁, c₁) ← hypotheses a
-      let (hs₂, c₂) ← hypotheses b
-      unless hs₁.size == hs₂.size do return false
-      unless ← matchAll hs₁.toList hs₂.toList do return false
-      return ← sameShape c₁ c₂
-    unless ← withReducible (isDefEq t₁ t₂) do
-      unless (← isProp t₁) && (← sameShape t₁ t₂) do return false
-    withLocalDecl n bi t₁ fun x => sameShape (b₁.instantiate1 x) (b₂.instantiate1 x)
+  | .forallE .., .forallE .. => telescopeShape a b
   | _, _ =>
     let fa := a.getAppFn
     let fb := b.getAppFn
@@ -637,6 +640,40 @@ partial def sameShape (a b : Expr) : TermElabM Bool := do
         unless ← withReducible (isDefEq x y) do
           unless ← termsEqual x y do return false
     return true
+
+/-- Two statements that start with `∀` or `→`. All the binders of `a` are opened; those of `b`
+are then matched with them **in any order**, a variable with a variable of the same type, so
+that `(b a : ℝ)` matches `(a b : ℝ)`, `{R : Type*} [CommRing R]` matches the same binders
+written later or explicitly, and `{x}` matches `(x)`. The hypotheses are compared as a set,
+with `P ∧ Q` counted as `P` and `Q`; then the conclusions must have the same shape. Renaming
+and reordering binders does not change what a statement says, so this is sound. -/
+partial def telescopeShape (a b : Expr) : TermElabM Bool :=
+  openForalls a fun xs ca => do
+    let mut vars := #[]
+    let mut hyps := #[]
+    for x in xs do
+      let t ← inferType x
+      if ← isProp t then hyps := hyps ++ (← splitAnd t).toArray else vars := vars.push x
+    matchBinders vars.toList hyps.toList ca b []
+
+/-- Match the binders of `b`, one by one, with the variables `vars` of the other statement
+(backtracking over variables of the same type), collecting `b`'s hypotheses in `bh`. -/
+partial def matchBinders (vars hyps : List Expr) (ca b : Expr) (bh : List Expr) : TermElabM Bool := do
+  match ← canonRel b with
+  | .forallE _ t body _ =>
+    if ← isProp t then
+      -- a hypothesis that a later binder refers to: too unusual to reorder
+      if body.hasLooseBVars then return false
+      return ← matchBinders vars hyps ca body (bh ++ (← splitAnd t))
+    for i in [0:vars.length] do
+      let x := vars[i]!
+      if ← withReducible (isDefEq (← inferType x) t) then
+        if ← matchBinders (vars.eraseIdx i) hyps ca (body.instantiate1 x) bh then return true
+    return false
+  | cb =>
+    unless vars.isEmpty && hyps.length == bh.length do return false
+    unless ← matchAll hyps bh do return false
+    sameShape ca cb
 end
 
 /-- The statement after a preprocessing tactic (`push_neg`, unfolding `≠`, …) run on the goal
@@ -760,11 +797,11 @@ def runEquiv (name : String) (t : Term) (unfolds : Array Ident) (known : Option 
     equivVerdict E unfolds known
   match verdict with
   | .same => bump 0; logInfo m!"✅ {name}"
-  | .falseButTrue => bump 1; logWarning m!"❌ {name}\n   Your statement is FALSE (the referee has a counterexample), but the intended statement is TRUE: they do not say the same thing."
-  | .trueButFalse => bump 1; logWarning m!"❌ {name}\n   Your statement is TRUE (the referee proved it), but the intended statement is FALSE: they do not say the same thing."
-  | .differ => bump 1; logWarning m!"❌ {name}\n   The referee proved that your definition and the intended one disagree on some input."
-  | .trueOtherShape => bump 2; logWarning m!"❓ {name}\n   Your statement is true, but it is not the statement asked for: its hypotheses or its conclusion differ from the intended ones. (Two true statements cannot be told apart by proofs, so this is ❓, not ❌.)"
-  | .unknown => bump 2; logWarning m!"❓ {name}\n   Inconclusive: the referee could not match your statement with the intended one (same hypotheses and conclusion, up to algebra), nor show that they differ. Compare yours with the description, piece by piece."
+  | .falseButTrue => bump 1; logWarning m!"❌ {name}\n   Your statement is false (the referee has a counterexample), but the intended one is true. They don't say the same thing."
+  | .trueButFalse => bump 1; logWarning m!"❌ {name}\n   Your statement is true (the referee proved it), but the intended one is false. They don't say the same thing."
+  | .differ => bump 1; logWarning m!"❌ {name}\n   The referee proved that your definition and the intended one disagree somewhere."
+  | .trueOtherShape => bump 2; logWarning m!"❓ {name}\n   Your statement is true, but it isn't the one asked for: the hypotheses or the conclusion differ. (Proofs can't tell two true statements apart, so this is ❓, not ❌.)"
+  | .unknown => bump 2; logWarning m!"❓ {name}\n   Undecided: the referee couldn't match your statement with the intended one, or show that they differ. Compare yours with the description, piece by piece."
 
 elab_rules : command
   | `(#expect_equiv $n:str $[$u]? : $t $[using $h]?) => runEquiv n.getString t (getUnfolds u) h
@@ -803,7 +840,7 @@ elab_rules : command
       return if errs.isEmpty then none else some ("\n".intercalate errs)
     match err with
     | none => bump 0; logInfo m!"✅ {name}"
-    | some msg => bump 1; logWarning m!"❌ {name}\n   This does not have the expected type. Lean says: {msg}"
+    | some msg => bump 1; logWarning m!"❌ {name}\n   This doesn't have the expected type. Lean says: {msg}"
 
 /-! ## Answers to questions
 
@@ -853,10 +890,10 @@ elab_rules : command
     let unk := rs.filter (fun r => !r.2.1 && !r.2.2)
     if !bad.isEmpty then
       bump 1
-      logWarning m!"❌ {n.getString}\n   This should satisfy your axioms, but the referee proved that {bad.map (·.1)} fail(s) here: a violated axiom."
+      logWarning m!"❌ {n.getString}\n   This should satisfy your axioms, but the referee proved that {bad.map (·.1)} fail(s) here."
     else if !unk.isEmpty then
       bump 2
-      logWarning m!"❓ {n.getString}\n   Inconclusive: the referee could not decide {unk.map (·.1)} in this example. This is not evidence against your definition."
+      logWarning m!"❓ {n.getString}\n   Undecided: the referee couldn't decide {unk.map (·.1)} in this example. It doesn't count against you."
     else
       bump 0; logInfo m!"✅ {n.getString}"
   | `(#expect_not_model $n:str $[$u]? : $t) => do
@@ -868,10 +905,10 @@ elab_rules : command
       bump 0; logInfo m!"✅ {n.getString}\n   (ruled out by {bad.map (·.1)})"
     else if !unk.isEmpty then
       bump 2
-      logWarning m!"❓ {n.getString}\n   Inconclusive: the referee could not decide {unk.map (·.1)} in this example. This is not evidence against your definition."
+      logWarning m!"❓ {n.getString}\n   Undecided: the referee couldn't decide {unk.map (·.1)} in this example. It doesn't count against you."
     else
       bump 1
-      logWarning m!"❌ {n.getString}\n   This example should violate one of your axioms, but the referee proved that it satisfies all of them."
+      logWarning m!"❌ {n.getString}\n   This example should break one of your axioms, but the referee proved it satisfies all of them."
 
 /-- `#no_sorry foo` — reject definitions that use `sorry`. -/
 elab "#no_sorry " id:ident : command => do

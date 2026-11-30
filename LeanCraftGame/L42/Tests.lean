@@ -1,29 +1,51 @@
-/- Hidden test battery for Level 42: Matrices, bases and dimension. -/
+/- Hidden test battery for Level 42: Audit: true for the wrong reason. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L42.Player
 
 open L42
 
-#no_sorry rotM
-#no_sorry fibM
-#no_sorry fib
-#no_sorry singular
-#no_sorry detB
-#level_start "Matrices, bases and dimension"
+#no_sorry BoundedOn
+#no_sorry missed
+#no_sorry q1
+#no_sorry q2
+#no_sorry q3
+#no_sorry q4
+#no_sorry q5
+#no_sorry q6
+#no_sorry q7
+#no_sorry q8
+#no_sorry q9
+#no_sorry q10
+#level_start "Audit: true for the wrong reason"
 
-#expect_true "Reading: in !![1, 2; 3, 4], the entry in row 0, column 1 is 2" :
-  (!![1, 2; 3, 4] : Matrix (Fin 2) (Fin 2) ℚ) 0 1 = 2
-#expect_true "rotM sends ![1, 0] to ![0, 1]" unfolding rotM : rotM.mulVec ![1, 0] = ![0, 1]
-#expect_true "rotM sends ![0, 1] to ![-1, 0]" unfolding rotM : rotM.mulVec ![0, 1] = ![-1, 0]
-#expect_true "rotM ^ 4 is the identity" unfolding rotM : rotM ^ 4 = 1
-#expect_true "rotM has determinant 1" unfolding rotM : rotM.det = 1
-#expect_true "fib 1 = 1 and fib 2 = 1" unfolding fib fibM : fib 1 = 1 ∧ fib 2 = 1
-#expect_true "fib 10 = 55" unfolding fib fibM : fib 10 = 55
-#expect_true "fib 0 = 0" unfolding fib fibM : fib 0 = 0
-#expect_true "singular has determinant 0" unfolding singular : singular.det = 0
-#expect_true "singular has no zero entry" unfolding singular :
-  singular 0 0 ≠ 0 ∧ singular 0 1 ≠ 0 ∧ singular 1 0 ≠ 0 ∧ singular 1 1 ≠ 0
-#expect_true "detB is the determinant of !![2, 1; 7, 4]" unfolding detB :
-  detB = (!![2, 1; 7, 4] : Matrix (Fin 2) (Fin 2) ℚ).det
+-- BoundedOn in toy worlds
+#expect_true "BoundedOn: x ↦ x is bounded on [0, 1]" unfolding BoundedOn :
+  BoundedOn (fun x => x) (Set.Icc 0 1)
+#expect_false "BoundedOn: x ↦ x is not bounded on [0, ∞)" unfolding BoundedOn :
+  BoundedOn (fun x => x) (Set.Ici 0)
+#expect_false "BoundedOn: x ↦ -x is not bounded on [0, ∞)" unfolding BoundedOn :
+  BoundedOn (fun x => -x) (Set.Ici 0)
+
+-- The number ai_F leaves out
+#expect_true "missed: the claim of ai_F covers it (even, from 4 to 100)" unfolding missed :
+  4 ≤ missed ∧ missed ≤ 100 ∧ missed % 2 = 0
+#expect_true "missed: ai_F doesn't cover it" unfolding missed :
+  missed ∉ Finset.range 100
+
+-- Conventions behind the file
+#expect_false "100 ∈ Finset.range 100" : 100 ∈ Finset.range 100
+#expect_true "(4 : ℝ) ^ (1/2) = 1" : (4 : ℝ) ^ (1/2) = 1
+
+-- The audit
+#expect_choice "Audit A: 0 < x < 1 gives x² < x" : q1 = false
+#expect_choice "Audit B: continuous on [0, 1] means bounded" : q2 = false
+#expect_choice "Audit C: Fermat's derivative test" : q3 = true
+#expect_choice "Audit D: zero derivative means constant" : q4 = false
+#expect_choice "Audit E: √x ≤ x for x ≥ 1" : q5 = false
+#expect_choice "Audit F: Goldbach from 4 to 100" : q6 = false
+#expect_choice "Audit G: what Lean read" : q7 = 1
+#expect_choice "Audit H: √(x²) = |x|" : q8 = true
+#expect_choice "Audit I: the sum of the first n odd numbers" : q9 = true
+#expect_choice "Which proofs go back" : q10 = 2
 
 #level_report

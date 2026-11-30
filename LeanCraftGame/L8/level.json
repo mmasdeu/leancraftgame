@@ -1,25 +1,33 @@
 {
-  "world": "Logic",
-  "title": "∀ and →",
-  "skill": "writing definitions",
+  "slug": "generality",
+  "world": "Statements",
+  "title": "The right generality",
+  "skill": "writing statements",
   "exercise": "Write",
-  "mil": "§3.1",
+  "public": ["max {0} {1} is {0} or {1}, for finite sets"],
+  "hintsAfter": 1,
   "predict": [
-    {"test": "5 is an upper bound of x ↦ x", "statement": "`FnUb (fun x ↦ x) 5`: 5 is an upper bound of the identity."},
-    {"test": "x ↦ x² is monotone", "statement": "`MonotoneFn (fun x ↦ x ^ 2)` on all of ℝ."}
+    {"test": "max {0} {1} is {0} or {1}, for finite sets", "statement": "For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}` (in the lattice of sets, `max` is `∪`)."}
   ],
-  "public": ["3 is an upper bound of the constant function 3", "x ↦ 2x + 1 is monotone"],
+  "questions": [
+    {"answer": "q1", "text": "True or false: Lean finds an instance `CommRing ℕ`."},
+    {"answer": "q2", "text": "Mathlib declares `CommRing ℤ`. True or false: a lemma stated for every `[Ring R]` applies to ℤ."},
+    {"answer": "q3", "text": "True or false: a lemma stated for every `[CommRing R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ."}
+  ],
   "checks": [
-    {"lean": "#check (L8.FnUb : (ℝ → ℝ) → ℝ → Prop)\n#check (L8.FnLb : (ℝ → ℝ) → ℝ → Prop)\n#check (L8.MonotoneFn : (ℝ → ℝ) → Prop)",
-     "message": "Keep `FnUb FnLb : (ℝ → ℝ) → ℝ → Prop` and `MonotoneFn : (ℝ → ℝ) → Prop`."}
+    {"lean": "#check (L8.q1 : Bool)\n#check (L8.q2 : Bool)\n#check (L8.q3 : Bool)", "message": "Keep the answer lines `q1 q2 q3 : Bool`."}
   ],
   "hints": [
-    {"match": "upper bound of the constant", "steps": ["Is 3 strictly greater than 3?"], "hint": "`∀ x, f x ≤ a`, with `≤`, not `<`."},
-    {"match": "upper bound of x ↦", "hint": "`FnUb f a` is `∀ x, f x ≤ a`."},
-    {"match": "lower bound", "hint": "`FnLb f a` is `∀ x, a ≤ f x`."},
-    {"match": "x ↦ 2x + 1 is monotone", "steps": ["Did you put the hypothesis `a ≤ b` before `f a ≤ f b`?"], "hint": "`∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "is monotone", "hint": "`MonotoneFn f` is `∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "Mathlib's Monotone", "hint": "`∀ {a b : ℝ}, a ≤ b → f a ≤ f b`."},
-    {"match": "implicitly", "steps": ["Are `a` and `b` in curly brackets in your definition?"], "hint": "Write `∀ {a b : ℝ}, a ≤ b → f a ≤ f b`: the curly brackets make them implicit."}
+    {"match": "Question 1", "hint": "A ring has negatives: `-1` would have to be a natural number. ℕ is a commutative semiring."},
+    {"match": "Question 2", "hint": "`CommRing` extends `Ring`, so Lean finds `Ring ℤ` from `CommRing ℤ`."},
+    {"match": "Question 3", "hint": "Matrix multiplication is not commutative, so there is no `CommRing` instance on matrices (only `Ring`)."},
+    {"match": "add_sq' applies", "steps": ["Is ℕ a commutative ring? Which class of the list is ℕ?"], "hint": "ℕ has no subtraction: use `[CommSemiring R]`."},
+    {"match": "add_sq' says", "hint": "`statement add_sq' {R : Type*} [CommSemiring R] (a b : R) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2`."},
+    {"match": "mul_inv_rev' applies", "steps": ["Do two permutations commute?"], "hint": "Permutations form a group that is not commutative: use `[Group G]`."},
+    {"match": "mul_inv_rev' says", "hint": "`statement mul_inv_rev' {G : Type*} [Group G] (a b : G) : (a * b)⁻¹ = b⁻¹ * a⁻¹`."},
+    {"match": "max_cases' applies", "hint": "Put the type in curly brackets, `{α : Type*}`, and `(a b : α)` in round ones."},
+    {"match": "max_cases' says", "steps": ["In the lattice of sets, `max {0} {1}` is `{0, 1}`. Is it one of the two?"], "hint": "`statement max_cases' {α : Type*} [LinearOrder α] (a b : α) : max a b = a ∨ max a b = b`."},
+    {"match": "add_div' applies", "steps": ["Does ℂ have a `LinearOrder`?"], "hint": "Only the field structure is needed: `[Field K]`."},
+    {"match": "add_div' says", "hint": "`statement add_div' {K : Type*} [Field K] (a b c : K) : (a + b) / c = a / c + b / c`."}
   ]
 }

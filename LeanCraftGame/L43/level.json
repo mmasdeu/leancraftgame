@@ -1,29 +1,47 @@
 {
-  "world": "Topology",
-  "title": "Filters",
-  "skill": "reading and writing statements",
-  "exercise": "Write",
-  "mil": "§11.1",
-  "public": "all",
+  "slug": "audit-faithful",
+  "world": "Audits",
+  "title": "Audit: faithful to the paper?",
+  "skill": "comparing a formalization with the paper",
+  "exercise": "Audit",
+  "timeout": 120,
+  "predict": [
+    {
+      "test": "The k = 0 term: the sum over Finset.range 1 is 1/2",
+      "statement": "`∑ k ∈ Finset.range 1, (1 : ℝ) / (k * (k + 1)) = 1 / 2`."
+    }
+  ],
   "questions": [
-    {"answer": "q1", "text": "What does `∃ᶠ n in atTop, P n` say?",
-     "choices": ["`∃ N, ∀ n ≥ N, P n`: eventually", "`∃ n, P n`: at least once", "`∀ n, P n`: always", "`∀ N, ∃ n ≥ N, P n`: infinitely often"]},
-    {"answer": "q2", "text": "In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go?",
-     "choices": ["`l₂`", "`l₁`", "neither: the inputs are fixed"]},
-    {"answer": "q3", "text": "True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`."}
+    {"answer": "q1", "text": "Bolzano–Weierstrass: which candidate says what the paper says?",
+     "choices": ["(0), with `Monotone φ`", "(1), with `∀ n, ∃ M`", "(2)"]},
+    {"answer": "q2", "text": "The extreme value theorem: which candidate says what the paper says?",
+     "choices": ["(0), with no hypothesis on `a` and `b`", "(1)", "(2), with `∀ x` before `∃ c`"]},
+    {"answer": "q3", "text": "The telescoping sum: which candidate says what the paper says?",
+     "choices": ["(0)", "(1), over `Finset.range n`", "(2), with no type ascription"]}
   ],
   "checks": [
-    {"lean": "#check (L43.EventuallyPos : (ℕ → ℝ) → Prop)\n#check (L43.OftenZero : (ℕ → ℝ) → Prop)\n#check (L43.ConvTo : (ℕ → ℝ) → ℝ → Prop)\n#check (L43.ToInfinity : (ℕ → ℝ) → Prop)\n#check (L43.ContAt : (ℝ → ℝ) → ℝ → Prop)",
-     "message": "Keep the names and the types of the five definitions."}
+    {
+      "lean": "#check (L43.phi : ℕ → ℕ)\n#check (L43.ab : ℝ × ℝ)\n#check (L43.nOff : ℕ)\n#check (L43.geom : Prop)\n#check (L43.q1 : Fin 3)\n#check (L43.q2 : Fin 3)\n#check (L43.q3 : Fin 3)",
+      "message": "Keep `phi : ℕ → ℕ`, `ab : ℝ × ℝ`, `nOff : ℕ`, the statement `geom` and the answer lines."
+    }
   ],
   "hints": [
-    {"match": "Question 1", "hint": "`∃ᶠ` is \"frequently\": however far you go, `P` holds again further on."},
-    {"match": "Question 2", "hint": "The order is: function, filter on its inputs, filter on its outputs."},
-    {"match": "Question 3", "hint": "`⊥` contains every set, so every preimage is in it: everything tends to everything along `⊥`."},
-    {"match": "EventuallyPos", "hint": "`∀ᶠ n in atTop, 0 < u n`."},
-    {"match": "OftenZero", "steps": ["\"Infinitely often\" is \"frequently\": which of `∀ᶠ` and `∃ᶠ`?"], "hint": "`∃ᶠ n in atTop, u n = 0`."},
-    {"match": "ConvTo", "steps": ["The index `n` goes to infinity: `atTop`. Where do the values `u n` go?"], "hint": "`Tendsto u atTop (𝓝 a)`."},
-    {"match": "ToInfinity", "hint": "`Tendsto u atTop atTop`: `atTop` on `ℝ` is the filter of the sets containing some `[M, ∞)`."},
-    {"match": "ContAt", "steps": ["As `y` approaches `x`, `f y` should approach `f x`. Which filter is on the inputs?"], "hint": "`Tendsto f (𝓝 x) (𝓝 (f x))`."}
+    {"match": "Question 1", "steps": ["In (0), try `φ = fun _ => 0`. What is `u ∘ φ`?", "In (1), is the hypothesis `∀ n, ∃ M, |u n| ≤ M` ever false?"],
+     "hint": "(0) accepts a constant `φ`, and then `u ∘ φ` is constant: true for every sequence. (1) assumes nothing (take `M = |u n|`), so it claims that `n ↦ n` has a convergent subsequence: false. (2) is the theorem."},
+    {"match": "Question 2", "steps": ["In (0), take `a = 1` and `b = 0`. What is `Set.Icc 1 0`?", "In (2), try `c = x`."],
+     "hint": "(0) asks for `c ∈ Set.Icc 1 0 = ∅`: false. (2) is trivially true with `c = x`. (1) is the theorem."},
+    {"match": "Question 3", "steps": ["In (1), what is the term `k = 0`?", "In (2), which type do `k` and `n` get? What is `1 / 2` there?"],
+     "hint": "(1) has a `k = 0` term, `1 / 0 = 0`, and stops at `n - 1`: false at `n = 1`. (2) is over ℕ, where every term and `n / (n + 1)` are `0`: true, and says nothing. (0) is the theorem."},
+    {"match": "phi: it is Monotone", "steps": ["`Monotone` allows equal values. Which simplest `φ` is monotone?"],
+     "hint": "A constant map, `fun _ => 0`."},
+    {"match": "phi: every sequence", "steps": ["Along which `φ` is `u ∘ φ` the same number at every `n`?"],
+     "hint": "A constant `φ`: then `u (φ n) = u (φ 0)` for every `n`, and a constant sequence converges."},
+    {"match": "ab:", "steps": ["Which candidate has no hypothesis on `a` and `b`? When is `Set.Icc a b` empty?"],
+     "hint": "When `b < a`, for example `(1, 0)`. Then no `c` lies in the interval and candidate (0) is false for every `f`."},
+    {"match": "nOff:", "steps": ["Write out the sum over `Finset.range 1`: which `k` does it contain?"],
+     "hint": "At `n = 1` the sum is the single term `k = 0`, which is `1 / 0 = 0`, but `1 / 2 ≠ 0`. Any `n ≥ 1` works."},
+    {"match": "The k = 0 term", "hint": "`Finset.range 1 = {0}`, so the sum is the single term `1 / (0 * 1) = 1 / 0 = 0`."},
+    {"match": "geom says", "steps": ["Which `Finset.range` contains `0, 1, …, n`?", "Over ℕ, `(x ^ (n + 1) - 1) / (x - 1)` rounds and subtracts with junk values. Which type does the paper mean?", "What happens at `x = 1` without the hypothesis?"],
+     "hint": "`statement geom (x : ℝ) (n : ℕ) (hx : x ≠ 1) : ∑ k ∈ Finset.range (n + 1), x ^ k = (x ^ (n + 1) - 1) / (x - 1)`."}
   ]
 }

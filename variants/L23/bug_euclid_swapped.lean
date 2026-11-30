@@ -12,5 +12,4 @@ statement euclid : ∃ p, ∀ n : ℕ, n ≤ p ∧ Nat.Prime p
 
 statement euclid_mod4 : ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3
 
-def q1 : Fin 3 := 1
-def q2 : Bool := true
+def q1 : Bool := true

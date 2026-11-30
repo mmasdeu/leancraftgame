@@ -1,0 +1,16 @@
+def negSq (x : ℤ) : ℤ := (-x) ^ 2
+def q1 : Bool := false
+def sqOf (f : ℝ → ℝ) (x : ℝ) : ℝ := f x ^ 2
+def q2 : Bool := true
+def ratio (a b c : ℝ) : ℝ := a / (b * c)
+def q3 : Bool := false
+def tower : ℕ := 2 ^ 3 ^ 2
+def q4 : Bool := true
+def diff3 (a b c : ℤ) : ℤ := a - b - c
+def q5 : Bool := true
+def addThenDouble : ℕ → ℕ := fun x ↦ (x + 1) * 2
+def q6 : Bool := false
+def fSucc (f : ℕ → ℕ) (n : ℕ) : ℕ := f n + 1
+def q7 : Bool := false
+def am (a b : ℝ) : ℝ := (a + b) / 2
+def q8 : Bool := false

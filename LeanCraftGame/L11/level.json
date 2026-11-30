@@ -1,21 +1,37 @@
 {
+  "slug": "exists",
   "world": "Logic",
-  "title": "∧, ∨ and ↔",
-  "skill": "writing statements",
+  "title": "∃, ∃! and connectives",
+  "skill": "writing definitions",
   "exercise": "Write",
-  "mil": "§3.4–3.5",
   "predict": [
-    {"test": "some x satisfies x > 5 → x = 0", "statement": "`∃ x : ℝ, x > 5 → x = 0`"}
+    {"test": "∃ x, x > 5 → x² + 1 = 0", "statement": "`∃ x : ℝ, x > 5 → x ^ 2 + 1 = 0`"}
   ],
-  "public": ["x ↦ x - 1 has a zero in [0, 2]"],
+  "public": ["x ↦ x takes both signs", "x ↦ x - 1 has a zero in [0, 2]", "x ↦ x - 1 has exactly one zero"],
+  "questions": [
+    {"answer": "q1", "text": "\"`f` has a zero in `[0, 1]`\": `∃ x, 0 ≤ x ∧ x ≤ 1 → f x = 0`. Faithful?"},
+    {"answer": "q2", "text": "\"`f` vanishes at two different points\": `∃ x y, f x = 0 ∧ f y = 0`. Faithful?"},
+    {"answer": "q3", "text": "\"`f` has no zero, and `f 0 > 0`\": `¬ ∃ x, f x = 0 ∧ f 0 > 0`. Faithful?"},
+    {"answer": "q4", "text": "\"If `f 0 = 0` and `f 1 = 0`, then `f` has a zero\": `f 0 = 0 ∧ f 1 = 0 → ∃ x, f x = 0`. Faithful?"},
+    {"answer": "q5", "text": "\"`f` has exactly one zero in `[0, 1]`\": `∃! x, 0 ≤ x ∧ x ≤ 1 ∧ f x = 0`. Faithful?"}
+  ],
   "checks": [
-    {"lean": "#check (L11.HasZeroIn : (ℝ → ℝ) → ℝ → ℝ → Prop)", "message": "Keep `HasZeroIn : (ℝ → ℝ) → ℝ → ℝ → Prop`."}
+    {"lean": "#check (L11.TakesBothSigns : (ℝ → ℝ) → Prop)\n#check (L11.HasZeroIn : (ℝ → ℝ) → ℝ → ℝ → Prop)\n#check (L11.HasUniqueZero : (ℝ → ℝ) → Prop)\n#check (L11.q1 : Bool)\n#check (L11.q2 : Bool)\n#check (L11.q3 : Bool)\n#check (L11.q4 : Bool)\n#check (L11.q5 : Bool)",
+     "message": "Keep the names and types: `TakesBothSigns HasUniqueZero : (ℝ → ℝ) → Prop`, `HasZeroIn : (ℝ → ℝ) → ℝ → ℝ → Prop`, and the answers `q1` … `q5 : Bool`."}
   ],
   "hints": [
-    {"match": "lt_iff'", "hint": "`statement lt_iff' (x y : ℝ) : x < y ↔ x ≤ y ∧ x ≠ y`."},
-    {"match": "abs_lt'", "steps": ["`|x| < y` needs *both* bounds: is that `∧` or `∨`?"], "hint": "`statement abs_lt' (x y : ℝ) : |x| < y ↔ -y < x ∧ x < y`."},
-    {"match": "le_abs'", "hint": "`statement le_abs' (x y : ℝ) : x ≤ |y| ↔ x ≤ y ∨ x ≤ -y`."},
-    {"match": "x > 5", "hint": "An implication with a false hypothesis is true: take `x = 0`."},
-    {"match": "has a zero in", "steps": ["Under `∃`, should the conditions be joined with `→` or with `∧`?"], "hint": "`∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0`."}
+    {"match": "x ↦ x takes both signs", "steps": ["Can one `x` give a value that is both positive and negative?"], "hint": "Two separate witnesses: `(∃ x, f x > 0) ∧ (∃ x, f x < 0)`."},
+    {"match": "takes both signs", "hint": "`(∃ x, f x > 0) ∧ (∃ x, f x < 0)`."},
+    {"match": "x ↦ x + 10 has a zero", "steps": ["Under `∃`, are the conditions joined with `→` or with `∧`? Take `x = 2`: what does your definition say?"], "hint": "`∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0`."},
+    {"match": "has a zero in", "hint": "`∃ x, a ≤ x ∧ x ≤ b ∧ f x = 0`, with both ends included."},
+    {"match": "the zero function has exactly one", "steps": ["Every `x` is a zero of the zero function. Does your definition say that the zero is unique?"], "hint": "`∃! x, f x = 0`, or `∃ x, f x = 0 ∧ ∀ y, f y = 0 → y = x`."},
+    {"match": "constant function 1 has exactly one", "steps": ["The constant function 1 has no zero at all. Does your definition ask for one?"], "hint": "`∃! x, f x = 0`."},
+    {"match": "has exactly one zero", "hint": "`∃! x, f x = 0`."},
+    {"match": "x > 5 →", "hint": "An implication with a false hypothesis holds: take `x = 0`."},
+    {"match": "Question 1", "hint": "Try `x = 2` and a function with no zero at all."},
+    {"match": "Question 2", "hint": "Can `x` and `y` be the same number?"},
+    {"match": "Question 3", "hint": "How far to the right does the `∃` reach? Where would the parentheses have to go?"},
+    {"match": "Question 4", "hint": "Which binds tighter, `∧` or `→`?"},
+    {"match": "Question 5", "hint": "Unfold `∃!`: is it one point of `[0, 1]` that is a zero, with every other zero in `[0, 1]` equal to it?"}
   ]
 }

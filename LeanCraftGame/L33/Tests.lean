@@ -1,24 +1,29 @@
-/- Hidden test battery for Level 33: Reading the hierarchy. -/
+/- Hidden test battery: Groups in Mathlib. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L33.Player
 
-open L33
+#no_sorry L33.cauchy
+#no_sorry L33.σ
+#no_sorry L33.q1
+#no_sorry L33.q2
+#no_sorry L33.q3
+#no_sorry L33.q4
+#level_start "Groups in Mathlib"
 
-#no_sorry q1
-#no_sorry q2
-#no_sorry q3
-#no_sorry q4
-#no_sorry q5
-#no_sorry q6
-#no_sorry q7
-#level_start "Reading the hierarchy"
+#expect_choice "Question 1: `orderOf (2 : ℤ)`" : L33.q1 = 0
+#expect_choice "Question 2: which permutation acts first in a product" : L33.q2 = 1
+#expect_choice "Question 3: Cauchy without a finiteness assumption" : L33.q3 = false
+#expect_choice "Question 4: `Fintype.card H` for a subgroup `H`" : L33.q4 = false
 
-#expect_choice "Question 1: what `Field ℝ` gives you" : q1 = 3
-#expect_choice "Question 2: what `#check (-3 : ℕ)` does" : q2 = 2
-#expect_choice "Question 3: `mul_comm` on 2 × 2 matrices" : q3 = false
-#expect_choice "Question 4: the explicit arguments of `add_comm`" : q4 = 1
-#expect_choice "Question 5: a lemma for `[Ring R]`, used on ℤ" : q5 = true
-#expect_choice "Question 6: what `E` is" : q6 = 0
-#expect_choice "Question 7: an instance `Field ℤ`" : q7 = false
+#expect_equiv "cauchy: a prime divisor of the order of a finite group is the order of an element" :
+  L33.cauchy ↔ ∀ {G : Type} [Group G] [Finite G] (p : ℕ), p.Prime → p ∣ Nat.card G →
+    ∃ x : G, orderOf x = p
+  using fun p hp hd => @exists_prime_orderOf_dvd_card' _ _ _ p ⟨hp⟩ hd
+#expect_true "σ ^ 3 = 1" unfolding L33.σ :
+  L33.σ ^ 3 = 1
+#expect_true "σ ≠ 1" unfolding L33.σ :
+  L33.σ ≠ 1
+#expect_true "In Mathlib, orderOf (-1 : ℤ) = 2" :
+  orderOf (-1 : ℤ) = 2
 
 #level_report

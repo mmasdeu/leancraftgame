@@ -1,86 +1,127 @@
 /-
-# A colleague's groups
+# Classes and instances
 
-MIL 7.2 defines algebraic structures as structures whose fields are the operations
-*and* the axioms:
+*The library defines powers four times: in `ℕ`, in `ℤ`, for the `GaussInt` of
+{{level:structures}}, and for permutations. Noor wants it written once, with Lean finding
+the structure. This level builds a small copy of Mathlib's **type classes**.*
+
+## Classes
+
+A class is a structure whose instances Lean searches for by itself:
 
 ```lean
-structure Group₁ (α : Type*) where
-  mul : α → α → α
+class One₁ (α : Type) where
   one : α
-  inv : α → α
-  mul_assoc : ∀ x y z : α, mul (mul x y) z = mul x (mul y z)
-  mul_one : ∀ x : α, mul x one = x
-  one_mul : ∀ x : α, mul one x = x
-  inv_mul_cancel : ∀ x : α, mul (inv x) x = one
+
+class Dia₁ (α : Type) where
+  dia : α → α → α
+
+infixl:70 " ⋄ " => Dia₁.dia
+
+class Monoid₁ (α : Type) extends Dia₁ α, One₁ α
 ```
 
-A model of the structure is data (`mul`, `one`, `inv`) together with proofs of the
-axioms. Writing the axioms is the delicate part: too few, and junk satisfies them; too
-many, and genuine groups are rejected.
+`One₁ α` says `α` has a chosen element. `Dia₁ α` says `α` has a binary operation, written
+`a ⋄ b` (type `\diamond`). `extends` combines classes, so a `Monoid₁ α` has both. A real
+monoid class would also have the axioms. Here the tests check them on your examples.
 
-A colleague formalised groups with a *left* identity and a *right* inverse:
+## Instances
+
+An **instance** says that a given type has the structure:
 
 ```lean
-mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
-one_mul   : ∀ a, mul one a = a
-mul_inv   : ∀ a, mul a (inv a) = one
+instance natMul : Monoid₁ ℕ where
+  dia a b := a * b
+  one := 1
 ```
 
-Textbooks often give one-sided axioms, and with the *same* side they are
-enough: a left identity and left inverses imply a group. With mixed sides
-they are not. The axioms are satisfied by structures that are not groups,
-for instance some operations on a two-element set where `mul a one ≠ a`.
+## Using a class
 
-This is the auditor's question about any set of axioms: **does it admit
-junk models?** The way to answer it is not to stare at the axioms, but to
-look for a small model that satisfies them and fails a property every group
-has.
+A definition asks for any monoid through an instance argument in square brackets,
+`[Monoid₁ α]`. Lean finds the instance at each use:
+
+```lean
+def mpow {α : Type} [Monoid₁ α] (x : α) : ℕ → α
+  | 0 => One₁.one
+  | n + 1 => mpow x n ⋄ x
+```
+
+`mpow 2 10` finds `natMul` and gives `1024`. This search is how Mathlib knows `ℝ` is a field,
+and why one lemma about monoids covers them all. A type gets one instance of a class, so
+`ℕ` can't be a `Monoid₁` under both `*` and `+`. That's why Mathlib has separate additive
+classes such as `AddMonoid`.
+
+## Your task
+
+Write three instances. Powers then come for free:
+
+* `(Bool, xor, false)`: the Lean function `xor a b` is `true` when exactly one of `a`, `b`
+  is `true`.
+* `(ℤ, +, 0)`: here `x ⋄ y` means `x + y`.
+* `(ℕ → ℕ, ∘, id)`: `f ⋄ g` is "first `g`, then `f`". In Lean that is `f ∘ g`
+  (type `\comp`), the function `fun n => f (g n)`. The identity function is `id`.
+  Then `mpow f n` is `f` applied `n` times.
+
+The tests write `(· * 2)` for the function `fun n => n * 2`.
+
+:::more Class against structure
+`class` declares a structure and marks it for instance search; `instance` is a `def` of
+that structure, registered so that the search can use it. You can still use a class as a
+plain structure: `natMul.one` is `1`. In the other direction, `attribute [instance] foo`
+registers an existing `def` as an instance. Mathlib's `Monoid M` is a class with the
+operations and the axioms as fields, as in {{level:sams-groups}}.
+:::
+
+:::more Additive and multiplicative
+Because a type gets one instance of a class, Mathlib keeps two parallel hierarchies:
+`Monoid`/`AddMonoid`, `Group`/`AddGroup`, and lemmas `mul_comm`/`add_comm`. Most additive
+lemmas are generated from the multiplicative ones by the attribute `@[to_additive]`. The
+type synonyms `Additive M` and `Multiplicative A` switch between them: if `A` is an additive
+group, `Multiplicative A` is the same type seen as a multiplicative group.
+:::
+
+:::more Notation is a class too
+`a + b` is notation for `HAdd.hAdd a b`, and Lean finds an instance `HAdd α α α` (usually
+from `Add α`). `a * b` is `HMul.hMul`, `a⁻¹` is `Inv.inv`. A numeral `2 : α` uses an
+instance `OfNat α 2`. So `⋄` above works exactly the way `*` does in Mathlib: notation,
+then instance search.
+:::
 -/
-import Mathlib.Tactic
-
 namespace L29
 
-structure Group' (G : Type) where
-  mul : G → G → G
-  one : G
-  inv : G → G
-  mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
-  one_mul   : ∀ a, mul one a = a
-  mul_inv   : ∀ a, mul a (inv a) = one
+class One₁ (α : Type) where
+  one : α
 
-/-
-## Part A: Break it
+class Dia₁ (α : Type) where
+  dia : α → α → α
 
-Find a *junk model*: an operation on `Bool` (the type with the two values `true`
-and `false`) that satisfies every axiom of
-`Group'` but is NOT a group. Only give the data; the referee checks the
-axioms for you.
+infixl:70 " ⋄ " => Dia₁.dia
 
-Hint: is `mul a one = a` a consequence of the axioms above?
--/
+class Monoid₁ (α : Type) extends Dia₁ α, One₁ α
 
-def junkMul : Bool → Bool → Bool := sorry
-def junkOne : Bool := sorry
-def junkInv : Bool → Bool := sorry
+-- x ⋄ x ⋄ ⋯ ⋄ x (n times), in every monoid at once (done)
+def mpow {α : Type} [Monoid₁ α] (x : α) : ℕ → α
+  | 0 => One₁.one
+  | n + 1 => mpow x n ⋄ x
 
-/-
-## Part B: Fix it
+-- (ℕ, *, 1) (done)
+instance natMul : Monoid₁ ℕ where
+  dia a b := a * b
+  one := 1
 
-Write a correct definition. Keep `mul`, `one`, `inv` as the first three
-fields, in this order; the axioms are up to you.
+-- (Bool, xor, false)
+instance boolXor : Monoid₁ Bool where
+  dia a b := sorry
+  one := sorry
 
-The referee checks your structure against a zoo of models: real groups
-(which must satisfy all your axioms) and junk models (each of which must
-violate at least one). Some of the groups are not commutative.
--/
+-- (ℤ, +, 0)
+instance intAdd : Monoid₁ ℤ where
+  dia a b := sorry
+  one := sorry
 
-structure Group₂ (G : Type) where
-  mul : G → G → G
-  one : G
-  inv : G → G
-  mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
-  one_mul   : ∀ a, mul one a = a
-  mul_inv   : ∀ a, mul a (inv a) = one
+-- (ℕ → ℕ, composition, identity): f ⋄ g is "first g, then f"
+instance endo : Monoid₁ (ℕ → ℕ) where
+  dia f g := sorry
+  one := sorry
 
 end L29

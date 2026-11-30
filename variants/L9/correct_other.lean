@@ -1,6 +1,7 @@
-def FnUb (f : ℝ → ℝ) (a : ℝ) : Prop := ∀ x, f x ≤ a
-def FnHasUb (f : ℝ → ℝ) : Prop := ∃ a : ℝ, ∀ x, f x ≤ a
-def FnHasLb (f : ℝ → ℝ) : Prop := ∃ b, ∀ y, f y ≥ b
-def bound : ℝ := 100
-def root : ℝ := 4 / 2
-def TakesBothSigns (f : ℝ → ℝ) : Prop := ∃ x y, 0 < f x ∧ f y < 0
+def c1 : Option (ℕ × ℕ) := some (1, 3)
+def c2 : Option (ℝ × ℝ) := some (2, 0)
+def c3 : Option ℝ := none
+def c4 : Option (ℝ × ℝ) := some (3, 0)
+def c5 : Option (ℝ × ℝ) := none
+statement s2_fixed : ∀ x y : ℝ, ¬ y = 0 → x / y * y = x
+statement s4_fixed (x y : ℝ) (hy : y ≠ 0) (hx : x ≠ 0) : Real.log (y * x) = Real.log y + Real.log x

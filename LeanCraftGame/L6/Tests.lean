@@ -1,28 +1,27 @@
-/- Hidden test battery for Level 6: Generic statements. -/
+/- Hidden test battery: Finding lemmas. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L6.Player
 
-#no_sorry L6.sq_sub_sq'
-#no_sorry L6.absorb
-#no_sorry L6.max_comm'
-#no_sorry L6.dist_triangle'
-#level_start "Generic statements"
+#no_sorry L6.fact1
+#no_sorry L6.fact2
+#no_sorry L6.fact3
+#no_sorry L6.fact4
+#no_sorry L6.fact5
+#no_sorry L6.q1
+#no_sorry L6.q2
+#level_start "Finding lemmas"
 
-#expect_equiv "sq_sub_sq' says (a + b)(a - b) = a² - b² in every commutative ring" :
-  L6.sq_sub_sq' ↔ ∀ {R : Type} [CommRing R] (a b : R), (a + b) * (a - b) = a ^ 2 - b ^ 2
-  using fun a b => by ring
-#expect_equiv "absorb says x ⊓ (x ⊔ y) = x in every lattice" :
-  L6.absorb ↔ ∀ {α : Type} [Lattice α] (x y : α), x ⊓ (x ⊔ y) = x
-  using fun x y => inf_sup_self
-#expect_equiv "max_comm' says max a b = max b a in every linear order" :
-  L6.max_comm' ↔ ∀ {α : Type} [LinearOrder α] (a b : α), max a b = max b a
-  using fun a b => max_comm a b
-#expect_equiv "dist_triangle' is the triangle inequality in every metric space" :
-  L6.dist_triangle' ↔ ∀ {X : Type} [MetricSpace X] (x y z : X), dist x z ≤ dist x y + dist y z
-  using fun x y z => dist_triangle x y z
-#expect_type "sq_sub_sq' can be used as `h 3 2` for integers" :
-  (fun h : L6.sq_sub_sq' => h (3 : ℤ) 2) : L6.sq_sub_sq' → _
-#expect_type "max_comm' can be used as `h 1 2` for reals" :
-  (fun h : L6.max_comm' => h (1 : ℝ) 2) : L6.max_comm' → _
+#expect_choice "Question 1: the name of `a < b → a ≤ b`" : L6.q1 = 1
+#expect_choice "Question 2: what `Nat.le_of_dvd` says" : L6.q2 = 3
+#expect_type "fact1: in ℕ, a ∣ b and b ∣ a give a = b" :
+  L6.fact1 : ∀ {a b : ℕ}, a ∣ b → b ∣ a → a = b
+#expect_type "fact2: a prime is at least 2" :
+  L6.fact2 : ∀ {p : ℕ}, p.Prime → 2 ≤ p
+#expect_type "fact3: a < b and b ≤ c give a < c" :
+  L6.fact3 : ∀ {a b c : ℝ}, a < b → b ≤ c → a < c
+#expect_type "fact4: for 0 < c, a / c ≤ b ↔ a ≤ b * c" :
+  L6.fact4 : ∀ {a b c : ℝ}, 0 < c → (a / c ≤ b ↔ a ≤ b * c)
+#expect_type "fact5: |a - b| = |b - a|" :
+  L6.fact5 : ∀ a b : ℝ, |a - b| = |b - a|
 
 #level_report

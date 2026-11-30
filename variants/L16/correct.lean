@@ -1,8 +1,11 @@
-def squares : Set ℕ := Set.range (fun n => n ^ 2)
-def evensPre : Set ℕ := (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}
-statement preimage_inter' {α β : Type*} (f : α → β) (u v : Set β) :
-    f ⁻¹' (u ∩ v) = f ⁻¹' u ∩ f ⁻¹' v
-def f₀ : ℕ → ℕ := fun n => n % 2
-def s₀ : Set ℕ := {0}
-def t₀ : Set ℕ := {2}
-def y₀ : ℕ := 0
+def evens : Set ℕ := {n | Even n}
+def primes : Set ℕ := {n | Nat.Prime n}
+def oddPrimes : Set ℕ := primes \ evens
+def k₁ : ℕ := 2
+def n₁ : ℕ := 4
+def multiples (k : ℕ) : Set ℕ := {n | k ∣ n}
+def fourOrSix : Set ℕ := ⋃ k ∈ ({4, 6} : Set ℕ), multiples k
+def A : Bool → Bool → Set ℕ := fun i j => if i = j then {0} else ∅
+def x₂ : ℕ := 0
+def q1 : Bool := true
+def q2 : Fin 4 := 1

@@ -1,73 +1,112 @@
 /-
-# Vector spaces and linear maps
+# Topological spaces
 
-MIL's chapter on linear algebra starts with the hypotheses that make `V` a vector space
-over a field `K`:
+*Some spaces Noor needs have no sensible distance. Mathlib's most general notion of space
+keeps only the open sets. That's hard to test on `ℝ`, so the Annex builds a gallery of
+tiny spaces where the referee can check every open set. Sam has already written part of
+the library from memory.*
 
-```lean
-variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-```
+## Open sets
 
-Read them as: `K` is a field, `V` has an addition with `0` and `-`, and `K` acts on `V`
-by scalar multiplication `c • v` (type `\smul`), with the usual rules. Mathlib says
-"module" for what a course says "vector space": over a field they are the same thing.
-The plane `ℚ²` is the type `Fin 2 → ℚ`: a vector is a function from the two indices `0`,
-`1` to `ℚ`, written `![x, y]`, and `v 0`, `v 1` are its coordinates.
-
-## Linear maps are bundled
-
-A linear map `V →ₗ[K] W` (type `\to\_l`) is a **structure**: a function together with
-the proofs that it is linear.
+A **topology** on a type `X` says which subsets are *open*:
 
 ```lean
-structure LinearMap … (M : Type*) (M₂ : Type*) … where
-  toFun : M → M₂
-  map_add' : ∀ x y, toFun (x + y) = toFun x + toFun y
-  map_smul' : ∀ (c : R) x, toFun (c • x) = c • toFun x
+class TopologicalSpace (X : Type u) where
+  IsOpen : Set X → Prop
+  isOpen_univ : IsOpen Set.univ
+  isOpen_inter : ∀ s t, IsOpen s → IsOpen t → IsOpen (s ∩ t)
+  isOpen_sUnion : ∀ S : Set (Set X), (∀ t ∈ S, IsOpen t) → IsOpen (⋃₀ S)
 ```
 
-MIL builds one by giving the three fields:
+The whole space is open, the intersection of *two* open sets is open, and the union of
+*any* family of open sets is open (`∅` is the empty union).
 
-```lean
-example : V →ₗ[K] V where
-  toFun v := 3 • v
-  map_add' _ _ := smul_add ..
-  map_smul' _ _ := smul_comm ..
-```
+## Finite spaces
 
-A linear map is used like a function (`φ v`): Lean inserts a *coercion* from the structure
-to its `toFun`. Its kernel and range are `LinearMap.ker φ` and `LinearMap.range φ`, which
-are subspaces of `V` and `W` (next level).
+This level works on `Fin n = {0, 1, …, n-1}`. A subset is a `Finset (Fin n)`, and a family
+of subsets is a `Family n`, short for `Finset (Finset (Fin n))`. Every union is finite
+here, so the axioms only need `∅`, `Finset.univ`, and unions and intersections of *two*
+open sets. Write a family like a set: `({∅, {1}, Finset.univ} : Family 2)`.
+`∀ U ∈ T, P U` means "every `U` in `T` has `P U`".
 
-Here you give the `toFun` only: the referee proves `map_add'` and `map_smul'` for you, or
-finds that they fail.
+The gallery (`open Top` lets you drop the prefix) has `discrete n` (every set open) and
+`indiscrete n` (only `∅` and `Finset.univ`). **Sierpiński space** has two points `0` and
+`1`, and the open sets `∅`, `{1}` and `{0, 1}`.
 
-## Not every formula is linear
+## Continuity, limits, separation
 
-`v ↦ v + ![1, 0]` moves every point one step to the right. It looks harmless, but it is
-not linear: a linear map sends `0` to `0`, since `φ 0 = φ (0 + 0) = φ 0 + φ 0`.
+* A map `f` between two spaces is **continuous** when the preimage of every open set is
+  open. `Top.Ref.pre f V` is the preimage `f ⁻¹' V` of {{level:images}} as a `Finset`, and
+  `Top.Ref.img f U` the image `f '' U`.
+* A sequence `s` **converges** to `a` when every open set containing `a` contains `s n` for
+  all large `n`.
+* A space is **Hausdorff**, or T2, when any two different points `x` and `y` lie in
+  disjoint open sets `U ∋ x` and `V ∋ y`. The uniqueness of limits you met for real
+  sequences in {{level:convergence}} uses exactly this property.
+
+:::more Continuity in Mathlib
+`Continuous f` is a structure with one field, `isOpen_preimage`, and `continuous_def`
+unfolds it: `Continuous f ↔ ∀ s, IsOpen s → IsOpen (f ⁻¹' s)`. The topologies are
+instance arguments, so `Continuous f` alone does not show which topology is meant: on
+`ℝ`, it is the one from the metric. To compare two topologies on one type, Mathlib orders
+them (`t₁ ≤ t₂` means `t₁` is finer) and writes `Continuous[t₁, t₂] f`.
+:::
+
+:::more Separation axioms are classes
+`T0Space X`, `T1Space X` and `T2Space X` are classes in `Prop`, written as instance
+binders: `[T2Space X]`. Each implies the one before. `t2Space_iff` unfolds T2 with
+`Pairwise` and `Disjoint`. Lemmas that need Hausdorff carry the binder, for example
+`tendsto_nhds_unique` and `IsCompact.isClosed`.
+:::
+
+:::more Compactness
+Mathlib defines `IsCompact s` with filters: every nontrivial filter that contains `s` has a
+cluster point in `s`. `isCompact_iff_finite_subcover` gives the definition you know, with
+open covers indexed by any type and a `Finset` of indices. `CompactSpace X` is the class
+for "the whole space is compact".
+:::
 
 ## Your task
 
-1. `rot`: the rotation of the plane by a quarter turn, counterclockwise: it sends
-   `![1, 0]` to `![0, 1]` and `![0, 1]` to `![-1, 0]`.
-2. `proj`: the projection onto the first coordinate axis: `![x, y] ↦ ![x, 0]`.
-3. Refute the linearity of `shift`: give two vectors `u` and `w` such that
-   `shift (u + w) ≠ shift u + shift w`.
+1. Give `FinTopology` its axioms, one field per axiom, after `opens`.
+2. `mySierpinski`: the open sets of Sierpiński space.
+3. `IsCont T S f`: `f` is continuous from `Fin m` with topology `T` to `Fin n` with
+   topology `S`.
+4. `IsT2 T`: the topology `T` on `Fin n` is Hausdorff.
+5. In Sierpiński space, limits are not unique. The constant sequence at `p` converges to
+   `x` when every open set containing `x` contains `p`. Give `p` and two different
+   points `x` and `y` such that the constant sequence `p` converges to both.
+6. Sam's continuity uses images: `∀ U ∈ T, img f U ∈ S`. Give a map `f₂` from Sierpiński
+   space to `discrete 2` that Sam's definition accepts, but that is not continuous.
+7. Answer the question below the lesson.
 -/
-import Mathlib.LinearAlgebra.Matrix.ToLin
+import LeanCraftGame.Lib.Topology
 
 namespace L39
 
-def rot : (Fin 2 → ℚ) → (Fin 2 → ℚ) := sorry
+open Top
 
-def proj : (Fin 2 → ℚ) → (Fin 2 → ℚ) := sorry
+structure FinTopology (n : Nat) where
+  opens : Family n
+  -- your axioms here, for example `empty_mem : ∅ ∈ opens`
 
--- a translation, given
-def shift : (Fin 2 → ℚ) → (Fin 2 → ℚ) := fun v => v + ![1, 0]
+-- the open sets of Sierpiński space
+def mySierpinski : Family 2 := sorry
 
--- two vectors on which `shift` is not additive
-def u : Fin 2 → ℚ := sorry
-def w : Fin 2 → ℚ := sorry
+-- the preimage under f of every S-open set is T-open
+def IsCont {m n : Nat} (T : Family m) (S : Family n) (f : Fin m → Fin n) : Prop := sorry
+
+-- any two different points have disjoint open neighbourhoods
+def IsT2 {n : Nat} (T : Family n) : Prop := sorry
+
+-- the constant sequence at p converges to x and to y
+def p : Fin 2 := sorry
+def x : Fin 2 := sorry
+def y : Fin 2 := sorry
+
+-- Sam accepts it, but it is not continuous from sierpinski to discrete 2
+def f₂ : Fin 2 → Fin 2 := sorry
+
+def q1 : Bool := sorry
 
 end L39

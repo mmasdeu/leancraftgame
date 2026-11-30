@@ -1,9 +1,9 @@
 {
-  "world": "Getting Started",
+  "slug": "reading-a-file",
+  "world": "First Contact",
   "title": "Reading a Lean file",
   "skill": "reading",
   "exercise": "Read",
-  "mil": "§1 Introduction",
   "public": "all",
   "hintsAfter": 1,
   "questions": [
@@ -11,54 +11,45 @@
       "answer": "q1",
       "text": "Which line gives a name to a value?",
       "choices": [
-        "line 3, `variable (a b : ℝ)`",
-        "line 6, `def am …`",
-        "line 8, `#check am`",
-        "line 14, `example …`"
+        "line 5, `variable (a b : ℝ)`",
+        "line 8, `def am …`",
+        "line 10, `#check am 2 4`",
+        "line 15, `example …`"
       ]
     },
     {
       "answer": "q2",
-      "text": "What does `#check am` (line 8) tell you?",
+      "text": "What does `#check am 2 4` (line 10) print?",
       "choices": [
-        "the value of `am`",
-        "that `am` is correct",
-        "a proof that `am` is commutative",
-        "the type of `am`: it takes two reals and returns a real"
+        "`am 2 4 : ℝ`",
+        "`3`",
+        "`3 : ℝ`",
+        "`am (x y : ℝ) : ℝ`"
       ]
     },
     {
       "answer": "q3",
-      "text": "What does `#eval (7 + 2) / 2` (line 9) print?",
+      "text": "Which of the theorems on lines 12, 18 and 21 does this file really prove?",
       "choices": [
-        "`4.5`",
-        "`5`",
-        "`4`",
-        "an error: Lean cannot divide 9 by 2"
+        "all three",
+        "`am_comm` only",
+        "`am_comm` and `am_le_max'`",
+        "none: Lean does not check tactic proofs"
       ]
     },
     {
       "answer": "q4",
-      "text": "True or false: this file proves that `am a b ≤ max a b`."
+      "text": "True or false: `two_pos'` (line 23) takes `a` and `b` as arguments."
     },
     {
       "answer": "q5",
-      "text": "In `theorem am_comm : am a b = am b a` (line 11), where do `a` and `b` come from?",
-      "choices": [
-        "from `variable (a b : ℝ)` on line 3: they are arguments of the theorem",
-        "from the definition of `am` on line 6",
-        "Lean guesses them from the proof"
-      ]
-    },
-    {
-      "answer": "q6",
-      "text": "True or false: a later line of the file can use the fact on line 14 by its name."
+      "text": "True or false: a later line of the file can use the fact on line 15 by its name."
     }
   ],
   "checks": [
     {
-      "lean": "#check (L1.q1 : Fin 4)\n#check (L1.q2 : Fin 4)\n#check (L1.q3 : Fin 4)\n#check (L1.q4 : Bool)\n#check (L1.q5 : Fin 3)\n#check (L1.q6 : Bool)",
-      "message": "Keep the six answer lines as they are, and only change the value after `:=`."
+      "lean": "#check (L1.q1 : Fin 4)\n#check (L1.q2 : Fin 4)\n#check (L1.q3 : Fin 4)\n#check (L1.q4 : Bool)\n#check (L1.q5 : Bool)",
+      "message": "Keep the five answer lines. Only change the value after `:=`."
     }
   ],
   "hints": [
@@ -68,25 +59,24 @@
     },
     {
       "match": "Question 2",
-      "hint": "`#check` shows a type, never a value: `am (x y : ℝ) : ℝ`."
+      "steps": [
+        "Does `#check` compute anything?"
+      ],
+      "hint": "`#check` shows an expression and its type, never its value. `3` is what `#eval` would show, if it could compute with reals."
     },
     {
       "match": "Question 3",
       "steps": [
-        "What is the type of `7 + 2` when nothing says otherwise? How does division work there?"
+        "Line 21 has no `sorry` in it. What does its proof use?"
       ],
-      "hint": "Without a type, numbers are natural numbers, and `9 / 2` rounds down to `4`."
+      "hint": "`am_le_max'` is proved by citing `am_le_max`, whose proof is `sorry`. `#print axioms am_le_max'` lists `sorryAx`."
     },
     {
       "match": "Question 4",
-      "hint": "Look at the proof of `am_le_max`: `sorry` is a placeholder, not a proof."
+      "hint": "A `variable` becomes an argument only of the theorems whose statement uses it. `(0 : ℝ) < 2` mentions neither `a` nor `b`: try `#check @two_pos'`."
     },
     {
       "match": "Question 5",
-      "hint": "The `variable` line declares `a` and `b` for every theorem below it."
-    },
-    {
-      "match": "Question 6",
       "hint": "An `example` has no name, so nothing can refer to it."
     }
   ]

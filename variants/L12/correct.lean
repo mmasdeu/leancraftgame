@@ -1,5 +1,8 @@
-def ConvergesTo (s : ℕ → ℝ) (a : ℝ) : Prop := ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε
-statement convergesTo_const (a : ℝ) : ConvergesTo (fun _ ↦ a) a
-statement convergesTo_add (s t : ℕ → ℝ) (a b : ℝ) (hs : ConvergesTo s a) (ht : ConvergesTo t b) :
-    ConvergesTo (fun n ↦ s n + t n) (a + b)
-statement convergesTo_unique (s : ℕ → ℝ) (a b : ℝ) (sa : ConvergesTo s a) (sb : ConvergesTo s b) : a = b
+def SettlesPointwise (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := ∀ k, ∃ N, ∀ n ≥ N, F n k = g k
+def SettlesUniformly (F : ℕ → ℕ → ℕ) (g : ℕ → ℕ) : Prop := ∃ N, ∀ n ≥ N, ∀ k, F n k = g k
+def q1 : Fin 4 := 2
+def q2 : Fin 4 := 0
+def q3 : Fin 4 := 3
+def q4 : Fin 4 := 1
+def q5 : Fin 4 := 2
+def q6 : Bool := false

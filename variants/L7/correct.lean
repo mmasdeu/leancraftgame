@@ -1,8 +1,4 @@
-def a₁ : ℕ := 0
-def b₁ : ℕ := 1
-def a₂ : ℝ := -2
-def b₂ : ℝ := 1
-def x₃ : ℝ := 1
-def y₃ : ℝ := 0
-statement sq_le_sq_of_le (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) : a ^ 2 ≤ b ^ 2
-statement div_mul_cancel_ok (x y : ℝ) (h : y ≠ 0) : x / y * y = x
+statement amgm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : √(a * b) ≤ (a + b) / 2
+statement bernoulli (x : ℝ) (n : ℕ) (hx : -1 ≤ x) : (1 + x) ^ n ≥ 1 + n * x
+statement abs_lt' (x y : ℝ) : |x| < y ↔ -y < x ∧ x < y
+statement abs_add_lt (a b : ℝ) (h : a * b < 0) : |a + b| < |a| + |b|

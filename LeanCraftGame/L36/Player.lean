@@ -1,62 +1,99 @@
 /-
-# Groups in Mathlib
+# Endomorphisms, matrices, dimension
 
-MIL 9.1 leaves the home-made hierarchy behind and uses Mathlib's. The names to know:
+*Noor wants a classic theorem stated with every hypothesis it needs: an endomorphism of a
+finite-dimensional complex vector space has an eigenvalue. Then the quarter turn of
+{{level:linear-maps}} as a matrix.*
 
-* `[Group G]`: `G` is a group, written multiplicatively (`*`, `1`, `x⁻¹`);
-  `[AddGroup A]` is the additive version (`+`, `0`, `-x`).
-* `H : Subgroup G`: a subgroup (a carrier and three axioms, as in the last world). It
-  is used as a type, `↥H`, whose elements are the elements of `G` that lie in `H`.
-* `orderOf x`: the least `n > 0` with `x ^ n = 1` (and `0` if there is none);
-  `addOrderOf a` is the additive version, with `n • a = 0`.
-* `Nat.card G`: the number of elements of `G` (`0` if `G` is infinite). With an instance
-  `[Fintype G]` there is also `Fintype.card G`.
-* `ZMod n`: the integers modulo `n`. It is a commutative **ring**, so as a group it is
-  the *additive* group ℤ/nℤ: there, the order of `4` in `ZMod 12` is the least `n > 0`
-  with `n • 4 = 0`, which is `3` (since `3 • 4 = 12 = 0`).
-* `Equiv.Perm α`: the permutations of `α`, a group under composition. `Equiv.swap a b`
-  exchanges `a` and `b`; `σ * τ` is "first `τ`, then `σ`".
-* `MonoidHom.ker f : Subgroup G` and the quotient `G ⧸ H` appear in MIL 9.1 too.
+## Endomorphisms
 
-## Stating Lagrange
-
-Lagrange's theorem says that the order of a subgroup divides the order of the group:
+A linear map from a space to itself is an **endomorphism**. Mathlib's type for them:
 
 ```lean
-statement lagrange {G : Type*} [Group G] (H : Subgroup G) : Nat.card H ∣ Nat.card G
+abbrev Module.End (R : Type*) (M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] :=
+  M →ₗ[R] M
 ```
 
-The binders read: for every type `G` with a group structure, and every subgroup `H` of
-`G`. Note the instance binder `[Group G]` and the coercion `Nat.card H` (the cardinality
-of the type `↥H`).
+`abbrev` is a `def` that Lean unfolds freely. The eigen-vocabulary, for
+`f : Module.End K V`:
+
+```lean
+Module.End.eigenspace f μ : Submodule K V     -- {x | f x = μ • x}
+Module.End.HasEigenvector f μ x : Prop        -- x ∈ eigenspace f μ ∧ x ≠ 0
+Module.End.HasEigenvalue f μ : Prop           -- eigenspace f μ ≠ ⊥
+```
+
+With `f : Module.End K V`, the dot notation `f.HasEigenvalue μ` works too.
+
+## Hypotheses that are classes
+
+Some hypotheses about a space are written as instance binders, although they are plain
+propositions:
+
+* `[FiniteDimensional K V]`: `V` has a finite basis over `K`.
+* `[Nontrivial V]`: `V` has two different elements.
+
+A statement about "a complex vector space" starts with the type and its structure,
+`{V : Type*} [AddCommGroup V] [Module ℂ V]`, and then lists the hypotheses on `V`.
+
+## Matrices
+
+`Matrix m n R` is the type of matrices with rows indexed by `m`, columns by `n`, and
+entries in `R`. A matrix is a function of two indices: `M i j` is the entry in row `i`,
+column `j`, both counted from 0. The notation `!![a, b; c, d]` lists the rows, separated
+by `;`.
+
+* `A * B` is the product, `A ^ n` a power, and `1` the identity matrix.
+* `A.mulVec v` (written `A *ᵥ v` after `open Matrix`) multiplies `A` by the column
+  vector `v : Fin 2 → ℚ`. For example `!![1, 2; 3, 4].mulVec ![1, 0] = ![1, 3]`.
+
+## Dimension
+
+`Module.finrank K V : ℕ` is the dimension of `V` over `K`. The plane `Fin 2 → ℚ` has
+`finrank` 2. Like `Nat.card`, it is a natural number, so it has a value on every space.
+
+:::more `Module.End K V` is a ring
+Endomorphisms can be added and composed, and `Module.End K V` is a ring with
+`f * g = f ∘ g`: `Module.End.mul_apply` says `(f * g) x = f (g x)`, so `g` acts first,
+as for permutations. `f ^ n` is the `n`-th iterate, and `1` is the identity map.
+:::
+
+:::more Matrices are functions
+`Matrix m n R` is by definition `m → n → R`, so `M i j` is function application.
+`!![a, b; c, d]` is `Matrix.of ![![a, b], ![c, d]]`. `Matrix.toLin'` turns a matrix into
+the linear map `v ↦ A *ᵥ v` on `n → R`, and `LinearMap.toMatrix'` goes back. In both,
+column `j` of `A` is the image of the `j`-th basis vector.
+:::
+
+:::more `finrank` and `FiniteDimensional`
+`Module.finrank` is the natural-number shadow of `Module.rank`, which is a cardinal and
+can be infinite. Lemmas about `finrank` usually assume `[FiniteDimensional K V]`; read the
+hypotheses before you trust a dimension count. `Module.finrank_of_not_finite` says what
+happens without it.
+:::
 
 ## Your task
 
-1. Write `lagrange` as above (copy the shape; this is your model).
-2. Write `cauchy`, Cauchy's theorem: for a finite group `G` (`[Group G] [Fintype G]`) and
-   a natural number `p`, if `p` is prime (`p.Prime`) and `p` divides `Fintype.card G`,
-   then some `x : G` has `orderOf x = p`. Give the binders in this order: `G`, the two
-   instances, `p`, then the two hypotheses.
-3. `ord4`: the order of `4` in the additive group `ZMod 12`.
-4. `σ`: a permutation of `Fin 3 = {0, 1, 2}` of order 3, and `τ` one of order 2.
+1. `exists_eig`: state *every endomorphism of a finite-dimensional complex vector space
+   has an eigenvalue*, with every hypothesis it needs. After `{V : Type*}` and its two
+   structure instances, the hypotheses may come in any order.
+2. `rotM`: the matrix of the counterclockwise quarter turn, which sends `![1, 0]` to
+   `![0, 1]` and `![0, 1]` to `![-1, 0]`.
+3. Answer the questions below the lesson.
 -/
-import Mathlib.GroupTheory.OrderOfElement
-import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLin
 
 namespace L36
 
-statement lagrange : sorry
+statement exists_eig : sorry
 
-statement cauchy : sorry
+def rotM : Matrix (Fin 2) (Fin 2) ℚ := sorry
 
--- the least n > 0 with n • (4 : ZMod 12) = 0
-def ord4 : ℕ := sorry
-
--- a permutation of {0, 1, 2} of order 3
-def σ : Equiv.Perm (Fin 3) := sorry
-
--- a permutation of {0, 1, 2} of order 2
-def τ : Equiv.Perm (Fin 3) := sorry
+def q1 : Fin 4 := sorry
+def q2 : Bool := sorry
+def q3 : Bool := sorry
+def q4 : Bool := sorry
 
 end L36

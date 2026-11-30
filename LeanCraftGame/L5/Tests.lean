@@ -1,32 +1,24 @@
-/- Hidden test battery for Level 5: Stating theorems. -/
+/- Hidden test battery: Reading Mathlib signatures. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L5.Player
 
-#no_sorry L5.sq_add
-#no_sorry L5.two_mul_le
-#no_sorry L5.abs_mul_le
-#no_sorry L5.min_comm'
-#no_sorry L5.max_assoc'
-#level_start "Stating theorems"
+open L5
 
-#expect_false "(a + b)² = a² + b² for all reals" :
-  ∀ a b : ℝ, (a + b) ^ 2 = a ^ 2 + b ^ 2
-#expect_equiv "sq_add says (a + b)² = a² + 2ab + b²" :
-  L5.sq_add ↔ ∀ a b : ℝ, (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2
-  using add_sq
-#expect_equiv "two_mul_le says 2ab ≤ a² + b²" :
-  L5.two_mul_le ↔ ∀ a b : ℝ, 2 * a * b ≤ a ^ 2 + b ^ 2
-  using two_mul_le_add_sq
-#expect_equiv "abs_mul_le says |ab| ≤ (a² + b²) / 2" :
-  L5.abs_mul_le ↔ ∀ a b : ℝ, |a * b| ≤ (a ^ 2 + b ^ 2) / 2
-  using fun a b => by
-    rw [abs_mul, le_div_iff₀ (by norm_num : (0:ℝ) < 2)]
-    nlinarith [sq_nonneg (|a| - |b|), sq_abs a, sq_abs b]
-#expect_equiv "min_comm' says min a b = min b a" :
-  L5.min_comm' ↔ ∀ a b : ℝ, min a b = min b a
-  using min_comm
-#expect_equiv "max_assoc' says max a (max b c) = max (max a b) c" :
-  L5.max_assoc' ↔ ∀ a b c : ℝ, max a (max b c) = max (max a b) c
-  using fun a b c => (max_assoc a b c).symm
+#no_sorry q1
+#no_sorry q2
+#no_sorry q3
+#no_sorry q4
+#no_sorry q5
+#no_sorry q6
+#no_sorry q7
+#level_start "Reading Mathlib signatures"
+
+#expect_choice "Question 1: the arguments you write for `mul_le_mul`" : q1 = 0
+#expect_choice "Question 2: applying `pow_le_pow_left₀`" : q2 = 1
+#expect_choice "Question 3: `le_div_iff₀` for natural numbers" : q3 = false
+#expect_choice "Question 4: the argument of `tendsto_nhds_unique` that rules out ⊥" : q4 = 1
+#expect_choice "Question 5: using `Finset.card_image_of_injective`" : q5 = 2
+#expect_choice "Question 6: a strict implicit argument" : q6 = 0
+#expect_choice "Question 7: what `le_div_iff₀ hc` fixes" : q7 = 2
 
 #level_report

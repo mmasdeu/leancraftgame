@@ -1,74 +1,86 @@
 /-
-# Endomorphisms
+# Integrals and measures
 
-MIL §10.3 studies linear maps from a space to itself. Mathlib calls them
-**endomorphisms**:
+*The last project before the audit: integrals. Noor wants the fundamental theorem of
+calculus in the library, and a warning list of the places where Mathlib's integral says
+less than it seems.*
 
-```lean
-abbrev Module.End (R : Type*) (M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] :=
-  M →ₗ[R] M
-```
-
-They can be composed (`f * g` is `f ∘ g`) and added, so `Module.End K V` is a ring.
-Its vocabulary:
+Mathlib's **interval integral** is the integral of a first calculus course:
 
 ```lean
-#check (Module.End.eigenspace f μ : Submodule K V)   -- {x | f x = μ • x}
-def Module.End.HasEigenvector (f : End R M) (μ : R) (x : M) : Prop :=
-  x ∈ eigenspace f μ ∧ x ≠ 0
-def Module.End.HasEigenvalue (f : End R M) (a : R) : Prop :=
-  eigenspace f a ≠ ⊥
-#check (LinearMap.det f : K)                         -- the determinant
-#check (minpoly K f : K[X])                          -- the minimal polynomial
+∫ x in a..b, f x        -- the integral of f from a to b
+∫ x in (0:ℝ)..1, x ^ 2  -- = 1 / 3
 ```
 
-Read `HasEigenvector` carefully: `x ≠ 0` is part of the definition, since `f 0 = μ • 0`
-for every `μ`. And `HasEigenvalue f a` says the eigenspace is not the zero subspace `⊥`.
+* `∫ x in a..b, f x` is a real number. The `x` is bound, like in `fun x => …`. The
+  `(0:ℝ)` tells Lean the bounds are reals.
+* It's oriented: `∫ x in b..a, f x = -∫ x in a..b, f x`.
+* Like `deriv`, it's a total function, with a junk value where there's no honest answer.
 
-## A theorem to state
+## The fundamental theorem of calculus
 
-MIL proves that an endomorphism of a finite-dimensional complex vector space has an
-eigenvalue. Every hypothesis matters:
+*If `f` has derivative `f'(x)` at every point `x` between `a` and `b`, and `f'` is
+integrable there, then `∫ₐᵇ f'(x) dx = f(b) - f(a)`.* No order between `a` and `b` is
+assumed: the integral is oriented. Two names you need:
 
-* over `ℝ` the quarter turn of the plane has no eigenvalue (no line is mapped to itself);
-* on the zero space `{0}` there are no nonzero vectors, hence no eigenvectors: the space
-  must be `Nontrivial`, that is, have two different elements;
-* in infinite dimension there are counterexamples too.
+* `Set.uIcc a b` (written `[[a, b]]` after `open Interval`) is the closed interval between
+  `a` and `b`, in either order: `Set.Icc (min a b) (max a b)`.
+* `IntervalIntegrable f' MeasureTheory.volume a b` says that `f'` is integrable between
+  `a` and `b`.
 
-A type-class hypothesis is written in square brackets, like an instance argument of a
-Mathlib theorem: `[FiniteDimensional ℂ V] [Nontrivial V]`.
+## Measures
 
-## Matrices
+Behind the integral is a **measure**. On `ℝ` it's `MeasureTheory.volume`, the length.
+Measures take values in `ENNReal` (also written `ℝ≥0∞`), the numbers in `[0, ∞]`, since a
+set can have infinite measure. A numeral such as `2` can be written directly as an
+`ENNReal`.
 
-For a matrix, an eigenpair can be checked by hand: `A *ᵥ v = c • v` with `v ≠ 0`, where
-`A *ᵥ v` is `A.mulVec v`.
+* `MeasurableSet s`: `s` is one of the sets the measure is defined on.
+* `∀ᵐ x ∂μ, P x`: `P x` holds for almost every `x` (`∂μ` reads "with respect to `μ`").
+* `∫ x, f x ∂μ`: the integral of `f` over the whole space with respect to `μ`.
+
+:::more Integral junk
+Where `f` is not integrable, `∫ x in a..b, f x` is `0`: `intervalIntegral.integral_undef`
+(and `MeasureTheory.integral_undef` for `∫ x, f x ∂μ`). So a conclusion of the form
+`∫ … = c` proves little unless integrability is assumed or follows from the hypotheses.
+Mathlib's `intervalIntegral.integral_eq_sub_of_hasDerivAt` is the theorem of this level.
+:::
+
+:::more `ℝ≥0∞` arithmetic
+`ENNReal` has `⊤ = ∞`, with `⊤ + x = ⊤` and `0 * ⊤ = 0`. Converting back to `ℝ` is
+another junk value: `ENNReal.toReal ⊤ = 0` (`ENNReal.toReal_top`). Mathlib's
+`MeasureTheory.Measure.real` (`μ.real s`) is `(μ s).toReal`, so it is `0` for a set of
+infinite measure.
+:::
+
+:::more Almost everywhere
+`∀ᵐ x ∂μ, P x` is the filter statement `∀ᶠ x in ae μ, P x`, like "eventually" in
+{{level:filters}}. The filter `ae μ` holds the sets whose complement has measure `0`.
+Mathlib's dominated convergence theorem,
+`MeasureTheory.tendsto_integral_of_dominated_convergence`, is stated with it: the bound
+`‖F n a‖ ≤ bound a` and the pointwise limit are only asked for almost every `a`.
+:::
 
 ## Your task
 
-1. Answer the questions below the lesson.
-2. State `exists_eig`: for every type `V : Type` with `[AddCommGroup V] [Module ℂ V]`,
-   finite-dimensional over `ℂ` and nontrivial, every `f : Module.End ℂ V` has some
-   eigenvalue `c : ℂ`. Write the binders in this order.
-3. Give the two eigenvalues of `A = !![2, 1; 0, 3]` (`ev₁ < ev₂`), each with an
-   eigenvector.
+1. `I2`: the integral of `x ↦ x²` from `0` to `1`, written with `∫`.
+2. `vol`: the measure of the closed interval `[0, 2]` of `ℝ`, written with
+   `MeasureTheory.volume`.
+3. `ftc`: the fundamental theorem of calculus, as stated above.
+4. Answer the questions below the lesson.
 -/
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 namespace L41
 
-def q1 : Fin 4 := sorry
-def q2 : Bool := sorry
-def q3 : Fin 4 := sorry
-def q4 : Bool := sorry
+def I2 : ℝ := sorry
 
-statement exists_eig : sorry
+def vol : ENNReal := sorry
 
-def A : Matrix (Fin 2) (Fin 2) ℚ := !![2, 1; 0, 3]
+statement ftc : sorry
 
-def ev₁ : ℚ := sorry
-def vec₁ : Fin 2 → ℚ := sorry
-def ev₂ : ℚ := sorry
-def vec₂ : Fin 2 → ℚ := sorry
+def q1 : Bool := sorry
+def q2 : Fin 4 := sorry
 
 end L41

@@ -1,23 +1,18 @@
 {
-  "world": "Basics",
-  "title": "Spot the bug: statements",
-  "skill": "reading",
-  "exercise": "Refute",
-  "mil": "§2.1–2.4",
-  "public": ["Part A: a₁, b₁ break (a - b)² = a² - 2ab + b² in ℕ", "Part A: a₂ ≤ b₂ (the hypothesis holds)", "Part A: a₂² > b₂² (the conclusion fails)", "Part A: x₃ / y₃ * y₃ ≠ x₃"],
+  "slug": "stating-theorems",
+  "world": "Statements",
+  "title": "Stating theorems from a paper",
+  "skill": "writing statements",
+  "exercise": "Write",
+  "public": ["√(ab) ≤ (a + b) / 2 for all reals"],
+  "hintsAfter": 1,
   "predict": [
-    {"test": "In ℕ, (0 - 1)² = 0² - 2·0·1 + 1²", "statement": "In ℕ, `(0 - 1) ^ 2 = 0 ^ 2 - 2 * 0 * 1 + 1 ^ 2`."}
-  ],
-  "checks": [
-    {"lean": "#check (L7.a₁ : ℕ)\n#check (L7.b₁ : ℕ)\n#check (L7.a₂ : ℝ)\n#check (L7.b₂ : ℝ)\n#check (L7.x₃ : ℝ)\n#check (L7.y₃ : ℝ)",
-     "message": "Keep the names and types of Part A: `a₁ b₁ : ℕ` and `a₂ b₂ x₃ y₃ : ℝ`."}
+    {"test": "√(ab) ≤ (a + b) / 2 for all reals", "statement": "For all reals `a` and `b`, `√(a * b) ≤ (a + b) / 2`."}
   ],
   "hints": [
-    {"match": "a₁, b₁", "steps": ["Where does truncated subtraction lose information? Try `a₁ < b₁`."], "hint": "`a₁ = 0`, `b₁ = 1`: the left side is `0 ^ 2 = 0`, the right side `0 - 0 + 1 = 1`."},
-    {"match": "a₂ ≤ b₂", "hint": "Choose `a₂` at most `b₂`."},
-    {"match": "a₂² > b₂²", "steps": ["Squaring reverses inequalities between negative numbers."], "hint": "`a₂ = -2`, `b₂ = 1`."},
-    {"match": "x₃", "hint": "Divide by zero: `y₃ = 0`, `x₃ = 1`. Then `1 / 0 * 0 = 0`."},
-    {"match": "sq_le_sq_of_le", "steps": ["Which numbers made the statement fail? Which hypothesis excludes them?"], "hint": "`statement sq_le_sq_of_le (a b : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) : a ^ 2 ≤ b ^ 2`."},
-    {"match": "div_mul_cancel_ok", "hint": "`statement div_mul_cancel_ok (x y : ℝ) (h : y ≠ 0) : x / y * y = x`."}
+    {"match": "amgm", "steps": ["Which reals did the paper allow? Try `a = b = -1` on your statement.", "`√a * b` is `(√a) * b`."], "hint": "`statement amgm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : √(a * b) ≤ (a + b) / 2`."},
+    {"match": "bernoulli", "steps": ["Which variable is a natural number, and which is real?", "Did you keep the hypothesis `x ≥ -1`? Try `x = -4`, `n = 3`."], "hint": "`statement bernoulli (x : ℝ) (n : ℕ) (hx : -1 ≤ x) : (1 + x) ^ n ≥ 1 + n * x`."},
+    {"match": "abs_lt'", "steps": ["\"Strictly between\" is two strict inequalities. Must both hold, or one?"], "hint": "`statement abs_lt' (x y : ℝ) : |x| < y ↔ -y < x ∧ x < y`."},
+    {"match": "abs_add_lt", "steps": ["Which single inequality says that `a` and `b` are nonzero with opposite signs?", "Try `a = 0`: is your hypothesis still true? Is the conclusion?"], "hint": "`statement abs_add_lt (a b : ℝ) (h : a * b < 0) : |a + b| < |a| + |b|`."}
   ]
 }

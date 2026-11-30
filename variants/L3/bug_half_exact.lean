@@ -1,0 +1,10 @@
+def q1 : Fin 4 := 2
+def q2 : Fin 4 := 1
+def q3 : Fin 4 := 0
+def q4 : Fin 4 := 3
+def q5 : Fin 4 := 2
+def q6 : Fin 4 := 0
+def q7 : Fin 4 := 1
+def mean (s n : ℕ) : ℝ := (s : ℝ) / n
+def halfDown (n : ℕ) : ℝ := (n : ℝ) / 2
+def badN : ℕ := 0

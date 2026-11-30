@@ -1,22 +1,5 @@
-inductive BinTree where
-  | empty : BinTree
-  | node : BinTree → BinTree → BinTree
-  deriving DecidableEq
-
-open BinTree
-
-def size : BinTree → ℕ
-  | empty => 0
-  | node l r => 1 + size l + size r
-
-def height : BinTree → ℕ
-  | empty => 0
-  | node l r => if height l ≤ height r then height r + 1 else height l + 1
-
-def mirror : BinTree → BinTree
-  | empty => empty
-  | node l r => node (mirror r) (mirror l)
-
-def sumList : List ℕ → ℕ
-  | [] => 0
-  | x :: xs => sumList xs + x
+def numValues {α β : Type} [DecidableEq β] [Fintype α] (f : α → β) : ℕ := (Finset.univ.image f).card
+def Collides {α β : Type} (f : α → β) : Prop := ∃ x, ∃ y, f x = f y ∧ ¬ x = y
+statement pigeonhole : ∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β),
+    Fintype.card α > Fintype.card β → ∃ a b, a ≠ b ∧ f a = f b
+def q1 : Fin 4 := 1

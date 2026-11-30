@@ -1,11 +1,12 @@
-open Filter Topology
+def phi : ℕ → ℕ := fun _ => 3
 
-def EventuallyPos (u : ℕ → ℝ) : Prop := ∀ᶠ n in atTop, u n > 0
-def OftenZero (u : ℕ → ℝ) : Prop := ∃ᶠ k in atTop, u k = 0
-def ConvTo (u : ℕ → ℝ) (a : ℝ) : Prop := Filter.Tendsto u Filter.atTop (nhds a)
-def ToInfinity (u : ℕ → ℝ) : Prop := Tendsto (fun n => u n) atTop atTop
-def ContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 x) (𝓝 (f x))
+def ab : ℝ × ℝ := (2, -1)
 
-def q1 : Fin 4 := 3
+def nOff : ℕ := 2
+
+statement geom (x : ℝ) (n : ℕ) (hx : ¬ x = 1) :
+    ∑ i ∈ Finset.range (n + 1), x ^ i = (x ^ (n + 1) - 1) / (x - 1)
+
+def q1 : Fin 3 := 2
 def q2 : Fin 3 := 1
-def q3 : Bool := true
+def q3 : Fin 3 := 0

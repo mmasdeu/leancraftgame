@@ -1,27 +1,36 @@
 {
-  "world": "Hierarchies",
-  "title": "Classes and instances",
-  "skill": "type classes",
+  "slug": "subobjects",
+  "world": "Structures and Classes",
+  "title": "Sub-objects",
+  "skill": "axioms",
   "exercise": "Write",
-  "mil": "§8.1",
-  "public": "all",
-  "hintsAfter": 1,
   "predict": [
-    {"test": "f ⋄ g is \"first g, then f\": (· * 2) ⋄ (· + 1) sends 5 to 12", "statement": "With `f ⋄ g` defined as `f ∘ g`, the composite of `(· * 2)` and `(· + 1)` sends 5 to (5 + 1) · 2 = 12."},
-    {"test": "In (ℤ, +): mpow 5 3 = 15 and mpow (-2) 4 = -8", "statement": "In the monoid (ℤ, +, 0), the \"power\" `mpow 5 3` is 15, not 125."}
+    {"test": "the numbers ≥ 1 are not an additive submonoid", "statement": "The numbers `≥ 1` form an additive submonoid of ℕ."},
+    {"test": "{0, 1} is not an additive submonoid", "statement": "`{0, 1}` is an additive submonoid of ℕ."}
+  ],
+  "public": ["the even numbers are an additive submonoid of ℕ"],
+  "questions": [
+    {"answer": "q1", "text": "True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊔ K` is `H ∪ K`, that is `((H ⊔ K : Subgroup G) : Set G) = (H : Set G) ∪ K`."},
+    {"answer": "q2", "text": "True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊓ K` is `H ∩ K`."},
+    {"answer": "q3", "text": "For `H : Subgroup G`, what is an element `x : ↥H`?",
+     "choices": ["a pair: an element of `G` and a proof that it is in `H`", "an element of `G`, with nothing attached", "a subset of `H`", "a coset `x • H`"]}
   ],
   "checks": [
-    {"lean": "#check (L32.boolXor : L32.Monoid₁ Bool)\n#check (L32.intAdd : L32.Monoid₁ ℤ)\n#check (L32.endo : L32.Monoid₁ (ℕ → ℕ))",
-     "message": "Keep the three instances `boolXor`, `intAdd` and `endo`, with their types."}
+    {"lean": "#check (fun (s : Set ℕ) => L32.AddSubmonoid₁.mk (M := ℕ) s)\n#check (L32.junk : Set ℤ)\n#check (L32.q1 : Bool)\n#check (L32.q2 : Bool)\n#check (L32.q3 : Fin 4)",
+     "message": "Keep `carrier : Set M` as the first field of `AddSubmonoid₁` (the axioms come after it), `junk : Set ℤ` and the three answer lines."}
   ],
   "hints": [
-    {"match": "Bool", "steps": ["Which Boolean is the unit of xor: which `u` has `xor u a = a` for every `a`?"],
-     "hint": "`dia a b := xor a b` and `one := false`."},
-    {"match": "(ℤ, +)", "steps": ["In this monoid the operation is addition. What is its unit?"],
-     "hint": "`dia a b := a + b` and `one := 0`."},
-    {"match": "first g", "steps": ["Which function runs first in `f (g n)`?"],
-     "hint": "`dia f g := fun n => f (g n)` (or `f ∘ g`)."},
-    {"match": "mpow (fun n", "hint": "`one := fun n => n`, and `dia f g := fun n => f (g n)`."},
-    {"match": "unit of (ℕ → ℕ", "hint": "The unit of composition is the identity function `fun n => n` (or `id`)."}
+    {"match": "≥ 1", "steps": ["Which element is in every additive submonoid?"], "hint": "Add `zero_mem : (0 : M) ∈ carrier`."},
+    {"match": "{0, 1}", "steps": ["What is 1 + 1? Do your axioms mention addition?"],
+     "hint": "Add `add_mem {a b} : a ∈ carrier → b ∈ carrier → a + b ∈ carrier`."},
+    {"match": "odd numbers", "hint": "1 + 1 = 2 is even, and 0 isn't odd. One of your axioms should catch this."},
+    {"match": "other than 2", "hint": "1 + 1 = 2, so closure under `+` rules this set out."},
+    {"match": "an additive submonoid of", "steps": ["The report names the axiom a real submonoid fails. Is it true of every additive submonoid?"],
+     "hint": "Ask only for `0 ∈ carrier` and closure under `+`, nothing about `*`, `-` or `≤`."},
+    {"match": "junk", "steps": ["Which sets of integers contain 0 and stay closed under `+`, but contain some `a` without `-a`?"],
+     "hint": "`{n | 0 ≤ n}`: the natural numbers inside ℤ."},
+    {"match": "Question 1", "hint": "In ℤ, `2ℤ ∪ 3ℤ` holds 2 and 3 but not 5. `⊔` is the subgroup generated, here all of ℤ."},
+    {"match": "Question 2", "hint": "An intersection of subgroups is a subgroup, and it is the largest one inside both."},
+    {"match": "Question 3", "hint": "`↥H` is the subtype `{x : G // x ∈ H}`: a value together with a membership proof."}
   ]
 }

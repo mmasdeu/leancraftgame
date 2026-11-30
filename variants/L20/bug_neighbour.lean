@@ -4,6 +4,6 @@ def PrimitiveTriple (a b c : ℕ) : Prop := a ^ 2 + b ^ 2 = c ^ 2 ∧ Nat.Coprim
 
 def lcm' (a b : ℕ) : ℕ := a * b / Nat.gcd a b
 
-statement prime_two_le {p : ℕ} (hp : p.Prime) : 2 ≤ p
-
-statement coprime_dvd {k m n : ℕ} (H1 : Nat.Coprime k m) (H2 : k ∣ m * n) : k ∣ n
+def q1 : Fin 4 := 2
+def q2 : Fin 4 := 1
+def q3 : Bool := true

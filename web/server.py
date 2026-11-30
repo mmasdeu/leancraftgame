@@ -103,10 +103,33 @@ def has_namespace(code, ns):
     return re.search(rf"^\s*namespace\s+{re.escape(ns)}\s*$", code, re.M) is not None
 
 
-def load_level(n):
+REF = re.compile(r"\{\{level:([\w-]+)\}\}")
+
+
+def level_numbers():
+    """{slug: number shown to the player}, from the "slug" of every level.json."""
+    out = {}
+    for n in LEVELS:
+        f = ROOT / "LeanCraftGame" / f"L{n}" / "level.json"
+        if not f.exists():          # a level still being written
+            continue
+        slug = json.loads(f.read_text(encoding="utf-8")).get("slug")
+        if slug:
+            out[slug] = LEVELS.index(n) + 1
+    return out
+
+
+def resolve_refs(text, numbers):
+    """Lessons and hints name other levels as {{level:slug}}; the player sees the number."""
+    return REF.sub(lambda m: str(numbers.get(m.group(1), m.group(0))), text)
+
+
+def load_level(n, numbers=None):
     d = ROOT / "LeanCraftGame" / f"L{n}"
-    meta = json.loads((d / "level.json").read_text(encoding="utf-8"))
+    numbers = numbers if numbers is not None else level_numbers()
+    meta = json.loads(resolve_refs((d / "level.json").read_text(encoding="utf-8"), numbers))
     intro, template = split_intro((d / "Player.lean").read_text(encoding="utf-8"))
+    intro = resolve_refs(intro, numbers)
     ns = f"L{n}"
     # The imports of Player.lean (the shared library LeanCraftGame.Lib.*, the parts of Mathlib a
     # level needs) are the level's: the player never sees them, and every test file gets them.
@@ -114,14 +137,57 @@ def load_level(n):
     template = re.sub(r"^import \S+[ \t]*\n", "", template, flags=re.M).lstrip("\n")
     tests = split_tests((d / "Tests.lean").read_text(encoding="utf-8"))
     tests["imports"] = list(dict.fromkeys(tests["imports"] + own))
+    # A reading question (`#expect_choice "…" : q1 = 2` on an answer line of `questions`) is
+    # graded without Lean: by the browser, and by grade_answer below. The browser gets the
+    # key as a hash (answer_hash), so that the level's data does not show the answers.
+    asked = {q["answer"]: q for q in meta.get("questions", [])}
+    questions = []
+    for t in tests["tests"]:
+        m = re.search(rf"\s:\s*(?:{ns}\.)?(\w+)\s*=\s*(\d+|true|false)\s*$", t["src"])
+        if t["kind"] == "expect_choice" and m and m.group(1) in asked:
+            t["answer"], t["key"] = m.group(1), m.group(2)
+    keys = {t["answer"]: t for t in tests["tests"] if "answer" in t}
+    for q in meta.get("questions", []):
+        t = keys.get(q["answer"])
+        questions.append(q | ({"test": t["name"], "key": answer_hash(ns, q["answer"], t["key"])} if t else {}))
+    if questions:
+        meta = meta | {"questions": questions}
     return {**meta, "id": n, "num": LEVELS.index(n) + 1, "intro": intro, "namespace": ns,
             "template": strip_namespace(template, ns), **tests}
+
+
+def answer_hash(ns, answer, value):
+    """FNV-1a (32 bits) of `L3.q1=2`, in hex: the same function as answerHash in app.js."""
+    h = 0x811C9DC5
+    for b in f"{ns}.{answer}={value}".encode():
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def answer_of(code, name):
+    """The player's answer to a question: the value on the line `def <name> : T := v`, as
+    text (`2`, `true`), "sorry" when not answered yet, or None when the line is missing."""
+    m = re.search(rf"^def {re.escape(name)} : [^:=\n]+ :=[ \t]*(.*)$", code, re.M)
+    return None if m is None else re.sub(r"--.*$", "", m.group(1)).strip()
+
+
+def grade_answer(lv, t, code):
+    """Grade a reading question without Lean: a result, or a problem (str) if unanswered."""
+    v = answer_of(code, t["answer"])
+    if v is None:
+        return f"The line `def {t['answer']} …` is missing. Press Reset to get it back."
+    if not re.fullmatch(r"\d+|true|false", v):
+        return f"Question `{t['answer']}` has no answer yet."
+    if v == t["key"]:
+        return {"status": "pass", "detail": "", "seconds": 0}
+    return {"status": "fail", "seconds": 0,
+            "detail": "Not the right answer. Read the question and the lesson again."}
 
 
 # What the browser needs to know about a level, besides its tests. `predict`, `public` and
 # `hintsAfter` drive the predictions, the hidden tests and the hint gates (see
 # validate_level and web/static/app.js).
-PUBLIC_KEYS = ("id", "num", "world", "title", "skill", "exercise", "mil", "intro", "template", "hints",
+PUBLIC_KEYS = ("id", "num", "world", "title", "skill", "exercise", "intro", "template", "hints",
                "predict", "public", "hintsAfter", "namespace", "questions", "timeout")
 
 # The kinds of exercise a level can be (level.json "exercise"), shown as a tag above the lesson.
@@ -149,7 +215,7 @@ def validate_level(lv):
     * hints: {"match", "hint", "steps"?}. The steps come first, one more after each
       failed run, and the `hint` itself last."""
     names = {t["name"]: t["kind"] for t in lv["tests"]}
-    out = []
+    out = [f"unknown level reference {r}" for r in REF.findall(json.dumps(lv, ensure_ascii=False))]
     if "exercise" in lv and lv["exercise"] not in EXERCISES:
         out.append(f"exercise must be one of {', '.join(EXERCISES)}")
     for p in lv.get("predict", []):
@@ -169,7 +235,7 @@ def validate_level(lv):
     # {"answer": name of a `def` in the template, "text": the question, "choices": [...]}
     # (with `choices`, the answer is a `Fin k`, the index of the choice; without, a `Bool`)
     for q in lv.get("questions", []):
-        if not {"answer", "text"} <= set(q) or set(q) - {"answer", "text", "choices"}:
+        if not {"answer", "text"} <= set(q) or set(q) - {"answer", "text", "choices", "test", "key"}:
             out.append(f"question {q} needs `answer` and `text`, and optionally `choices`")
             continue
         ty = f"Fin {len(q['choices'])}" if "choices" in q else "Bool"
@@ -317,18 +383,31 @@ class Cache:
             CACHE_FILE.write_text(json.dumps(self.data), encoding="utf-8")
 
 
+# A declaration of the player's, for "What Lean read": the name after the keyword.
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:noncomputable\s+|private\s+|protected\s+)*"
+                  r"(?:def|abbrev|statement|theorem|lemma|structure|inductive|class)\s+([^\s:({\[⦃]+)", re.M)
+
+
 def compile_check(run, lv, code, timeout):
-    """Elaborate the player's code with the level's gates and signature checks."""
+    """Elaborate the player's code with the level's gates and signature checks, and print
+    back each of the player's declarations as Lean read it (brackets and numeral types shown)."""
     extra = [("gate", g, None) for g in lv["gates"]]
     extra += [("check", c["lean"], c["message"]) for c in lv.get("checks", [])]
+    for name in dict.fromkeys(DECL.findall(code)):
+        extra.append(("read", "set_option pp.parens true in\nset_option pp.numericTypes true in\n"
+                      f"#print {lv['namespace']}.{name}", name))
     text, ranges = assemble(lv, code, extra)
     msgs = run.lean("check", text, timeout)
     if msgs is None:
         return None
-    diags, problems = [], []
+    diags, problems, read = [], [], []
     for m in msgs:
         kind, lo, info = locate(m, ranges)
         sev = m.get("severity", "error")
+        if kind == "read":
+            if sev == "information":
+                read.append({"name": info, "text": tidy(m["data"])[:2000]})
+            continue
         if kind == "player":
             pos, end = m.get("pos") or {}, m.get("endPos") or m.get("pos") or {}
             diags.append({"severity": sev, "text": tidy(m["data"]),
@@ -342,7 +421,7 @@ def compile_check(run, lv, code, timeout):
                             f"The level could not be set up with your code:\n{m['data']}")
     player_errors = any(d["severity"] == "error" for d in diags)
     return {"ok": not player_errors and not problems, "diagnostics": diags,
-            "problems": [] if player_errors else problems}
+            "problems": [] if player_errors else problems, "read": read}
 
 
 def interpret(msgs, ranges):
@@ -373,6 +452,27 @@ def run_level(run, n, code, events, jobs, timeout, cache, only=None, stop_on_fai
         chosen = [i for i in range(len(lv["tests"])) if only is None or i in only]
         events.put(("tests", [{"id": i, "name": lv["tests"][i]["name"], "kind": lv["tests"][i]["kind"]}
                               for i in chosen]))
+        # reading questions first, without Lean
+        results = {}
+        graded = {i: grade_answer(lv, lv["tests"][i], code) for i in chosen if "answer" in lv["tests"][i]}
+        missing = [g for g in graded.values() if isinstance(g, str)]
+        if missing:
+            events.put(("compile", {"ok": False, "diagnostics": [], "problems": missing}))
+            return
+        if graded and not [i for i in chosen if i not in graded]:
+            events.put(("compile", {"ok": True, "diagnostics": [], "problems": []}))
+        for i, res in graded.items():
+            results[i] = res
+            events.put(("result", {"id": i, **res}))
+        rest = [i for i in chosen if i not in graded]
+        if not rest or (stop_on_fail and any(r["status"] == "fail" for r in graded.values())):
+            for i in rest:
+                events.put(("skipped", {"id": i}))
+            count = lambda s: sum(r["status"] == s for r in results.values())
+            events.put(("done", {"total": len(chosen), "passed": count("pass"), "failed": count("fail"),
+                                 "unknown": 0, "errors": 0, "stopped": bool(rest)}))
+            return
+        chosen = rest
         check = compile_check(run, lv, code, timeout)
         if check is None:
             events.put(("compile", {"ok": False, "diagnostics": [],
@@ -382,7 +482,6 @@ def run_level(run, n, code, events, jobs, timeout, cache, only=None, stop_on_fai
         if not check["ok"]:
             return
 
-        results = {}
         slots = threading.Semaphore(jobs)
 
         def one(i, t):
@@ -413,7 +512,7 @@ def run_level(run, n, code, events, jobs, timeout, cache, only=None, stop_on_fai
                 if msgs is None and t["kind"] == "expect_open":
                     # an open statement should not be settled, and the referee did not settle it
                     res = {"status": "pass", "seconds": secs,
-                           "detail": f"(the referee could not settle it within {limit} s, as expected)"}
+                           "detail": f"(undecided after {limit} s, as it should be)"}
                 elif msgs is None:
                     res = {"status": "unknown", "seconds": secs,
                            "detail": f"The referee ran out of time ({timeout} s)."}
@@ -434,7 +533,7 @@ def run_level(run, n, code, events, jobs, timeout, cache, only=None, stop_on_fai
         if run.cancelled:
             return
         count = lambda s: sum(r["status"] == s for r in results.values())
-        events.put(("done", {"total": len(chosen), "passed": count("pass"), "failed": count("fail"),
+        events.put(("done", {"total": len(chosen) + len(graded), "passed": count("pass"), "failed": count("fail"),
                              "unknown": count("unknown"), "errors": count("error"),
                              "stopped": run.stopped}))
     except Exception as e:  # report instead of leaving the browser waiting
@@ -472,9 +571,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/intro":
             return self.send(200, {"markdown": (ROOT / "LeanCraftGame" / "Intro.md").read_text(encoding="utf-8")})
         if path == "/api/levels":
-            out = []
+            out, numbers = [], level_numbers()
             for n in LEVELS:
-                lv = load_level(n)
+                lv = load_level(n, numbers)
                 out.append({k: lv[k] for k in ("id", "num", "world", "title", "skill")})
             return self.send(200, out)
         m = re.fullmatch(r"/api/levels/(\d+)", path)

@@ -1,17 +1,46 @@
 {
-  "world": "Elementary Number Theory",
-  "title": "Irrational roots",
+  "slug": "irrational",
+  "world": "Number Theory and Recursion",
+  "title": "Casts in statements: irrational roots",
   "skill": "writing statements",
   "exercise": "Write",
-  "mil": "§5.1",
-  "public": ["irr_sqrt2 says √2 is irrational"],
+  "public": [
+    "irr_sqrt2 says √2 is irrational"
+  ],
   "hints": [
-    {"match": "irr_sqrt2", "hint": "`statement irr_sqrt2 : Irrational (√2)`."},
-    {"match": "no_rat_sqrt", "steps": ["Write the cast yourself: `(q : ℝ)`. Which quantifier is negated?"],
-     "hint": "`statement no_rat_sqrt : ¬ ∃ q : ℚ, (q : ℝ) = √2`."},
-    {"match": "sqrt2_nat", "steps": ["What happens at `m = n = 0` if you forget a hypothesis?"],
-     "hint": "`statement sqrt2_nat : ∀ m n : ℕ, Nat.Coprime m n → m ^ 2 ≠ 2 * n ^ 2`."},
-    {"match": "prime_sqrt", "steps": ["Try `m = n = 0`, and try `p = 4`, `m = 2`, `n = 1`. Which hypotheses rule them out?"],
-     "hint": "`statement prime_sqrt {m n p : ℕ} (nnz : n ≠ 0) (prime_p : p.Prime) : m ^ 2 ≠ p * n ^ 2`."}
+    {
+      "match": "irr_sqrt2",
+      "hint": "`statement irr_sqrt2 : Irrational (√2)`."
+    },
+    {
+      "match": "no_rat_sqrt",
+      "steps": [
+        "Write the cast yourself: `(q : ℝ)`. Which quantifier is negated?"
+      ],
+      "hint": "`statement no_rat_sqrt : ¬ ∃ q : ℚ, (q : ℝ) = √2`."
+    },
+    {
+      "match": "sqrt2_nat",
+      "steps": [
+        "What happens at `m = n = 0` if you forget a hypothesis?"
+      ],
+      "hint": "`statement sqrt2_nat : ∀ m n : ℕ, Nat.Coprime m n → m ^ 2 ≠ 2 * n ^ 2`."
+    },
+    {
+      "match": "prime_sqrt",
+      "steps": [
+        "Try `m = n = 0`, and try `p = 4`, `m = 2`, `n = 1`. Which hypotheses rule them out?",
+        "Declare `{m n p : ℕ}` first, then the hypotheses."
+      ],
+      "hint": "`statement prime_sqrt {m n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) : m ^ 2 ≠ p * n ^ 2`."
+    },
+    {
+      "match": "ratio_lt",
+      "steps": [
+        "In which type does your division happen? What is `3 / 4` in ℕ?",
+        "In ℕ, `n / (n + 1) = 0` for every `n`, so the statement says `0 < 1`: true, but for a silly reason. Cast `n` to ℝ before dividing."
+      ],
+      "hint": "`statement ratio_lt (n : ℕ) : (n : ℝ) / (n + 1) < 1`."
+    }
   ]
 }

@@ -1,68 +1,88 @@
 /-
-# Set notation
+# Audit: Sam's definitions
 
-MIL's fourth chapter starts with sets. In Mathlib, a set of elements of a type `α` has
-type `Set α`, and it is nothing more than a property: `x ∈ s` is a proposition.
+*Before the Logic project closes, Noor goes through Sam's notebook. Five definitions,
+written from memory, are in the editor. Each compiles. Some are wrong, and Sam asks for
+one example per wrong definition, "so I can see it fail".*
 
-## Building sets
-
-```lean
-def evens' : Set ℕ := {n | Even n}          -- "the n such that n is even"
-example : 4 ∈ evens' := …                   -- membership is a Prop
-```
-
-* `{x | P x}`: the set of `x` with the property `P` (set-builder notation).
-* `x ∈ s` (`\in`) and `x ∉ s` (`\notin`): membership.
-* `s ⊆ t` (`\sub`): every element of `s` is in `t`, that is `∀ x, x ∈ s → x ∈ t`.
-* `s ∩ t` (`\cap`), `s ∪ t` (`\cup`), `s \ t` (difference), `sᶜ` (`\compl`, the
-  complement): intersection, union, the elements of `s` not in `t`, everything not in `s`.
-* `∅` (`\empty`) and `Set.univ`: the empty set and the set of everything.
-* Intervals: `Set.Icc a b` is `{x | a ≤ x ∧ x ≤ b}`, `Set.Ici a` is `{x | a ≤ x}`.
-
-## Indexed unions and intersections
-
-A **family** of sets is a function `A : ι → Set α`, one set `A i` for each index `i`.
-
-```lean
-⋃ i, A i      -- \bigcup: x is in it when x ∈ A i for SOME i
-⋂ i, A i      -- \bigcap: x is in it when x ∈ A i for EVERY i
-⋃₀ S          -- the union of all the sets in a set of sets S
-```
-
-The index can range over a set: `⋃ k ∈ ({2, 3} : Set ℕ), A k` is `A 2 ∪ A 3`.
-For example `⋃ i : ℕ, Set.Icc 0 i` is all of ℕ: every `n` lies in `[0, n]`. And
-`⋂ i : ℕ, Set.Ici i` is empty: no number is `≥ i` for every `i`.
-
-## Reading set expressions
-
-Operators have precedences, like `+` and `*`: `ᶜ` binds tightest, then `∩`, then `∪`,
-then `∈` and `⊆`. Write brackets when in doubt: `s ∩ (t ∪ u)` reads "the elements of `s`
-that are in `t` or in `u`".
+A definition is **too strong** when it rejects something it should accept, and **too
+weak** when it accepts something it should reject. Otherwise it is **correct**: it says
+the intended thing, even if it is written differently from the textbook. One
+example shows that a definition is wrong. No example shows that one is right: for that,
+compare it with the intended one piece by piece.
 
 ## Your task
 
-Answer the two questions under the lesson, then fill in the sets. Use Mathlib's `Even`
-and `Nat.Prime`, and the operations above (not a new property) where the comment asks.
+Read Sam's definitions in the editor (don't change them). For each one:
+
+1. answer its question below the lesson: too strong, too weak, or correct;
+2. if it is wrong, fill in its example:
+   * too strong: an object that has the property, which Sam's definition rejects;
+   * too weak: an object without the property, which Sam's definition accepts.
+
+For a definition you judge correct, the example is not checked: leave any value of the
+right type there, such as `fun _ ↦ 0` or `0`.
+
+The referee checks both halves of each example: that the object really has (or lacks)
+the property, and that Sam's definition gets it wrong. Use eventually constant or
+alternating sequences and small numbers, so that it can compute. Sam's `late` and
+`blink` from {{level:convergence}} are worth a look.
+
+:::more Two-sided tests
+A definition is checked from two sides. Sanity theorems (examples that must satisfy it)
+catch a definition that is too strong. Anti-theorems (examples that must fail it) catch
+one that is too weak. A definition can pass every sanity theorem and still be useless:
+`∀ ε, …` without `ε > 0` rejects everything, and `∃ n, …` in place of `∃ N, ∀ n ≥ N, …`
+accepts far too much. An audit needs both kinds.
+:::
+
+:::more Unfolding by hand
+In your own Lean, `#print ConvergesA` shows a definition as Lean stored it, with every
+binder and coercion (`↑n` when a natural number meets a real). In a proof, `unfold
+ConvergesA` or `simp only [ConvergesA]` replaces the name by its body, which is how you
+compare two definitions line by line.
+:::
 -/
 namespace L15
 
--- the even natural numbers
-def evens : Set ℕ := sorry
+-- Sam's code (don't edit)
 
--- the prime numbers
-def primes : Set ℕ := sorry
+-- u converges to a
+def ConvergesA (u : ℕ → ℝ) (a : ℝ) : Prop := ∀ ε, ∃ N, ∀ n ≥ N, |u n - a| < ε
 
--- the primes that are not even: build it from `primes` and `evens` with set operations
-def oddPrimes : Set ℕ := sorry
+-- u converges to a
+def ConvergesB (u : ℕ → ℝ) (a : ℝ) : Prop := ∀ ε > 0, ∃ n, |u n - a| < ε
 
--- the multiples of k: the n such that k divides n (`∣` is typed `\|`, it is not `|`)
-def multiples (k : ℕ) : Set ℕ := sorry
+-- u converges to a
+def ConvergesC (u : ℕ → ℝ) (a : ℝ) : Prop := ∀ ε > 0, ∃ N : ℝ, ∀ n : ℕ, N ≤ n → |u n - a| ≤ ε
 
--- the numbers that are a multiple of 4 or of 6, written as a union over k ∈ {4, 6}
--- of `multiples k` (an indexed union `⋃ k ∈ s, A k`)
-def fourOrSix : Set ℕ := sorry
+-- some term of u is positive
+def SomePositive (u : ℕ → ℝ) : Prop := ∃ n > 0, u n > 0
+
+-- f is bounded above
+def BoundedAbove (f : ℝ → ℝ) : Prop := ∀ x, ∃ M, f x ≤ M
+
+-- Your verdicts: 0 = too strong, 1 = too weak, 2 = correct
 
 def q1 : Fin 3 := sorry
-def q2 : Bool := sorry
+def q2 : Fin 3 := sorry
+def q3 : Fin 3 := sorry
+def q4 : Fin 3 := sorry
+def q5 : Fin 3 := sorry
+
+-- Your examples
+
+def seqA : ℕ → ℝ := sorry
+def limA : ℝ := sorry
+
+def seqB : ℕ → ℝ := sorry
+def limB : ℝ := sorry
+
+def seqC : ℕ → ℝ := sorry
+def limC : ℝ := sorry
+
+def seqD : ℕ → ℝ := sorry
+
+def funE : ℝ → ℝ := sorry
 
 end L15

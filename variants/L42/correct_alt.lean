@@ -1,5 +1,15 @@
-def rotM : Matrix (Fin 2) (Fin 2) ℚ := Matrix.of ![![0, -1], ![1, 0]]
-def fibM : Matrix (Fin 2) (Fin 2) ℤ := !![1, 1; 1, 0]
-def fib (n : ℕ) : ℤ := (fibM ^ n) 1 0
-def singular : Matrix (Fin 2) (Fin 2) ℚ := !![3, -1; -6, 2]
-def detB : ℚ := 2 * 4 - 1 * 7
+def BoundedOn (f : ℝ → ℝ) (S : Set ℝ) : Prop :=
+  ∃ M > 0, ∀ x, x ∈ S → |f x| < M
+
+def missed : ℕ := 100
+
+def q1 : Bool := false
+def q2 : Bool := false
+def q3 : Bool := true
+def q4 : Bool := false
+def q5 : Bool := false
+def q6 : Bool := false
+def q7 : Fin 4 := 1
+def q8 : Bool := true
+def q9 : Bool := true
+def q10 : Fin 4 := 2

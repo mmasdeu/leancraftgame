@@ -1,25 +1,34 @@
 {
-  "world": "Elementary Number Theory",
-  "title": "Divisibility and primes",
+  "slug": "divisibility",
+  "world": "Number Theory and Recursion",
+  "title": "Divisibility, primes, dot notation",
   "skill": "library",
   "exercise": "Write",
-  "mil": "§5.1",
   "public": ["11 and 13 are twin primes", "(3, 4, 5) is a primitive triple", "lcm' 4 6 = 12"],
   "predict": [
     {"test": "lcm' 0 0 = 0", "statement": "With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error)."},
-    {"test": "(6, 8, 10) is a primitive triple", "statement": "`(6, 8, 10)` is a primitive Pythagorean triple."}
+    {"test": "(6, 8, 10) is not primitive", "statement": "`(6, 8, 10)` is a primitive Pythagorean triple."}
+  ],
+  "questions": [
+    {"answer": "q1", "text": "Which of these is **false** in Lean?",
+     "choices": ["`0 ∣ 0`", "`Even 0`", "`Nat.Prime 1`", "`Nat.gcd 0 5 = 5`"]},
+    {"answer": "q2", "text": "You have `p : ℕ` and `hp : p.Prime`. Which term is a proof of `2 ≤ p`?",
+     "choices": ["`p.two_le`", "`hp.two_le`", "`Nat.two_le hp`", "`p.Prime.two_le`"]},
+    {"answer": "q3", "text": "True or false: `Prime (-3 : ℤ)` holds in Mathlib."}
   ],
   "checks": [
-    {"lean": "#check (L20.TwinPrime : ℕ → Prop)\n#check (L20.PrimitiveTriple : ℕ → ℕ → ℕ → Prop)\n#check (L20.lcm' : ℕ → ℕ → ℕ)",
-     "message": "Keep `TwinPrime : ℕ → Prop`, `PrimitiveTriple : ℕ → ℕ → ℕ → Prop`, `lcm' : ℕ → ℕ → ℕ`."}
+    {"lean": "#check (L20.TwinPrime : ℕ → Prop)\n#check (L20.PrimitiveTriple : ℕ → ℕ → ℕ → Prop)\n#check (L20.lcm' : ℕ → ℕ → ℕ)\n#check (L20.q1 : Fin 4)\n#check (L20.q2 : Fin 4)\n#check (L20.q3 : Bool)",
+     "message": "Keep `TwinPrime : ℕ → Prop`, `PrimitiveTriple : ℕ → ℕ → ℕ → Prop`, `lcm' : ℕ → ℕ → ℕ`, and the answer lines."}
   ],
   "hints": [
     {"match": "twin primes", "hint": "`p.Prime ∧ (p + 2).Prime`."},
-    {"match": "primitive triple", "steps": ["`(6, 8, 10)` satisfies `a² + b² = c²`. What makes it not primitive?"],
+    {"match": "not a triple", "steps": ["`gcd(1, 1) = 1`, but is `1 ^ 2 + 1 ^ 2 = 1 ^ 2`?"],
+     "hint": "Both conditions: `a ^ 2 + b ^ 2 = c ^ 2 ∧ Nat.Coprime a b`."},
+    {"match": "primitive", "steps": ["`(6, 8, 10)` satisfies `a² + b² = c²`. What makes it not primitive?", "For a Pythagorean triple, a common factor of two of the numbers divides the third. So one coprime pair is enough."],
      "hint": "`a ^ 2 + b ^ 2 = c ^ 2 ∧ Nat.Coprime a b`."},
     {"match": "lcm'", "hint": "`a * b / Nat.gcd a b`. At `0, 0` it is `0 / 0`, which is `0` in Lean."},
-    {"match": "prime_two_le", "hint": "`statement prime_two_le {p : ℕ} (hp : p.Prime) : 2 ≤ p`."},
-    {"match": "coprime_dvd", "steps": ["Without the coprimality hypothesis, try `k = 4`, `m = n = 2`."],
-     "hint": "`statement coprime_dvd {k m n : ℕ} (H1 : Nat.Coprime k m) (H2 : k ∣ m * n) : k ∣ n`."}
+    {"match": "Question 1", "hint": "`a ∣ b` is `∃ c, b = a * c`: try `c = 0` for `0 ∣ 0`. And `Even n` is `∃ r, n = r + r`."},
+    {"match": "Question 2", "hint": "The namespace comes from the head of the type: `hp : Nat.Prime p`, so `hp.two_le` is `Nat.Prime.two_le hp`."},
+    {"match": "Question 3", "hint": "`Prime` asks: not `0`, not a unit (in ℤ the units are `1` and `-1`), and `x ∣ a * b → x ∣ a ∨ x ∣ b`."}
   ]
 }

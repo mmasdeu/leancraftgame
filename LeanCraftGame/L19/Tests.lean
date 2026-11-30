@@ -1,33 +1,33 @@
-/- Hidden test battery for Level 19: Spot the bug: sets. -/
+/- Hidden test battery: Types versus sets. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L19.Player
 
 open L19
 
-/-- The colleague's definition. -/
-def L19Ref.multiplesOf (k : ℕ) : Set ℕ := {n | k % n = 0}
+#no_sorry InjOnSub
+#no_sorry PosSet
+#no_sorry PosType
+#no_sorry q1
+#no_sorry q2
+#no_sorry q3
+#no_sorry q4
+#level_start "Types versus sets"
 
-#no_sorry k₁
-#no_sorry n₁
-#no_sorry f₁
-#no_sorry s₁
-#no_sorry x₁
-#no_sorry A
-#no_sorry x₂
-#no_sorry multiplesOfFixed
-#level_start "Spot the bug: sets"
-
-#expect_true "1. n₁ is a multiple of k₁" unfolding k₁ n₁ : k₁ ∣ n₁
-#expect_true "1. n₁ is not in the colleague's multiplesOf k₁" unfolding k₁ n₁ L19Ref.multiplesOf :
-  n₁ ∉ L19Ref.multiplesOf k₁
-#expect_true "2. x₁ is in f₁ ⁻¹' (f₁ '' s₁)" unfolding x₁ f₁ s₁ Set.preimage Set.image :
-  x₁ ∈ f₁ ⁻¹' (f₁ '' s₁)
-#expect_true "2. x₁ is not in s₁" unfolding x₁ s₁ : x₁ ∉ s₁
-#expect_true "3. x₂ is in ⋂ j, ⋃ i, A i j" unfolding x₂ A : x₂ ∈ ⋂ j, ⋃ i, A i j
-#expect_true "3. x₂ is not in ⋃ i, ⋂ j, A i j" unfolding x₂ A : x₂ ∉ ⋃ i, ⋂ j, A i j
-#expect_true "4. 12 ∈ multiplesOfFixed 4" unfolding multiplesOfFixed : 12 ∈ multiplesOfFixed 4
-#expect_false "4. 4 ∈ multiplesOfFixed 12" unfolding multiplesOfFixed : 4 ∈ multiplesOfFixed 12
-#expect_true "4. 0 ∈ multiplesOfFixed 5" unfolding multiplesOfFixed : 0 ∈ multiplesOfFixed 5
-#expect_false "4. 7 ∈ multiplesOfFixed 2" unfolding multiplesOfFixed : 7 ∈ multiplesOfFixed 2
+#expect_true "n % 3 is injective on {0, 1, 2}" unfolding InjOnSub Function.Injective :
+  InjOnSub (fun n => n % 3) {0, 1, 2}
+#expect_true "n % 3 is injective on {1, 5, 9}" unfolding InjOnSub Function.Injective :
+  InjOnSub (fun n => n % 3) {1, 5, 9}
+#expect_false "n % 3 is not injective on {0, 3}" unfolding InjOnSub Function.Injective :
+  InjOnSub (fun n => n % 3) {0, 3}
+#expect_false "a constant is not injective on {1, 2}" unfolding InjOnSub Function.Injective :
+  InjOnSub (fun _ => 0) {1, 2}
+#expect_true "2 ∈ PosSet" unfolding PosSet : (2 : ℝ) ∈ PosSet
+#expect_false "0 ∉ PosSet" unfolding PosSet : (0 : ℝ) ∈ PosSet
+#expect_true "every element of PosType is positive" unfolding PosSet : ∀ x : PosType, 0 < (x : ℝ)
+#expect_true "1 / 2 has a place in PosType" unfolding PosSet : ∃ x : PosType, (x : ℝ) = 1 / 2
+#expect_choice "Question 1: what `x` is in `f x`, for `f : s → ℝ`" : q1 = 1
+#expect_choice "Question 2: `(4 : Fin 5) + 1 = 0`?" : q2 = true
+#expect_choice "Question 3: what `(3 : ℝ≥0) - 5` is" : q3 = 1
+#expect_choice "Question 4: which statement holds for every `i : Fin 3`" : q4 = 1
 
 #level_report
