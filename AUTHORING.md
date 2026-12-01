@@ -104,7 +104,9 @@ an answer that changed a name or a type. Write them with `#check`, not `example`
 ```
 
 `python3 check_levels.py --static` validates the metadata; `python3 check_levels.py 5 6`
-runs the sample answers through the referee (use `--jobs 2` on a small machine).
+runs the sample answers through the referee (use `--jobs 2` on a small machine). Add `--batch` to run
+all the tests of an answer in one Lean process (Mathlib and the player's code are loaded once instead of once
+per test): about five times faster, with the same verdicts; `--jobs` then counts answers run in parallel.
 
 ## Rules of thumb
 

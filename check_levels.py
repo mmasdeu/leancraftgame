@@ -15,15 +15,20 @@
 * Every level's metadata (predictions, public tests, hints) must match its tests.
 
     python3 check_levels.py --static   only check the metadata (no Lean needed)
+    python3 check_levels.py 5 --batch  one Lean process per answer, not per test: several times
+                                       faster (the verdicts are the same; see `run_batch`)
 
 Prints one line per answer and exits with status 1 if anything is unexpected.
 """
 import argparse
+import json
 import re
 import queue
+import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -50,6 +55,100 @@ def run(n, code, jobs, timeout, cache):
         elif kind == "fatal":
             raise RuntimeError(data["message"])
     return compiled, results, done
+
+
+def run_batch(n, code, jobs, timeout, cache):
+    """Like `run`, but the whole battery goes through ONE Lean process per answer, so that
+    Mathlib, the referee and the player's code are loaded and compiled once, not once per test.
+
+    The price: no per-test time limit. The batch gets a generous total limit; a test that has no
+    verdict when it ends (it was still running, or never started) and every `#expect_open`
+    test (which passes by *not* being settled, so it needs the clock) is run on its own, by
+    the same code as in the game, with its own limit."""
+    lv = server.load_level(n)
+    timeout = max(timeout, lv.get("timeout", 0))
+    tests = lv["tests"]
+    results = {}
+    graded = {i: server.grade_answer(lv, t, code) for i, t in enumerate(tests) if "answer" in t}
+    missing = [g for g in graded.values() if isinstance(g, str)]
+    if missing:
+        return {"ok": False, "diagnostics": [], "problems": missing}, {}, None
+    for i, res in graded.items():
+        results[i] = res
+    batch = [i for i, t in enumerate(tests) if i not in graded and t["kind"] != "expect_open"]
+    alone = [i for i, t in enumerate(tests) if i not in graded and t["kind"] == "expect_open"]
+    compiled = {"ok": True, "diagnostics": [], "problems": []}
+    if batch:
+        extra = [("gate", g, None) for g in lv["gates"]]
+        extra += [("check", c["lean"], c["message"]) for c in lv.get("checks", [])]
+        extra += [("test", tests[i]["src"], i) for i in batch]
+        text, ranges = server.assemble(lv, code, extra)
+        run = server.Run()
+        run.dir.mkdir(parents=True, exist_ok=True)
+        path, outpath = run.dir / "batch.lean", run.dir / "batch.json"
+        path.write_text(text, encoding="utf-8")
+        total = timeout * max(2, min(len(batch), 8))
+        with open(outpath, "w", encoding="utf-8") as out:
+            p = subprocess.Popen([server.LEAN_ENV["LEAN"], "--json", str(path)], cwd=server.WORK,
+                                 env=server.LEAN_ENV, stdout=out, stderr=subprocess.STDOUT)
+            try:
+                p.wait(timeout=total)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
+        msgs = []
+        for line in outpath.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                msgs.append(json.loads(line))
+            except ValueError:
+                if line.strip():
+                    msgs.append({"severity": "error", "data": line, "pos": None})
+        server.shutil.rmtree(run.dir, ignore_errors=True)
+        per_test, diags, problems = {}, [], []
+        for m in msgs:
+            kind, lo, info = server.locate(m, ranges)
+            if kind == "test":
+                per_test.setdefault(info, []).append(m)
+                continue
+            sev = m.get("severity", "error")
+            if kind == "player":
+                pos, end = m.get("pos") or {}, m.get("endPos") or m.get("pos") or {}
+                diags.append({"severity": sev, "text": server.tidy(m["data"]),
+                              "line": pos.get("line", lo) - lo + 1, "col": pos.get("column", 0),
+                              "endLine": end.get("line", lo) - lo + 1, "endCol": end.get("column", 0)})
+            elif sev == "error" and kind != "read":
+                data = server.tidy(m["data"])
+                problems.append(f"{info}\n\nLean says: {data}" if kind == "check" else data)
+        player_errors = any(d["severity"] == "error" for d in diags)
+        compiled = {"ok": not player_errors and not problems, "diagnostics": diags,
+                    "problems": [] if player_errors else problems}
+        if not compiled["ok"]:
+            return compiled, {}, None
+        for i in batch:
+            if any(m.get("data", "")[:1] in server.ICONS or m.get("severity") == "error"
+                   for m in per_test.get(i, [])):
+                results[i] = server.interpret(per_test[i], ranges) | {"seconds": 0}
+            else:
+                alone.append(i)         # no verdict: it never ran, or the batch was cut off
+    if alone:
+        events = queue.Queue()
+        threading.Thread(target=server.run_level, daemon=True,
+                         args=(server.Run(), n, code, events, jobs, timeout, cache, set(alone))).start()
+        while (ev := events.get()) is not None:
+            kind, data = ev
+            if kind == "compile":
+                compiled = data
+            elif kind == "result":
+                results[data["id"]] = data
+            elif kind == "fatal":
+                raise RuntimeError(data["message"])
+            elif kind == "done":
+                break
+        if not compiled["ok"]:
+            return compiled, {}, None
+    count = lambda st: sum(r["status"] == st for r in results.values())
+    return compiled, results, {"total": len(tests), "passed": count("pass"), "failed": count("fail"),
+                               "unknown": count("unknown"), "errors": count("error")}
 
 
 def source_problems(n):
@@ -80,12 +179,20 @@ def source_problems(n):
     return out
 
 
+def timed(fn, *args):
+    t0 = time.time()
+    return fn(*args), time.time() - t0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("levels", nargs="*", type=int, help="level directories to check (default: all)")
     ap.add_argument("--jobs", type=int, default=8, help="Lean processes run in parallel")
     ap.add_argument("--timeout", type=int, default=60, help="seconds allowed per test")
     ap.add_argument("--static", action="store_true", help="only check the levels' metadata")
+    ap.add_argument("--batch", action="store_true",
+                    help="one Lean process per answer instead of one per test (much faster; --jobs then "
+                         "counts answers run in parallel)")
     ap.add_argument("--no-build", action="store_true",
                     help="do not rebuild the referee first (when another run is using it)")
     opts = ap.parse_args()
@@ -110,11 +217,19 @@ def main():
         lv = server.load_level(n)
         names = [t["name"] for t in lv["tests"]]
         answers = [None] + sorted((ROOT / f"variants/L{n}").glob("*.lean"))
-        for f in answers:
+        if opts.batch:
+            with ThreadPoolExecutor(max_workers=opts.jobs) as pool:
+                futures = [pool.submit(timed, run_batch, n, lv["template"] if f is None else f.read_text(),
+                                       opts.jobs, opts.timeout, cache) for f in answers]
+        for k, f in enumerate(answers):
             label = "(start)" if f is None else f.stem
             code = lv["template"] if f is None else f.read_text()
-            t0 = time.time()
-            compiled, results, done = run(n, code, opts.jobs, opts.timeout, cache)
+            if opts.batch:
+                (compiled, results, done), secs = futures[k].result()
+            else:
+                t0 = time.time()
+                compiled, results, done = run(n, code, opts.jobs, opts.timeout, cache)
+                secs = time.time() - t0
             if not compiled["ok"]:
                 why = (compiled["problems"] or [d["text"] for d in compiled["diagnostics"]])[0]
                 line = "rejected: " + why.replace("\n", " ")[:80]
@@ -134,7 +249,7 @@ def main():
                 ok = not cleared and failed == 0
             else:
                 ok = not cleared
-            print(f"{'  ' if ok else '!!'} L{n:<3}{label:22s}{line}  ({time.time() - t0:.0f} s)", flush=True)
+            print(f"{'  ' if ok else '!!'} L{n:<3}{label:22s}{line}  ({secs:.0f} s)", flush=True)
             if not ok:
                 unexpected += 1
                 for i in sorted(results):
