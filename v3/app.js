@@ -17,6 +17,9 @@ const store = {
   set(key, value) {
     try { localStorage.setItem(STORE + key, JSON.stringify(value)); } catch { /* private mode */ }
   },
+  remove(key) {
+    try { localStorage.removeItem(STORE + key); } catch { /* private mode */ }
+  },
 };
 
 const REPO = "mmasdeu/leancraftgame";          // where "Report a problem" opens an issue
@@ -24,10 +27,19 @@ const REPO = "mmasdeu/leancraftgame";          // where "Report a problem" opens
 /* A small Markdown subset for the level text: headings, bullet and numbered lists, quotes,
    fenced code, `code`, **bold**, *italic*. */
 function inline(s) {
-  return s.split("`").map((part, i) => i % 2
-    ? `<code>${esc(part)}</code>`
-    : esc(part).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(\S.*?)\*/g, "<i>$1</i>")
-        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join("");
+  // code spans first, so that **bold** and *italic* may contain them (**`=` is a statement**)
+  const codes = [];
+  const parts = s.split("`");
+  const masked = parts.map((part, k) => {
+    if (k % 2 === 0) return part;
+    codes.push(`<code>${esc(part)}</code>`);
+    return `\u0000${codes.length - 1}\u0000`;
+  }).join("");
+  return esc(masked)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\*(\S.*?)\*/g, "<i>$1</i>")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\u0000(\d+)\u0000/g, (_, n) => codes[+n]);
 }
 function markdown(text) {
   const out = [];
@@ -311,10 +323,15 @@ function attachAbbrev(el, onChange, onRun) {
   });
 }
 
+function saveDraft() {
+  store.set(levelKey("draft"), src.value);
+  store.set(levelKey("draftTpl"), level.tpl);
+}
+
 function codeChanged() {
   diagnostics = [];
   render();
-  store.set(`draft.${level.id}`, src.value);
+  saveDraft();
   renderTests();
   updateSummary();
   syncQuestions();
@@ -449,13 +466,98 @@ async function loadLevels() {
     const [all, prelude] = await Promise.all([fetch("data/levels.json").then((r) => r.json()),
       fetch("data/prelude.lean").then((r) => r.text())]);
     hosted = { levels: all, prelude };
-    levels = all.map(({ id, num, world, title, skill }) => ({ id, num, world, title, skill }));
+    levels = all.map(({ id, num, slug, tpl, rev, pred, world, title, skill }) =>
+      ({ id, num, slug, tpl, rev, pred, world, title, skill }));
   } else levels = await (await fetch("/api/levels")).json();
+  await migrateProgress();
   // the Welcome page for a first visit; otherwise where the player was (a link wins)
-  const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "intro");
+  const link = new URLSearchParams(location.search).get("level");
+  const want = link ?? store.get("level", "intro");
   if (want === "intro") return openIntro();
-  const id = Number(want);
-  await openLevel(levels.some((l) => l.id === id) ? id : levels[0].id);
+  const at = link !== null ? levels.find((l) => l.id === Number(link)) : levels.find((l) => l.slug === want);
+  await openLevel((at ?? levels[0]).id);
+}
+
+/* ------------------------------------------------------------ progress across versions */
+
+/* Progress is kept by level slug (a number changes when levels are added), and each level
+   remembers the fingerprints of the content it was made for (`fingerprints` in web/server.py):
+
+   * `rev`: the task (starting code, questions, tests, checks). `done[slug]` is the `rev` at which
+     the player cleared the level. When the level's `rev` has moved on, the level is "updated":
+     not done, marked new. Opening it first tries the player's saved code on the new tests, and
+     if that still clears the level it is done again; a button keeps the ✓ without any test.
+   * `tpl`: the starting code and questions. When it changed, the player's saved code is for
+     another template: it is kept as a backup, and the new template loads.
+   * `pred`: the predictions. When they changed, the saved predictions are dropped.
+
+   Text-only changes (the lesson, the hints) change none of them. */
+const PER_LEVEL = ["draft", "predict", "results", "revealed", "failedRuns", "hintsOpened", "stars"];
+
+/* Once: from progress saved by number (and a `cleared` list), made before the game kept
+   fingerprints. `legacy-revs.json` holds those of the release that kept none (v3.0.0). */
+async function migrateProgress() {
+  if (store.get("schema", 1) >= 2) return;
+  let legacy = {};
+  try { legacy = await (await fetch("legacy-revs.json")).json(); } catch { /* assume nothing changed */ }
+  const bySlug = new Map(levels.map((l) => [l.slug, l]));
+  const slugOfNum = {};
+  for (const [slug, e] of Object.entries(legacy)) slugOfNum[e.num] = slug;
+  for (const l of levels) slugOfNum[l.id] ??= l.slug;
+  for (const [num, slug] of Object.entries(slugOfNum)) {
+    for (const k of PER_LEVEL) {
+      const v = store.get(`${k}.${num}`, undefined);
+      if (v !== undefined) { store.set(`${k}.${slug}`, v); store.remove(`${k}.${num}`); }
+    }
+    const e = legacy[slug];
+    if (e) {
+      store.set(`seen.${slug}`, e.rev);
+      store.set(`predSeen.${slug}`, e.pred);
+      store.set(`draftTpl.${slug}`, e.tpl);
+    }
+  }
+  const done = {};
+  for (const num of store.get("cleared", [])) {
+    const slug = slugOfNum[num];
+    if (slug) done[slug] = legacy[slug]?.rev ?? bySlug.get(slug)?.rev;
+  }
+  store.set("done", done);
+  store.remove("cleared");
+  const at = store.get("level", "intro");
+  if (typeof at === "number") store.set("level", slugOfNum[at] ?? "intro");
+  store.set("schema", 2);
+}
+
+const doneMap = () => store.get("done", {});
+/* "todo", "done" (cleared at the level's current `rev`) or "updated" (cleared at an older one) */
+function statusOf(l) {
+  const r = doneMap()[l.slug];
+  return r === undefined ? "todo" : r === l.rev ? "done" : "updated";
+}
+const isCleared = (l) => statusOf(l) === "done";
+function markDone(l) { store.set("done", { ...doneMap(), [l.slug]: l.rev }); }
+
+/* Bring what is saved for a level in line with its current content, when it is opened.
+   Returns the earlier code when it was set aside because the starting code changed. */
+function syncLevelState(l) {
+  const k = (what) => `${what}.${l.slug}`;
+  const predSeen = store.get(k("predSeen"), undefined);
+  if (predSeen !== undefined && predSeen !== l.pred) store.remove(k("predict"));
+  store.set(k("predSeen"), l.pred);
+  const seen = store.get(k("seen"), undefined);
+  if (seen !== undefined && seen !== l.rev)
+    for (const what of ["results", "revealed", "failedRuns", "hintsOpened"]) store.remove(k(what));
+  store.set(k("seen"), l.rev);
+  let setAside = null;
+  const tpl = store.get(k("draftTpl"), undefined);
+  if (tpl !== undefined && tpl !== l.tpl) {
+    setAside = store.get(k("draft"), null);
+    if (setAside !== null) store.set(k("backup"), setAside);
+    store.remove(k("draft"));
+    store.remove(k("solution"));
+  }
+  store.set(k("draftTpl"), l.tpl);
+  return setAside;
 }
 
 /* The level menu shows every world, and the levels of the open worlds only. By default that
@@ -464,21 +566,20 @@ async function loadLevels() {
 let worldToggled = {};                 // world -> true/false, set by clicking on it
 
 function renderTabs() {
-  const cleared = store.get("cleared", []);
   const current = level ? level.world : null;
   let html = `<button class="level-tab welcome${level ? "" : " active"}" data-id="intro"
     title="What Lean is, and how this game works"><span class="ttl">Welcome</span></button>`;
   for (const world of [...new Set(levels.map((l) => l.world))]) {
     const inWorld = levels.filter((l) => l.world === world);
     const open = worldToggled[world] ?? world === current;
-    const done = inWorld.filter((l) => cleared.includes(l.id)).length;
+    const done = inWorld.filter(isCleared).length;
     html += `<span class="world${open ? " open" : ""}"><button class="world-toggle" data-world="${esc(world)}"
       aria-expanded="${open}" title="${open ? "Hide" : "Show"} the levels of this world"><span class="caret">${open ? "▾" : "▸"}</span>
       ${esc(world)} <span class="count">${done}/${inWorld.length}</span></button>`;
     if (open) for (const l of inWorld)
       html += `<button class="level-tab${level && l.id === level.id ? " active" : ""}" data-id="${l.id}"
         title="Level ${l.num} · ${esc(l.title)} (${esc(l.skill)})"><span class="num">${l.num}</span>
-        <span class="ttl">${esc(l.title)}</span>${cleared.includes(l.id) ? doneMark(l.id) : ""}</button>`;
+        <span class="ttl">${esc(l.title)}</span>${tabMark(l)}</button>`;
     html += "</span>";
   }
   $("levels").innerHTML = html;
@@ -523,9 +624,11 @@ async function openLevel(id) {
     const full = hosted.levels.find((l) => l.id === id);
     level = { ...full, tests: full.tests.map((t, i) => ({ id: i, name: t.name, kind: t.kind })) };
   } else level = await (await fetch(`/api/levels/${id}`)).json();
-  store.set("level", id);
+  store.set("level", level.slug);
   history.replaceState(null, "", `?level=${id}`);
   document.title = `Lean Craft Game v3 · ${level.title}`;
+  const setAside = syncLevelState(level);
+  const updated = statusOf(level) === "updated";
   worldToggled = {};
   renderTabs();
   // the kind of exercise (level.json "exercise"), as a tag above the lesson
@@ -538,16 +641,68 @@ async function openLevel(id) {
     Audit: "Check whether a statement says what it claims.",
   };
   const tag = level.exercise ? `<p class="exercise-tag" title="${esc(EXERCISE_TIPS[level.exercise] || "")}">${esc(level.exercise)}</p>` : "";
-  $("intro").innerHTML = tag + markdown(level.intro);
+  $("intro").innerHTML = notice(updated, setAside !== null) + tag + markdown(level.intro);
+  wireNotice();
   renderQuestions();
-  src.value = store.get(`draft.${id}`, level.template);
+  src.value = store.get(levelKey("draft"), level.template);
   diagnostics = [];
   render();
   $("diagnostics").innerHTML = "";
   openHints = new Set();
   draftPredictions = {};
   resetReport();
+  if (updated && setAside === null) revalidate();
 }
+
+/* ---- a level that changed since the player cleared it */
+
+const noticeBox = () => $("intro").querySelector(".notice");
+function notice(updated, hasBackup) {
+  if (!updated && !hasBackup) return "";
+  return `<div class="notice"><b>${updated ? "🆕 This level was updated" : "This level's starting code changed"}</b>${
+    updated ? " since you cleared it." : "."}
+    <span class="note-text">${hasBackup ? "Your earlier code was set aside. " : ""}</span>
+    <span class="note-buttons">${hasBackup ? '<button class="quiet" id="restore">Restore my earlier code</button> ' : ""}${
+    updated ? '<button class="quiet" id="keep" title="Count this level as cleared without running the new tests">Keep my ✓</button>' : ""}</span></div>`;
+}
+function setNote(text) { const t = noticeBox()?.querySelector(".note-text"); if (t) t.textContent = text; }
+function wireNotice() {
+  const keep = $("keep"), restore = $("restore");
+  if (keep) keep.onclick = () => {
+    markDone(level);
+    store.set(levelKey("solution"), src.value);
+    noticeBox()?.remove();
+    renderTabs();
+    renderTests();
+    updateSummary();
+  };
+  if (restore) restore.onclick = () => {
+    const old = store.get(levelKey("backup"), null);
+    if (old === null) return;
+    src.value = old;
+    store.remove(levelKey("backup"));
+    codeChanged();
+    setNote("");
+    restore.remove();
+  };
+}
+
+/* Does the player's earlier solution still clear the updated level? Run the new tests on the
+   code saved when it was cleared (or the draft); if they all pass, the level is done again
+   (updateSummary notices). The predictions are not asked for. */
+async function revalidate() {
+  const target = level;
+  const saved = store.get(levelKey("solution"), null) ?? store.get(levelKey("draft"), null);
+  if (saved === null || saved === target.template || !setupReady) return;
+  src.value = saved;
+  setNote("Checking your earlier solution against the updated tests…");
+  codeChanged();
+  revalidating = true;
+  try { await runTests(null, { force: true }); } finally { revalidating = false; }
+  if (level === target && statusOf(target) !== "done")
+    setNote("Your earlier solution no longer passes the updated tests (see the report).");
+}
+let revalidating = false;
 
 $("reset").onclick = () => {
   if (!level) return;
@@ -577,7 +732,7 @@ $("reset").onclick = () => {
    and one for predicting every statement right (or, in a level without predictions, for
    clearing it without a failed run). The best result is kept. */
 
-const levelKey = (what) => `${what}.${level.id}`;
+const levelKey = (what) => `${what}.${level.slug}`;
 let draftPredictions = {};             // choices made but not locked in yet
 let openHints = new Set();             // tests whose hint is open, kept across re-renders
 
@@ -587,7 +742,6 @@ const predictionsPending = () => probes().length > 0 && predictions() === null;
 const isModelKind = (kind) => kind === "expect_model" || kind === "expect_not_model";
 const expectedTrue = (kind) => kind === "expect_true" || kind === "expect_model";
 
-function isCleared(id) { return store.get("cleared", []).includes(id); }
 
 function revealed() { return new Set(store.get(levelKey("revealed"), [])); }
 function reveal(name) {
@@ -597,7 +751,7 @@ function reveal(name) {
 
 /* Is the test shown in the report? */
 function isVisible(t) {
-  if (level.public === "all" || isCleared(level.id)) return true;
+  if (level.public === "all" || isCleared(level)) return true;
   if ((level.public || []).includes(t.name)) return true;
   if (probes().some((p) => p.test === t.name)) return !predictionsPending();
   return revealed().has(t.name);
@@ -685,7 +839,7 @@ function hintHtml(t) {
     <ol class="hint-steps">${items}</ol>${more}</details>`;
 }
 
-/* Stars for the current state of the level; the best ever is kept in `stars.<id>`. */
+/* Stars for the current state of the level; the best ever is kept in `stars.<slug>`. */
 function starFlags() {
   return { noHints: !store.get(levelKey("hintsOpened"), false),
            sharp: probes().length ? allPredictionsRight() : failedRuns() === 0 };
@@ -694,8 +848,14 @@ function starsNow() {
   const f = starFlags();
   return 1 + f.noHints + f.sharp;
 }
-function doneMark(id) {
-  const n = store.get(`stars.${id}`, 0);
+/* What the level menu shows after a level's title: its stars, or "new" for an updated level. */
+function tabMark(l) {
+  const st = statusOf(l);
+  if (st === "updated") return '<span class="new" title="Updated since you cleared it">new</span>';
+  return st === "done" ? doneMark(l.slug) : "";
+}
+function doneMark(slug) {
+  const n = store.get(`stars.${slug}`, 0);
   return n ? `<span class="done" title="cleared, ${n} of 3 stars">${"★".repeat(n)}${"☆".repeat(3 - n)}</span>`
     : '<span class="done" title="cleared">✓</span>';
 }
@@ -735,11 +895,11 @@ function saveResults() {
   const keep = {};
   for (const t of tests)
     if (ICON[t.state]) keep[t.name] = { state: t.state, detail: t.detail, seconds: t.seconds, cached: t.cached, code: t.code };
-  store.set(`results.${level.id}`, keep);
+  store.set(levelKey("results"), keep);
 }
 
 function resetReport() {
-  const saved = store.get(`results.${level.id}`, {});
+  const saved = store.get(levelKey("results"), {});
   tests = level.tests.map((t) => ({ ...t, state: "waiting", ...(saved[t.name] || {}) }));
   renderTests();
   updateSummary();
@@ -813,14 +973,18 @@ function updateSummary(note = "") {
   const line = `<div class="score">${passed}/${total} passed on this code</div>`;
   const pre = note ? note + "<br>" : "";
   if (passed === total) {
-    const cleared = store.get("cleared", []), n = starsNow();
+    const n = starsNow(), before = statusOf(level);
     const wasHidden = tests.some((t) => !isVisible(t));
-    if (!cleared.includes(level.id)) { store.set("cleared", [...cleared, level.id]); track("cleared", level.id); }
+    if (before !== "done") { markDone(level); if (before === "todo") track("cleared", level.id); }
+    store.set(levelKey("solution"), src.value);
     if (n > store.get(levelKey("stars"), 0)) store.set(levelKey("stars"), n);
+    if (before === "updated") noticeBox()?.remove();
     renderTabs();
     if (wasHidden) renderTests();          // a cleared level shows every test
     const next = levels[levels.findIndex((l) => l.id === level.id) + 1];
-    setSummary("cleared", `🏆 <b>Level cleared.</b> Every test passed.${line}${starsLine()}` +
+    const kept = before === "updated" && revalidating
+      ? "<br>Your earlier solution still passes the updated tests, so the level stays cleared." : "";
+    setSummary("cleared", `🏆 <b>Level cleared.</b> Every test passed.${kept}${line}${starsLine()}` +
       (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "That was the last level. Well done."));
     if (next) $("next").onclick = () => openLevel(next.id);
   } else if (failed) {
@@ -859,10 +1023,11 @@ function showCompile(c) {
 }
 
 /* Run the tests `ids` (all of them when null) on the current code. A full run stops at
-   the first failure; a single test always runs to the end. */
-async function runTests(ids = null) {
+   the first failure; a single test always runs to the end. `opts.force` skips the demand to
+   predict first (used to check an earlier solution against an updated level). */
+async function runTests(ids = null, opts = {}) {
   if (!setupReady) return;
-  if (predictionsPending()) {
+  if (predictionsPending() && !opts.force) {
     updateSummary("<b>Predict first.</b> Lock in your predictions above, or skip them.");
     $("predict").classList.remove("flash");
     void $("predict").offsetWidth;                 // restart the animation
@@ -870,7 +1035,7 @@ async function runTests(ids = null) {
     return;
   }
   stopRun();
-  track("run", level.id);
+  if (!opts.force) track("run", level.id);
   const code = src.value, ctl = (controller = new AbortController());
   let run = [], outcome = null, failedThisRun = false;
   $("run").hidden = true;
@@ -1085,7 +1250,7 @@ function buildSymbols() {
       replaceRange(src, src.selectionStart, src.selectionEnd, sym);
       diagnostics = [];
       render();
-      store.set(`draft.${level.id}`, src.value);
+      saveDraft();
       renderTests();
       updateSummary();
     };
