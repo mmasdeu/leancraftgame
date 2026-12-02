@@ -17,7 +17,7 @@ function fail(int $status, string $message): void {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail(405, 'POST only');
-$level = (int)($_GET['level'] ?? 0);
+$level = (string)($_GET['level'] ?? '');       // 9, or a prefixed id such as T1
 $raw = file_get_contents('php://input', false, null, 0, 4 * $cfg['max_code'] + 1);
 if ($raw === false || strlen($raw) > 4 * $cfg['max_code']) fail(413, 'That is too much code.');
 $body = json_decode($raw, true);
@@ -25,7 +25,7 @@ if (!is_array($body) || !is_string($body['code'] ?? null)) fail(400, 'bad reques
 if (strlen($body['code']) > $cfg['max_code']) fail(413, 'That is too much code.');
 $tests = $body['tests'] ?? null;
 if ($tests !== null && !(is_array($tests) && array_filter($tests, 'is_int') === $tests)) fail(400, 'bad request');
-if ($level < 1) fail(404, 'not found');
+if (!preg_match('/^[A-Z]*[1-9][0-9]*$/', $level)) fail(404, 'not found');
 
 /* at most per_ip checks at once from one address: one lock file per allowed check */
 $ip = $_SERVER['REMOTE_ADDR'] ?? '0';
@@ -58,7 +58,7 @@ if (!is_resource($p)) {
     send("event: fatal\ndata: " . json_encode(['message' => 'The checking server could not be started.']) . "\n\n");
     exit;
 }
-$req = json_encode(['level' => $level, 'code' => $body['code'], 'tests' => $tests,
+$req = json_encode(['level' => ctype_digit($level) ? (int)$level : $level, 'code' => $body['code'], 'tests' => $tests,
                     'stopOnFail' => (bool)($body['stopOnFail'] ?? false)]);
 fwrite($pipes[0], strlen($req) . "\n" . $req);   // stdin stays open: closing it tells B to stop
 stream_set_blocking($pipes[1], false);

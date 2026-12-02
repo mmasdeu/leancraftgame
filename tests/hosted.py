@@ -16,7 +16,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LEVEL = int(sys.argv[1]) if len(sys.argv) > 1 else 9
+LEVEL = sys.argv[1] if len(sys.argv) > 1 else "9"           # 9, or a prefixed id such as T1
+FOLDER = f"L{LEVEL}" if LEVEL.isdigit() else LEVEL
 PORT = 8791
 
 
@@ -65,14 +66,16 @@ def main():
                         sys.exit("server stopped:\n" + srv.stdout.read())
             cfg = urllib.request.urlopen(f"http://127.0.0.1:{PORT}/config.js").read().decode()
             check("hosted: true" in cfg, "config.js says hosted")
-            code = (ROOT / "variants" / f"L{LEVEL}" / "correct.lean").read_text()
+            code = (ROOT / "variants" / FOLDER / "correct.lean").read_text()
             ev = events(post({"code": code + f"\n-- {time.time()}", "client": "a"}))
             done = dict(ev).get("done", {})
             check(done.get("failed") == 0 and done.get("passed") == done.get("total"),
                   f"the correct answer clears level {LEVEL}: {done}")
-            bug = sorted((ROOT / "variants" / f"L{LEVEL}").glob("bug*.lean"))[0]
+            bug = sorted((ROOT / "variants" / FOLDER).glob("bug*.lean"))[0]
             ev = events(post({"code": bug.read_text() + f"\n-- {time.time()}", "client": "b"}))
-            check(dict(ev).get("done", {}).get("failed", 0) > 0, f"{bug.name} gets a ❌")
+            d = dict(ev)
+            check(d.get("done", {}).get("failed", 0) > 0 or d.get("compile", {}).get("ok") is False,
+                  f"{bug.name} is caught (a ❌, or refused by the signature checks)")
             evil = ("#eval IO.FS.writeFile \"/home/escaped.txt\" \"x\"\n"
                     "#eval IO.FS.readFile \"/etc/hostname\" >>= IO.println\n"
                     "#eval IO.Process.output {cmd := \"curl\", args := #[\"-sI\", \"https://example.org\"]} >>= fun o => IO.println o.exitCode\n")

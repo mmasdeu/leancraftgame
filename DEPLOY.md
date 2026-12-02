@@ -100,9 +100,7 @@ Upload the content of `dist/hosted/` to A (any folder: the page uses relative ad
 2. Check that `https://your.site/api/config.php` is **not** readable (the included `.htaccess` blocks it on
    Apache; on nginx deny that file).
 
-Build and upload again after every change to the levels (the levels are files). Saved progress in the
-players' browsers survives: see "Saved progress and new versions" in [AUTHORING.md](AUTHORING.md). The
-build is rebuilt from the same checkout you synced to B: keep them together.
+Build and upload again after every change to the levels (the levels are files). The build is rebuilt from the same checkout you synced to B: keep them together.
 
 `api/run.php` limits: 100 000 characters of code per check, `per_ip` checks at once per address
 (`config.php`), and a check ends after `max_seconds`. If a player closes the page, A stops the ssh

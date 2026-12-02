@@ -354,7 +354,7 @@ const MODE = ONLINE || HOSTED ? "online"
 /* The server's API; on a static site the read-only parts are files and the run is a PHP page. */
 function apiUrl(path) {
   if (!STATIC_API) return `/api/${path}`;
-  const m = path.match(/^levels\/(\d+)\/run$/);
+  const m = path.match(/^levels\/([A-Z]*\d+)\/run$/);
   if (m) return `api/run.php?level=${m[1]}`;
   return `api/${path}.json`;
 }

@@ -29,12 +29,11 @@ def main():
     (api / "levels").mkdir(parents=True)
     (out / "config.js").write_text('window.LEANCRAFT = { online: false, hosted: true, staticApi: true, '
                                    f'goatcounter: {json.dumps(opts.goatcounter)} }};\n', encoding="utf-8")
-    numbers = server.level_numbers()
     listing = []
     for n in server.LEVELS:
-        lv = server.load_level(n, numbers)
-        listing.append({k: lv[k] for k in ("id", "num", "slug", "tpl", "rev", "pred", "world", "title", "skill")})
-        (api / "levels" / f"{n}.json").write_text(json.dumps(server.public_level(server.load_level(n))), encoding="utf-8")
+        lv = server.load_level(n)
+        listing.append({k: lv[k] for k in ("id", "num", "slug", "tpl", "rev", "pred", "world", "title", "skill") if k in lv})
+        (api / "levels" / f"{n}.json").write_text(json.dumps(server.public_level(lv)), encoding="utf-8")
     (api / "levels.json").write_text(json.dumps(listing), encoding="utf-8")
     intro = (ROOT / "LeanCraftGame" / "Intro.md").read_text(encoding="utf-8")
     (api / "intro.json").write_text(json.dumps({"markdown": server.LOCAL_NOTE.sub(server.HOSTED_NOTE, intro)}),

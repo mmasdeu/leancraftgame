@@ -164,7 +164,11 @@ def run_level():
     server.clean_old_runs()
     server.LEAN_ARGV = lambda path: sandbox(env, path.parent, path.name)
     server.LEAN_SLOTS = FileSlots(work / "slots", int(os.environ.get("LEANCRAFT_MAX_LEAN", "4")))
-    n, tests = req.get("level"), req.get("tests")
+    try:
+        n = server.level_id(req.get("level"))
+    except ValueError:
+        n = None
+    tests = req.get("tests")
     if n not in server.LEVELS or len(req.get("code", "")) > 100_000 or \
             not (tests is None or (isinstance(tests, list) and all(isinstance(i, int) for i in tests))):
         sys.exit("leancraft-run: bad request")
@@ -172,7 +176,7 @@ def run_level():
     on_hangup(stdin, run.cancel)
     threading.Thread(target=server.run_level, daemon=True,
                      args=(run, n, req["code"], events, int(os.environ.get("LEANCRAFT_JOBS", "2")),
-                           server.BASE_TIMEOUT, server.Cache(), tests and set(tests), bool(req.get("stopOnFail")))).start()
+                           getattr(server, "BASE_TIMEOUT", 60), server.Cache(), tests and set(tests), bool(req.get("stopOnFail")))).start()
     out = sys.stdout
     while (ev := events.get()) is not None:
         out.write(f"event: {ev[0]}\ndata: {json.dumps(ev[1])}\n\n")
