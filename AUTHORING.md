@@ -93,6 +93,25 @@ be a literal (`2`, `true`, `false`). An `#expect_choice` on a name that is not a
 (a computed value, as in level 18) still runs in Lean. Test them with `#expect_choice "Question 1: …" : q1 = 2`, and gate each answer
 with `#no_sorry`. Name a test after its question, never after its answer.
 
+## Saved progress and new versions
+
+The browser keeps a player's progress by level `slug` (not by number), together with three
+fingerprints of the level (`fingerprints` in `web/server.py`; whole-line `--` comments and blank
+lines are ignored): `tpl` (the starting code after the lesson, and `questions`), `rev` (`tpl`,
+`Tests.lean`, `checks`, `timeout`) and `pred` (`predict`). The lesson, hints, title, `public` and
+`exercise` are in none of them, so editing those never resets anyone.
+
+* A level cleared at an older `rev` is **updated**: marked *new*, not done. Opening it runs the
+  player's saved code on the new tests, and if they all pass the level is done again; otherwise a
+  notice offers **Keep my ✓**.
+* If `tpl` changed, the earlier code is set aside (a button restores it) and the new template loads.
+* If `pred` changed, the saved predictions are dropped.
+
+`python3 make_revs.py --since v3.0.0` lists what a release changes for existing players. Progress
+saved before fingerprints existed is compared with `web/static/legacy-revs.json` (the levels of
+v3.0.0): keep it, and regenerate it with `python3 make_revs.py v3.0.0 --write` if `fingerprints`
+changes. `python3 tests/browser_progress.py` tests the whole flow.
+
 ## Signature checks
 
 `checks` in `level.json` are compiled after the player's code, before the tests, to reject

@@ -57,6 +57,31 @@ def split_intro(player):
     return m.group(1).strip("\n"), player[m.end():].lstrip("\n")
 
 
+def _norm(text):
+    """Text without blank lines, whole-line `--` comments and trailing blanks: what a fingerprint
+    hashes, so that rewording a comment does not reset anybody's progress."""
+    return "\n".join(l.rstrip() for l in text.splitlines() if l.strip() and not l.lstrip().startswith("--"))
+
+
+def fingerprints(player, tests, meta_text):
+    """What a saved progress is compared with, from the raw text of a level's three files.
+
+    * `tpl`: the starting code and the questions (what the player's saved code was written for);
+    * `rev`: the whole task: `tpl`, the tests and the signature checks. A player who cleared
+      the level at another `rev` has to clear it again (unless the saved code still passes);
+    * `pred`: the predictions.
+    The lesson, the hints, the title and the `public` list are not part of any of them: changing
+    them never resets anything. `meta_text` is the unresolved level.json, so that renumbering
+    levels (`{{level:slug}}`) changes nothing either."""
+    meta = json.loads(meta_text)
+    _, code = split_intro(player)
+    h = lambda *xs: hashlib.sha256("\0".join(xs).encode()).hexdigest()[:10]
+    dump = lambda o: json.dumps(o, sort_keys=True, ensure_ascii=False)
+    tpl = h(_norm(code), dump(meta.get("questions")))
+    return {"tpl": tpl, "rev": h(tpl, _norm(tests), dump(meta.get("checks")), str(meta.get("timeout"))),
+            "pred": h(dump(meta.get("predict")))}
+
+
 def split_tests(src):
     """Cut Tests.lean into commands: a command starts at column 0, indented lines continue it."""
     src = re.sub(r"/-.*?-/", "", src, flags=re.S)
@@ -127,15 +152,17 @@ def resolve_refs(text, numbers):
 def load_level(n, numbers=None):
     d = ROOT / "LeanCraftGame" / f"L{n}"
     numbers = numbers if numbers is not None else level_numbers()
-    meta = json.loads(resolve_refs((d / "level.json").read_text(encoding="utf-8"), numbers))
-    intro, template = split_intro((d / "Player.lean").read_text(encoding="utf-8"))
+    raw = {f: (d / f).read_text(encoding="utf-8") for f in ("level.json", "Player.lean", "Tests.lean")}
+    meta = json.loads(resolve_refs(raw["level.json"], numbers))
+    prints = fingerprints(raw["Player.lean"], raw["Tests.lean"], raw["level.json"])
+    intro, template = split_intro(raw["Player.lean"])
     intro = resolve_refs(intro, numbers)
     ns = f"L{n}"
     # The imports of Player.lean (the shared library LeanCraftGame.Lib.*, the parts of Mathlib a
     # level needs) are the level's: the player never sees them, and every test file gets them.
     own = [l.strip() for l in re.findall(r"^import \S+[ \t]*$", template, flags=re.M)]
     template = re.sub(r"^import \S+[ \t]*\n", "", template, flags=re.M).lstrip("\n")
-    tests = split_tests((d / "Tests.lean").read_text(encoding="utf-8"))
+    tests = split_tests(raw["Tests.lean"])
     tests["imports"] = list(dict.fromkeys(tests["imports"] + own))
     # A reading question (`#expect_choice "…" : q1 = 2` on an answer line of `questions`) is
     # graded without Lean: by the browser, and by grade_answer below. The browser gets the
@@ -152,7 +179,7 @@ def load_level(n, numbers=None):
         questions.append(q | ({"test": t["name"], "key": answer_hash(ns, q["answer"], t["key"])} if t else {}))
     if questions:
         meta = meta | {"questions": questions}
-    return {**meta, "id": n, "num": LEVELS.index(n) + 1, "intro": intro, "namespace": ns,
+    return {**meta, **prints, "id": n, "num": LEVELS.index(n) + 1, "intro": intro, "namespace": ns,
             "template": strip_namespace(template, ns), **tests}
 
 
@@ -187,7 +214,7 @@ def grade_answer(lv, t, code):
 # What the browser needs to know about a level, besides its tests. `predict`, `public` and
 # `hintsAfter` drive the predictions, the hidden tests and the hint gates (see
 # validate_level and web/static/app.js).
-PUBLIC_KEYS = ("id", "num", "world", "title", "skill", "exercise", "intro", "template", "hints",
+PUBLIC_KEYS = ("id", "num", "slug", "tpl", "rev", "pred", "world", "title", "skill", "exercise", "intro", "template", "hints",
                "predict", "public", "hintsAfter", "namespace", "questions", "timeout")
 
 # The kinds of exercise a level can be (level.json "exercise"), shown as a tag above the lesson.
@@ -574,7 +601,7 @@ class Handler(BaseHTTPRequestHandler):
             out, numbers = [], level_numbers()
             for n in LEVELS:
                 lv = load_level(n, numbers)
-                out.append({k: lv[k] for k in ("id", "num", "world", "title", "skill")})
+                out.append({k: lv[k] for k in ("id", "num", "slug", "tpl", "rev", "pred", "world", "title", "skill")})
             return self.send(200, out)
         m = re.fullmatch(r"/api/levels/(\d+)", path)
         if m and int(m.group(1)) in LEVELS:
@@ -583,7 +610,7 @@ class Handler(BaseHTTPRequestHandler):
         f = (STATIC / name).resolve()
         if STATIC in f.parents and f.is_file():
             types = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
-                     ".woff": "font/woff", ".woff2": "font/woff2", ".md": "text/plain"}
+                     ".woff": "font/woff", ".woff2": "font/woff2", ".md": "text/plain", ".json": "application/json"}
             ctype = types.get(f.suffix, "application/octet-stream")
             if ctype.startswith("text/"):
                 ctype += "; charset=utf-8"
