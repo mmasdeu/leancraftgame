@@ -12,7 +12,7 @@ import LeanCraftGame.L8.Player
 #level_start "The right generality"
 
 #expect_choice "Question 1: an instance `CommRing ℕ`" : L8.q1 = false
-#expect_choice "Question 2: a lemma for `[Ring R]` at ℤ" : L8.q2 = true
+#expect_choice "Question 2: a lemma for `[Ring R]` at 2 × 2 matrices" : L8.q2 = true
 #expect_choice "Question 3: a lemma for `[CommRing R]` at 2 × 2 matrices" : L8.q3 = false
 #expect_type "add_sq' applies to ℕ, as `h 3 2`" :
   (fun h : L8.add_sq' => h (3 : ℕ) 2) : L8.add_sq' → _

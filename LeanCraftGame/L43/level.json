@@ -7,8 +7,16 @@
   "timeout": 120,
   "predict": [
     {
-      "test": "The k = 0 term: the sum over Finset.range 1 is 1/2",
-      "statement": "`∑ k ∈ Finset.range 1, (1 : ℝ) / (k * (k + 1)) = 1 / 2`."
+      "test": "Over ℕ, the sum of 1 / (k * (k + 1)) for k from 1 to 3 is 3 / 4",
+      "statement": "`∑ k ∈ Finset.Icc 1 3, 1 / (k * (k + 1)) = 3 / 4`, written exactly so (no type ascription)."
+    },
+    {
+      "test": "Set.Icc 1 0 is contained in Set.Ioo 5 6",
+      "statement": "`Set.Icc (1 : ℝ) 0 ⊆ Set.Ioo 5 6`."
+    },
+    {
+      "test": "The map n ↦ n / 2 on ℕ is StrictMono",
+      "statement": "`StrictMono (fun n : ℕ => n / 2)`."
     }
   ],
   "questions": [
@@ -40,6 +48,9 @@
      "hint": "When `b < a`, for example `(1, 0)`. Then no `c` lies in the interval and candidate (0) is false for every `f`."},
     {"match": "nOff:", "steps": ["Write out the sum over `Finset.range 1`: which `k` does it contain?"],
      "hint": "At `n = 1` the sum is the single term `k = 0`, which is `1 / 0 = 0`, but `1 / 2 ≠ 0`. Any `n ≥ 1` works."},
+    {"match": "Over ℕ", "hint": "Over ℕ, `1 / (k * (k + 1))` is `0` for every `k ≥ 1`, and `3 / 4 = 0`: both sides are `0`."},
+    {"match": "Set.Icc 1 0", "hint": "`Set.Icc 1 0` is empty, and the empty set is contained in every set."},
+    {"match": "StrictMono", "hint": "`0 / 2 = 1 / 2 = 0`, so `n ↦ n / 2` is monotone but not strictly. It is not an index map for a subsequence."},
     {"match": "The k = 0 term", "hint": "`Finset.range 1 = {0}`, so the sum is the single term `1 / (0 * 1) = 1 / 0 = 0`."},
     {"match": "geom says", "steps": ["Which `Finset.range` contains `0, 1, …, n`?", "Over ℕ, `(x ^ (n + 1) - 1) / (x - 1)` rounds and subtracts with junk values. Which type does the paper mean?", "What happens at `x = 1` without the hypothesis?"],
      "hint": "`statement geom (x : ℝ) (n : ℕ) (hx : x ≠ 1) : ∑ k ∈ Finset.range (n + 1), x ^ k = (x ^ (n + 1) - 1) / (x - 1)`."}

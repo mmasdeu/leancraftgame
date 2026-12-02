@@ -7,12 +7,12 @@
   "timeout": 120,
   "predict": [
     {
-      "test": "100 ∈ Finset.range 100",
-      "statement": "`100 ∈ Finset.range 100`."
+      "test": "∀ x : ℕ, x / 2 < x",
+      "statement": "`∀ x : ℕ, x / 2 < x`."
     },
     {
-      "test": "(4 : ℝ) ^ (1/2) = 1",
-      "statement": "`(4 : ℝ) ^ (1/2) = 1`, written exactly so."
+      "test": "(2 : ℝ) ^ (1/2 : ℝ) = √2",
+      "statement": "`(2 : ℝ) ^ (1/2 : ℝ) = √2`."
     }
   ],
   "questions": [
@@ -46,6 +46,8 @@
      "hint": "The claim includes both ends, 4 and 100."},
     {"match": "missed: ai_F", "steps": ["Which numbers are in `Finset.range 100`?"],
      "hint": "`Finset.range 100` is `{0, 1, …, 99}`."},
+    {"match": "∀ x : ℕ, x / 2 < x", "hint": "`0 / 2 = 0`, and `0 < 0` is false. That's why `ai_G` has the hypothesis `0 < x`."},
+    {"match": "√2", "hint": "With the exponent `(1/2 : ℝ)`, Lean reads a real power, and `x ^ (1/2 : ℝ)` is the square root (`Real.sqrt_eq_rpow`). Compare `(2 : ℝ) ^ (1/2)`, with a natural exponent."},
     {"match": "100 ∈", "hint": "`Finset.range n` starts at `0` and stops before `n`."},
     {"match": "(4 : ℝ) ^ (1/2)", "hint": "The exponent `1/2` is a natural number here, and `1 / 2 = 0` in ℕ, so this is `4 ^ 0`."},
     {"match": "Audit A", "steps": ["Find an `x` with `0 < x` and `x < 0`."],

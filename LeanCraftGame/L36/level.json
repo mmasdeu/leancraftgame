@@ -5,12 +5,13 @@
   "skill": "reading and writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "rotM ^ 4 is the identity", "statement": "`rotM ^ 4 = 1`, where `1` is the identity matrix."}
+    {"test": "rotM commutes with the matrix of 2 + 3i", "statement": "`rotM * !![2, -3; 3, 2] = !![2, -3; 3, 2] * rotM`: the quarter turn commutes with the matrix of the complex number `2 + 3i`."},
+    {"test": "the transpose of rotM is the same quarter turn", "statement": "The transpose `rotMᵀ` sends `![1, 0]` to `![0, 1]`, as `rotM` does."}
   ],
   "public": ["rotM sends ![1, 0] to ![0, 1]"],
   "questions": [
-    {"answer": "q1", "text": "For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M 1 0`?",
-     "choices": ["`5`", "`6`", "`7`", "`8`"]},
+    {"answer": "q1", "text": "For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M.mulVec ![0, 1]`?",
+     "choices": ["`![5, 7]`", "`![6, 8]`", "`![7, 8]`", "`![5, 6]`"]},
     {"answer": "q2", "text": "True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement."},
     {"answer": "q3", "text": "True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement."},
     {"answer": "q4", "text": "True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`."}
@@ -24,8 +25,9 @@
      "hint": "`statement exists_eig {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V] (f : Module.End ℂ V) : ∃ c : ℂ, f.HasEigenvalue c`."},
     {"match": "rotM sends", "steps": ["`rotM.mulVec ![1, 0]` is column 0 of `rotM`. Is that a row or a column of `!![a, b; c, d]`?"],
      "hint": "The columns are the images `![0, 1]` and `![-1, 0]`: `!![0, -1; 1, 0]`."},
-    {"match": "rotM ^ 4", "hint": "Four quarter turns make a full turn. Check `rotM` first."},
-    {"match": "Question 1", "hint": "Row 1 is the second row, `7 8`; column 0 is its first entry."},
+    {"match": "commutes with", "hint": "`!![a, -b; b, a]` is the matrix of `a + bi`, and `rotM` is the matrix of `i`. Check `rotM` first: a wrong `rotM` will not commute."},
+    {"match": "transpose", "hint": "The transpose of `!![a, b; c, d]` is `!![a, c; b, d]`. Check `rotM` first."},
+    {"match": "Question 1", "hint": "`mulVec` of `![0, 1]` picks out a column of `M`. Which one: the one indexed by the entry equal to 1?"},
     {"match": "Question 2", "hint": "In the zero space, is any vector nonzero? Then can any `μ` have a nonzero eigenvector?"},
     {"match": "Question 3", "hint": "The quarter turn of the real plane: does it fix any line?"},
     {"match": "Question 4", "hint": "`ℕ → ℝ` is infinite-dimensional. `finrank` is a natural number: which value does Mathlib give it then?"}

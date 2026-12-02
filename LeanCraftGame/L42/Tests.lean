@@ -4,6 +4,11 @@ import LeanCraftGame.L42.Player
 
 open L42
 
+-- Mathlib's square root as a real power, for the referee
+@[simp] theorem L42T.rpow_half (x : ℝ) : x ^ (1/2 : ℝ) = √x := (Real.sqrt_eq_rpow x).symm
+@[simp] theorem L42T.rpow_half' (x : ℝ) : x ^ (2⁻¹ : ℝ) = √x := by
+  rw [← one_div]; exact (Real.sqrt_eq_rpow x).symm
+
 #no_sorry BoundedOn
 #no_sorry missed
 #no_sorry q1
@@ -33,6 +38,8 @@ open L42
   missed ∉ Finset.range 100
 
 -- Conventions behind the file
+#expect_false "∀ x : ℕ, x / 2 < x" : ∀ x : ℕ, x / 2 < x
+#expect_true "(2 : ℝ) ^ (1/2 : ℝ) = √2" : (2 : ℝ) ^ (1/2 : ℝ) = √2
 #expect_false "100 ∈ Finset.range 100" : 100 ∈ Finset.range 100
 #expect_true "(4 : ℝ) ^ (1/2) = 1" : (4 : ℝ) ^ (1/2) = 1
 

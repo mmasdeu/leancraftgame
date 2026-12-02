@@ -8,6 +8,10 @@
   {
    "test": "The constant map 0 is a homomorphism of (ℕ, *)",
    "statement": "The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1)."
+  },
+  {
+   "test": "The constant map 1 is a homomorphism of (ℕ, *)",
+   "statement": "The constant map `n ↦ 1` is a homomorphism of the monoid (ℕ, *, 1)."
   }
  ],
  "public": [
@@ -16,7 +20,7 @@
  "questions": [
   {
    "answer": "q1",
-   "text": "True or false: for a ring homomorphism `g : R →+* S` and `a b : R`, the term `map_mul g a b` proves `g (a * b) = g a * g b`."
+   "text": "True or false: for an additive homomorphism `f : ℤ →+ ℤ`, the term `map_mul f 2 3` typechecks, and proves `f (2 * 3) = f 2 * f 3`."
   },
   {
    "answer": "q2",
@@ -79,7 +83,7 @@
   },
   {
    "match": "Question 1",
-   "hint": "Mathlib declares a `MulHomClass` instance for ring homomorphisms (through `RingHomClass`), so `map_mul` applies."
+   "hint": "`map_mul` needs `MulHomClass (ℤ →+ ℤ) ℤ ℤ`. Does every additive map have to respect `*`?"
   },
   {
    "match": "Question 2",

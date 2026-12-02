@@ -42,6 +42,9 @@ open L22Ref
 #expect_true "collatz 6 = 3" unfolding L22.collatz : L22.collatz 6 = 3
 #expect_true "collatz 7 = 22" unfolding L22.collatz : L22.collatz 7 = 22
 #expect_true "collatz 1 = 4" unfolding L22.collatz : L22.collatz 1 = 4
+#expect_true "collatz 0 = 0" unfolding L22.collatz : L22.collatz 0 = 0
+#expect_true "mirror of the balanced tree with 3 nodes" : L22.mirror t3 = t3
+#expect_false "mirror of a path-shaped tree" : L22.mirror path3 = path3
 #expect_true "the empty tree has height 0" : L22.height e = 0
 #expect_true "a single node has height 1" : L22.height n1 = 1
 #expect_true "node (node (node empty empty) empty) empty has height 3" : L22.height path3 = 3
@@ -54,7 +57,7 @@ open L22Ref
   L22Ref.triangle L22.tn ≠ L22.tn * (L22.tn + 1) / 2
 #expect_true "size is wrong on your tree" unfolding L22.tree :
   L22Ref.size L22.tree ≠ L22Ref.sizeRight L22.tree
-#expect_choice "Question 1: why Lean accepts `digitSum`" : L22.q1 = 1
+#expect_choice "Question 1: the value of `leaves` on a small tree" : L22.q1 = 1
 #expect_choice "Question 2: why Lean rejects `halve`" : L22.q2 = 0
 
 #level_report

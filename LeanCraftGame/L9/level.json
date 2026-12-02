@@ -6,7 +6,8 @@
   "exercise": "Repair",
   "public": ["√(-1) · √(-1) = -1"],
   "predict": [
-    {"test": "√(-1) · √(-1) = -1", "statement": "`√(-1) * √(-1) = -1` in ℝ."}
+    {"test": "√(x²) = x for all reals", "statement": "For every real `x`, `√(x ^ 2) = x`."},
+    {"test": "log (x²) = 2 log x for all reals", "statement": "For every real `x`, `Real.log (x ^ 2) = 2 * Real.log x`."}
   ],
   "checks": [
     {"lean": "#check (L9.c1 : Option (ℕ × ℕ))\n#check (L9.c2 : Option (ℝ × ℝ))\n#check (L9.c3 : Option ℝ)\n#check (L9.c4 : Option (ℝ × ℝ))\n#check (L9.c5 : Option (ℝ × ℝ))",

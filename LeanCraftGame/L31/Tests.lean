@@ -26,7 +26,7 @@ open L31
   comp_mul ↔ ∀ {M N P : Type} [Monoid M] [Monoid N] [Monoid P] (f : M →* N) (g : N →* P) (a b : M),
     (g.comp f) (a * b) = (g.comp f) a * (g.comp f) b
   using fun f g a b => map_mul (g.comp f) a b
-#expect_choice "Question 1: map_mul for a ring homomorphism" : q1 = true
+#expect_choice "Question 1: map_mul for an additive homomorphism" : q1 = false
 #expect_choice "Question 2: the bundled type of n ↦ 3n" : q2 = 1
 
 #level_report

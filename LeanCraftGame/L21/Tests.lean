@@ -37,6 +37,9 @@ theorem L21Ref.no_rat : ¬ ∃ q : ℚ, (q : ℝ) = Real.sqrt 2 :=
 #no_sorry L21.ratio_lt
 #level_start "Casts in statements: irrational roots"
 
+#expect_false "√4 is rational" : Irrational (Real.sqrt 4)
+#expect_false "√(-2) is irrational" : Irrational (Real.sqrt (-2))
+#expect_true "(7 : ℕ) / 2 in ℝ" : ((7 : ℕ) / 2 : ℝ) = 7 / 2
 #expect_type "irr_sqrt2 is a proposition" : L21.irr_sqrt2 : Prop
 #expect_equiv "irr_sqrt2 says √2 is irrational" :
   L21.irr_sqrt2 ↔ Irrational (Real.sqrt 2)

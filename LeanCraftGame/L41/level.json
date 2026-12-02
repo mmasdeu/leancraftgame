@@ -6,8 +6,16 @@
   "exercise": "Write",
   "predict": [
     {
-      "test": "In Mathlib, ∫ x in (1:ℝ)..0, x = 1 / 2",
-      "statement": "In Mathlib, `∫ x in (1:ℝ)..0, x = 1 / 2` (the bounds are in the \"wrong\" order)."
+      "test": "In Mathlib, ∫ x in (1:ℝ)..0, x = ∫ x in Set.Icc (0:ℝ) 1, x",
+      "statement": "In Mathlib, `∫ x in (1:ℝ)..0, x = ∫ x in Set.Icc (0:ℝ) 1, x`."
+    },
+    {
+      "test": "In Mathlib, volume (Set.Icc 0 1) = volume (Set.Ioo 0 1)",
+      "statement": "In Mathlib, `MeasureTheory.volume (Set.Icc (0:ℝ) 1) = MeasureTheory.volume (Set.Ioo (0:ℝ) 1)`: the closed and the open unit interval have the same length."
+    },
+    {
+      "test": "In Mathlib, (volume (Set.Ici 0)).toReal = 0",
+      "statement": "In Mathlib, `(MeasureTheory.volume (Set.Ici (0:ℝ))).toReal = 0`."
     }
   ],
   "public": [
@@ -37,8 +45,20 @@
   ],
   "hints": [
     {
-      "match": "(1:ℝ)..0",
+      "match": "Set.Icc (0:ℝ) 1, x",
+      "hint": "`∫ x in a..b` is oriented, so `∫ x in (1:ℝ)..0, x = -1/2`. The integral over the set `Set.Icc 0 1` has no orientation: it is `1/2`."
+    },
+    {
+      "match": "(1:ℝ)..0, x = 1 / 2",
       "hint": "The interval integral is oriented. From 1 down to 0 it's `-1/2`."
+    },
+    {
+      "match": "volume (Set.Icc 0 1)",
+      "hint": "A single point has measure `0`, so the two endpoints do not change the length."
+    },
+    {
+      "match": "toReal",
+      "hint": "`Set.Ici 0` is `[0, ∞)`, of measure `⊤`. And `ENNReal.toReal ⊤` is a junk value."
     },
     {
       "match": "I2",

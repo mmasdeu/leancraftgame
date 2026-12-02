@@ -6,9 +6,9 @@
   "exercise": "Write",
   "predict": [
     {"test": "7, 7, 7, 7, 7, 0, 0, 0, … converges to 0", "statement": "`ConvergesTo (fun n ↦ if n < 5 then 7 else 0) 0`"},
-    {"test": "0, 1, 0, 1, … converges to 0", "statement": "`ConvergesTo (fun n ↦ if n % 2 = 0 then 0 else 1) 0`"}
+    {"test": "1, -1, 1, -1, … converges to 0", "statement": "`ConvergesTo (fun n ↦ if n % 2 = 0 then 1 else -1) 0`"}
   ],
-  "public": ["the constant sequence 3 converges to 3"],
+  "public": ["0, 1, 0, 1, … converges to 0", "0, 1, 2, 3, … converges to 0"],
   "checks": [
     {"lean": "#check (L13.ConvergesTo : (ℕ → ℝ) → ℝ → Prop)", "message": "Keep `ConvergesTo : (ℕ → ℝ) → ℝ → Prop`."}
   ],
@@ -16,6 +16,7 @@
     {"match": "constant sequence 3 converges to 3", "steps": ["Is there a tolerance `ε` for which even a constant sequence fails?"], "hint": "Did you forget `ε > 0`? With `ε = 0` nothing is close enough: `∀ ε > 0, …`."},
     {"match": "7, 7, 7", "hint": "The first terms must not matter: `∃ N, ∀ n ≥ N, …`."},
     {"match": "converges to 4", "hint": "`|s n - a| < ε`: the distance to the limit."},
+    {"match": "1, -1, 1, -1", "steps": ["The terms cancel on average, but convergence looks at each term. How far is every term from `0`?"], "hint": "`|s n - 0| = 1` for every `n`, so `ε = 1` is never met. The average of the terms is not what `∃ N, ∀ n ≥ N, |s n - a| < ε` measures."},
     {"match": "0, 1, 0, 1", "steps": ["Is one close term enough, or must all terms from some point on be close?"], "hint": "`∃ N, ∀ n ≥ N, |s n - a| < ε`."},
     {"match": "0, 1, 2", "hint": "`∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε`."},
     {"match": "convergesTo_const", "hint": "`statement convergesTo_const (a : ℝ) : ConvergesTo (fun _ ↦ a) a`."},

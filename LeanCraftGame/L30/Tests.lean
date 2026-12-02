@@ -21,7 +21,7 @@ open L30
   fermat ↔ ∀ (p : ℕ) [Fact p.Prime] (a : ZMod p), a ≠ 0 → a ^ (p - 1) = 1
   using fun _ _ _ h => ZMod.pow_card_sub_one_eq_one h
 #expect_choice "Question 1: Field (ZMod 7)" : q1 = false
-#expect_choice "Question 2: Field ℤ" : q2 = false
+#expect_choice "Question 2: Fintype (ZMod 12)" : q2 = true
 #expect_choice "Question 3: LinearOrder ℂ" : q3 = false
 #expect_choice "Question 4: Inv ℕ" : q4 = false
 #expect_choice "Question 5: Fintype (Fin 3 → Bool)" : q5 = true

@@ -10,8 +10,8 @@
       "statement": "`(x - y) ^ 2` is a distance on the points 0, 1, 2, 3."
     },
     {
-      "test": "the zero distance is not a metric",
-      "statement": "The distance that is always `0` is a metric."
+      "test": "min(|x - y|, 2) on {0, 1, 2, 3} is a metric",
+      "statement": "`min |x - y| 2` is a distance on the points 0, 1, 2, 3 (no two points are further apart than 2)."
     }
   ],
   "public": [

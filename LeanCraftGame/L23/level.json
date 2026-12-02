@@ -5,22 +5,22 @@
   "skill": "auditing",
   "exercise": "Audit",
   "public": [
-    "Toy world: every number is 'prime'"
+    "Toy world: the 'primes' are the odd numbers"
   ],
   "predict": [
     {
-      "test": "Toy world: the 'primes' are 2 and 3",
-      "statement": "With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'."
+      "test": "Prover's claim in the toy world {2, 3}",
+      "statement": "With 'prime' meaning `p = 2 ∨ p = 3`, the Prover's `AIClaim` holds: `∀ n, ∃ p, (p = 2 ∨ p = 3) ∧ p ≠ n`."
     },
     {
-      "test": "Your fakePrime: the Prover's IsPrime accepts it",
-      "statement": "The Prover's `IsPrime` accepts some number that is not prime."
+      "test": "Prover's IsPrime on 0",
+      "statement": "The Prover's `IsPrime 0`, that is `∀ d, d ∣ 0 → d = 1 ∨ d = 0`."
     }
   ],
   "questions": [
     {
       "answer": "q1",
-      "text": "True or false: `{p : ℕ | p.Prime}.Infinite` and `∀ n, ∃ p, n ≤ p ∧ p.Prime` are equivalent: each implies the other."
+      "text": "True or false: `∀ n, ∃ p, n ≤ p ∧ P p` and `∀ n, ∃ p, n < p ∧ P p` are equivalent, for every `P : ℕ → Prop`."
     }
   ],
   "checks": [
@@ -80,7 +80,7 @@
     },
     {
       "match": "Question 1",
-      "hint": "A set of naturals is infinite exactly when it has no upper bound: for every `n`, some member is at least `n`."
+      "hint": "To get `n < p` from the first form, use it with the bound `n + 1`. The other way, `n < p` already gives `n ≤ p`."
     }
   ]
 }

@@ -7,14 +7,14 @@
   "public": "all",
   "hintsAfter": 1,
   "questions": [
-    {"answer": "q1", "text": "Which Mathlib name states `a < b → a ≤ b`?", "choices": ["`lt_of_le`", "`le_of_lt`", "`le_lt`", "`lt_le_of`"]},
+    {"answer": "q1", "text": "Guess from its name: what does `mul_le_mul_of_nonneg_left` say, for real numbers?", "choices": ["`b ≤ c → 0 ≤ a → b * a ≤ c * a`", "`b ≤ c → 0 ≤ a → a * b ≤ a * c`", "`b ≤ c → 0 ≤ a → a * c ≤ a * b`", "`0 ≤ a → 0 ≤ b → 0 ≤ a * b`"]},
     {"answer": "q2", "text": "Guess from its name: what does `Nat.le_of_dvd` say, for natural numbers `m` and `n`?", "choices": ["`m ≤ n → m ∣ n`", "`m ∣ n ↔ m ≤ n`", "`m ∣ n → m ≤ n`, for all `m` and `n`", "`0 < n → m ∣ n → m ≤ n`"]}
   ],
   "checks": [
     {"lean": "#check (L6.q1 : Fin 4)\n#check (L6.q2 : Fin 4)", "message": "Keep the answer lines `q1 q2 : Fin 4`."}
   ],
   "hints": [
-    {"match": "Question 1", "hint": "The conclusion comes first, then `_of_` and the hypothesis: `le_of_lt`."},
+    {"match": "Question 1", "steps": ["The name starts with the conclusion, `mul_le_mul`: a product on each side of `≤`. What does `_left` say?"], "hint": "`left` says that the factor which is the same on both sides stands on the left: `a * b ≤ a * c`. The hypotheses are `b ≤ c` and `0 ≤ a` (the `nonneg`). Check with `#check @mul_le_mul_of_nonneg_left`."},
     {"match": "Question 2", "steps": ["The name gives the conclusion `m ≤ n` and the hypothesis `m ∣ n`. Is that true for every `n`? Try `n = 0`."], "hint": "Every `m` divides `0`, so a hypothesis `0 < n` is needed too: `Nat.le_of_dvd : 0 < n → m ∣ n → m ≤ n`. Names don't always list every hypothesis; `#check` does."},
     {"match": "fact1", "steps": ["The conclusion is an antisymmetry law about `∣`, in the namespace `Nat`."], "hint": "`Nat.dvd_antisymm`."},
     {"match": "fact2", "steps": ["It is about `Nat.Prime`, so it lives in the namespace `Nat.Prime`. How is `2 ≤ p` named?"], "hint": "`Nat.Prime.two_le`."},

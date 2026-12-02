@@ -7,7 +7,7 @@ def ToInfinity (u : ℕ → ℝ) : Prop := Tendsto (fun n => u n) atTop atTop
 def ContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 x) (𝓝 (f x))
 
 def q1 : Fin 4 := 1
-def q2 : Fin 3 := 1
+def q2 : Bool := false
 def q3 : Bool := true
 def LimAt (f : ℝ → ℝ) (a L : ℝ) : Prop := Tendsto f (𝓝[≠] a) (𝓝 L)
 

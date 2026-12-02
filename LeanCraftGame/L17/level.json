@@ -4,19 +4,10 @@
   "title": "Images and preimages",
   "skill": "sets",
   "exercise": "Write",
-  "public": [
-    "9 ∈ squares",
-    "y₀ is in the image of s₀"
-  ],
+  "public": ["9 ∈ squares", "3 ∉ evensPre"],
   "predict": [
-    {
-      "test": "2 ∈ evensPre",
-      "statement": "`2 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`"
-    },
-    {
-      "test": "3 ∉ evensPre",
-      "statement": "`3 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`"
-    }
+    {"test": "0 ∈ squares", "statement": "`0 ∈ Set.range (fun n : ℕ => n ^ 2)`"},
+    {"test": "3 ∈ image of the preimage of M", "statement": "With `f n = 2 * n` and `M = {m | m % 3 = 0}` as in the example: `3 ∈ f '' (f ⁻¹' M)`."}
   ],
   "checks": [
     {

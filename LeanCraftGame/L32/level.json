@@ -5,8 +5,8 @@
   "skill": "axioms",
   "exercise": "Write",
   "predict": [
-    {"test": "the numbers ≥ 1 are not an additive submonoid", "statement": "The numbers `≥ 1` form an additive submonoid of ℕ."},
-    {"test": "{0, 1} is not an additive submonoid", "statement": "`{0, 1}` is an additive submonoid of ℕ."}
+    {"test": "the numbers other than 2 are not an additive submonoid", "statement": "The numbers other than `2` form an additive submonoid of ℕ."},
+    {"test": "0 together with the numbers ≥ 2 is an additive submonoid", "statement": "`0` together with the numbers `≥ 2` (so without `1`) form an additive submonoid of ℕ."}
   ],
   "public": ["the even numbers are an additive submonoid of ℕ"],
   "questions": [
@@ -24,6 +24,9 @@
     {"match": "{0, 1}", "steps": ["What is 1 + 1? Do your axioms mention addition?"],
      "hint": "Add `add_mem {a b} : a ∈ carrier → b ∈ carrier → a + b ∈ carrier`."},
     {"match": "odd numbers", "hint": "1 + 1 = 2 is even, and 0 isn't odd. One of your axioms should catch this."},
+    {"match": "together with the numbers",
+     "steps": ["A sum of two numbers `≥ 2` is again `≥ 2`. Which axiom did you add that this set breaks?"],
+     "hint": "Ask only for `0 ∈ carrier` and closure under `+`. The unit of `+` is `0`, so `1` need not be in the carrier."},
     {"match": "other than 2", "hint": "1 + 1 = 2, so closure under `+` rules this set out."},
     {"match": "an additive submonoid of", "steps": ["The report names the axiom a real submonoid fails. Is it true of every additive submonoid?"],
      "hint": "Ask only for `0 ∈ carrier` and closure under `+`, nothing about `*`, `-` or `≤`."},

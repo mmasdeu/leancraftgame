@@ -10,13 +10,17 @@
       "statement": "The identity map from Sierpiński space to the discrete space on {0, 1} is continuous."
     },
     {
-      "test": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is ruled out",
-      "statement": "{∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}."
+      "test": "The identity from the discrete space on {0, 1} to Sierpiński space is continuous",
+      "statement": "The identity map from the discrete space on {0, 1} to Sierpiński space is continuous."
+    },
+    {
+      "test": "The one-point space is T2 (no two points to separate)",
+      "statement": "The space with one point is Hausdorff (T2)."
     }
   ],
   "public": [
     "Sierpiński space satisfies your axioms",
-    "{∅, {0}} on 2 points is ruled out"
+    "The particular-point topology at 0 on 3 points satisfies your axioms"
   ],
   "checks": [
     {

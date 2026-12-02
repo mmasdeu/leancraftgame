@@ -12,7 +12,7 @@ open L36
 #no_sorry q4
 #level_start "Endomorphisms, matrices, dimension"
 
-#expect_choice "Question 1: the entry `M 1 0`" : q1 = 2
+#expect_choice "Question 1: `mulVec` on a basis vector" : q1 = 1
 #expect_choice "Question 2: the theorem without `[Nontrivial V]`" : q2 = false
 #expect_choice "Question 3: the theorem over ℝ" : q3 = false
 #expect_choice "Question 4: `finrank ℝ (ℕ → ℝ)`" : q4 = true
@@ -23,6 +23,9 @@ open L36
   using fun f => Module.End.exists_eigenvalue f
 #expect_true "rotM sends ![1, 0] to ![0, 1]" unfolding rotM : rotM.mulVec ![1, 0] = ![0, 1]
 #expect_true "rotM sends ![0, 1] to ![-1, 0]" unfolding rotM : rotM.mulVec ![0, 1] = ![-1, 0]
-#expect_true "rotM ^ 4 is the identity" unfolding rotM : rotM ^ 4 = 1
+#expect_true "rotM commutes with the matrix of 2 + 3i" unfolding rotM :
+  rotM * !![2, -3; 3, 2] = !![2, -3; 3, 2] * rotM
+#expect_false "the transpose of rotM is the same quarter turn" unfolding rotM :
+  rotM.transpose.mulVec ![1, 0] = ![0, 1]
 
 #level_report

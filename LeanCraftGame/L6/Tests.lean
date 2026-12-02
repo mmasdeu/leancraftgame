@@ -11,7 +11,7 @@ import LeanCraftGame.L6.Player
 #no_sorry L6.q2
 #level_start "Finding lemmas"
 
-#expect_choice "Question 1: the name of `a < b → a ≤ b`" : L6.q1 = 1
+#expect_choice "Question 1: what `mul_le_mul_of_nonneg_left` says" : L6.q1 = 1
 #expect_choice "Question 2: what `Nat.le_of_dvd` says" : L6.q2 = 3
 #expect_type "fact1: in ℕ, a ∣ b and b ∣ a give a = b" :
   L6.fact1 : ∀ {a b : ℕ}, a ∣ b → b ∣ a → a = b

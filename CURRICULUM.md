@@ -51,7 +51,7 @@ Questions: Snippet A: what is the right repair; Snippet B: what is wrong; Snippe
 | 6 | Finding lemmas | Construct | 7 |
 | 7 | Stating theorems from a paper | Write | 5 |
 | 8 | The right generality | Write | 12 |
-| 9 | Junk values and missing hypotheses | Repair | 8 |
+| 9 | Junk values and missing hypotheses | Repair | 10 |
 
 **5. Reading Mathlib signatures.** The `@` asks for every argument, hidden ones included. Read it left to right:
 
@@ -59,7 +59,7 @@ Questions: When you use `mul_le_mul`, how many arguments do you write; You have 
 
 **6. Finding lemmas.** A name reads the statement aloud, with symbols as words: `le` is `≤`, `lt` is `<`, `dvd` is `∣`, `pos` is `0 <`, `nonneg` is `0 ≤`, `ne_zero` is `≠ 0`, `sq` is `^ 2`, `abs` is `|·|`. Then:
 
-Questions: Which Mathlib name states `a < b → a ≤ b`; Guess from its name: what does `Nat.le_of_dvd` say, for natural numbers `m` and `n`.
+Questions: Guess from its name: what does `mul_le_mul_of_nonneg_left` say, for real numbers; Guess from its name: what does `Nat.le_of_dvd` say, for natural numbers `m` and `n`.
 
 **7. Stating theorems from a paper.** A Mathlib theorem has a name, **binders** (variables and hypotheses, before the colon) and a conclusion (after it). This game adds `statement`, a theorem without its proof:
 
@@ -67,31 +67,31 @@ Predictions: For all reals `a` and `b`, `√(a * b) ≤ (a + b) / 2`.
 
 **8. The right generality.** The statement then holds for sets (`⊓` is `∩`, `⊔` is `∪`) and for every linear order (`⊓` is `min`, `⊔` is `max`).
 
-Questions: For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}` (in the lattice of sets, `max` is `∪`); True or false: Lean finds an instance `CommRing ℕ`; Mathlib declares `CommRing ℤ`. True or false: a lemma stated for every `[Ring R]` applies to ℤ; True or false: a lemma stated for every `[CommRing R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ.
+Questions: For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}`; True or false: Lean finds an instance `CommRing ℕ`; True or false: a lemma stated for every `[Ring R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ; True or false: a lemma stated for every `[CommRing R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ.
 
 **9. Junk values and missing hypotheses.** In Mathlib, `x / y`, `√x` and `Real.log x` are defined for every input. Where a textbook says "undefined", Mathlib returns a **junk value**:
 
-Predictions: `√(-1) * √(-1) = -1` in ℝ.
+Predictions: For every real `x`, `√(x ^ 2) = x`; For every real `x`, `Real.log (x ^ 2) = 2 * Real.log x`.
 
 
 ## Logic (levels 10–15)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 10 | ∀ and → | Write | 16 |
+| 10 | ∀ and → | Write | 18 |
 | 11 | ∃, ∃! and connectives | Write | 17 |
 | 12 | ¬ and the order of quantifiers | Write | 17 |
-| 13 | Sequences and convergence | Write | 8 |
+| 13 | Sequences and convergence | Write | 9 |
 | 14 | Be the referee | Construct | 9 |
 | 15 | Audit: Sam's definitions | Audit | 25 |
 
 **10. ∀ and →.** `FnPos f` says "for every `x`, `f x` is positive". A `def` whose type is `Prop` defines a statement, which can be true or false. `FnPos (fun x ↦ x ^ 2 + 1)` is true, `FnPos (fun x ↦ x)` is false.
 
-Questions: Every `f : ℝ → ℝ` is non-decreasing on the empty set `∅`; `x ↦ x ^ 2` is non-decreasing on `(-∞, 0]`; Mathlib defines `Monotone f` as `∀ ⦃a b : ℝ⦄, a ≤ b → f a ≤ f b`. You have `h : Monotone f` and `hab : (1 : ℝ) ≤ 2`. Which term has type `f 1 ≤ f 2`.
+Questions: `x ↦ |x|` is non-decreasing on the set `{-1, 2}`; The constant function `x ↦ 0` is Lipschitz with constant `-1`; Mathlib defines `Monotone f` as `∀ ⦃a b : ℝ⦄, a ≤ b → f a ≤ f b`. You have `h : Monotone f` and `hab : (1 : ℝ) ≤ 2`. Which term has type `f 1 ≤ f 2`.
 
 **11. ∃, ∃! and connectives.** `∃ x, P x` says "there is an `x` with `P x`". For example, "`f` has an upper bound", with `FnUb` from 10:
 
-Questions: `∃ x : ℝ, x > 5 → x ^ 2 + 1 = 0`; "`f` has a zero in `[0, 1]`": `∃ x, 0 ≤ x ∧ x ≤ 1 → f x = 0`. Faithful; "`f` vanishes at two different points": `∃ x y, f x = 0 ∧ f y = 0`. Faithful; "`f` has no zero, and `f 0 > 0`": `¬ ∃ x, f x = 0 ∧ f 0 > 0`. Faithful; "If `f 0 = 0` and `f 1 = 0`, then `f` has a zero": `f 0 = 0 ∧ f 1 = 0 → ∃ x, f x = 0`. Faithful; "`f` has exactly one zero in `[0, 1]`": `∃! x, 0 ≤ x ∧ x ≤ 1 ∧ f x = 0`. Faithful.
+Questions: The function `x ↦ x ^ 2` has exactly one zero; The constant function `x ↦ 1` has exactly one zero; "`f` has a zero in `[0, 1]`": `∃ x, 0 ≤ x ∧ x ≤ 1 → f x = 0`. Faithful; "`f` vanishes at two different points": `∃ x y, f x = 0 ∧ f y = 0`. Faithful; "`f` has no zero, and `f 0 > 0`": `¬ ∃ x, f x = 0 ∧ f 0 > 0`. Faithful; "If `f 0 = 0` and `f 1 = 0`, then `f` has a zero": `f 0 = 0 ∧ f 1 = 0 → ∃ x, f x = 0`. Faithful; "`f` has exactly one zero in `[0, 1]`": `∃! x, 0 ≤ x ∧ x ≤ 1 ∧ f x = 0`. Faithful.
 
 **12. ¬ and the order of quantifiers.** `¬ P` means "`P` fails". To read a negated statement, push `¬` inwards. Each quantifier it passes flips:
 
@@ -99,7 +99,7 @@ Questions: The travelling bump `fun n k ↦ if k = n then 1 else 0` settles unif
 
 **13. Sequences and convergence.** A sequence of reals is a function `s : ℕ → ℝ`, and `s n` is its `n`-th term. Here is a cousin of convergence, "`s` tends to `+∞`":
 
-Predictions: `ConvergesTo (fun n ↦ if n < 5 then 7 else 0) 0`; `ConvergesTo (fun n ↦ if n % 2 = 0 then 0 else 1) 0`.
+Predictions: `ConvergesTo (fun n ↦ if n < 5 then 7 else 0) 0`; `ConvergesTo (fun n ↦ if n % 2 = 0 then 1 else -1) 0`.
 
 **14. Be the referee.** The right definition, for limit `0`:
 
@@ -112,71 +112,73 @@ Questions: `ConvergesA` ("`u` converges to `a`") is; `ConvergesB` ("`u` converge
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 16 | Sets as predicates | Write | 20 |
-| 17 | Images and preimages | Write | 11 |
-| 18 | Injective, surjective, inverses | Write | 14 |
-| 19 | Types versus sets | Write | 12 |
+| 16 | Sets as predicates | Write | 22 |
+| 17 | Images and preimages | Write | 13 |
+| 18 | Injective, surjective, inverses | Write | 16 |
+| 19 | Types versus sets | Write | 15 |
 
 **16. Sets as predicates.** In Mathlib a set of elements of `α` has type `Set α`, and it is just a property: `x ∈ s` is a proposition, true or false. `FnUb f a` from 10 is such a property of `a`, and `{a | FnUb f a}` is the set of upper bounds of `f`.
 
-Questions: `2 ∈ primes \ evens`; `0` is a multiple of `5`: `0 ∈ {n | 5 ∣ n}`; True or false: `⋂ i : ℕ, Set.Ici i` is the empty set; What is `{p : ℕ | p.Prime}.Infinite`.
+Questions: With Sam's `multiplesOf k := {n | k % n = 0}`: `0 ∈ multiplesOf 5`; With Sam's `multiplesOf k := {n | k % n = 0}`: `7 ∈ multiplesOf 0`; True or false: `⋂ i : ℕ, Set.Ici i` is the empty set; What is `{p : ℕ | p.Prime}.Infinite`.
 
 **17. Images and preimages.** A function `f : α → β` moves sets both ways:
 
-Predictions: `2 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`; `3 ∈ (fun n => 2 * n) ⁻¹' {m | m % 4 = 0}`.
+Predictions: `0 ∈ Set.range (fun n : ℕ => n ^ 2)`; With `f n = 2 * n` and `M = {m | m % 3 = 0}` as in the example: `3 ∈ f '' (f ⁻¹' M)`.
 
 **18. Injective, surjective, inverses.** Mathlib's definition goes the other way:
 
-Questions: `fun n : ℕ => n - 1` is surjective; `fun n : ℕ => n - 1` is injective; Why does `Function.invFun` have the argument `[Nonempty α]`; True or false: `Function.LeftInverse (Function.invFun f) f` holds for every `f : α → β` (with `α` nonempty); You have `hf : Function.Injective f` and `h : f 3 = f 5`. What is `hf h`.
+Questions: `fun n : ℕ => n - 1` is surjective; `Function.Injective (fun n : ℕ => n ^ 2)`; `Function.Injective (fun x : ℤ => x ^ 2)`; Why does `Function.invFun` have the argument `[Nonempty α]`; True or false: `Function.LeftInverse (Function.invFun f) f` holds for every `f : α → β` (with `α` nonempty); You have `hf : Function.Injective f` and `h : f 3 = f 5`. What is `hf h`.
 
 **19. Types versus sets.** A set `s : Set ℝ` is a property of reals. A type is what goes after a colon. When you write a set where a type is expected, as in `f : s → ℝ`, Lean turns `s` into the type `↥s` (often shown `↑s`): the **subtype** of elements of `s`.
 
-Questions: `fun n => n % 3` is injective on the set `{0, 3}`; Let `s : Set ℝ` and `f : s → ℝ`. In `f x`, what is `x`; True or false: `(4 : Fin 5) + 1 = 0`; What is `(3 : ℝ≥0) - 5`; Which statement holds for every `i : Fin 3`.
+Questions: `fun _ => 0` is injective on the set `{7}`; In `ℕ+`, the positive natural numbers: `(3 : ℕ+) - 5 = 1`; In `ℝ≥0`: `(2 : ℝ≥0) - 3 + 3 = 2`; Let `s : Set ℝ`, `f : s → ℝ` and `h : 2 ∈ s`. Which term applies `f` to the number `2`; True or false: `((3 + 4 : Fin 5) : ℕ) = 3 + 4`; What is `((3 : ℝ≥0) : ℝ) - 5`; Which statement holds for every `i : Fin 3`.
 
 
 ## Number Theory and Recursion (levels 20–23)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 20 | Divisibility, primes, dot notation | Write | 13 |
-| 21 | Casts in statements: irrational roots | Write | 6 |
-| 22 | Recursion, pattern matching, inductive types | Write | 16 |
-| 23 | The AI proved the infinitude of primes! | Audit | 12 |
+| 20 | Divisibility, primes, dot notation | Write | 14 |
+| 21 | Casts in statements: irrational roots | Write | 9 |
+| 22 | Recursion, pattern matching, inductive types | Write | 19 |
+| 23 | The AI proved the infinitude of primes! | Audit | 14 |
 
 **20. Divisibility, primes, dot notation.** `a ∣ b` is a proposition, read straight from its definition. `Nat.gcd a b` is a number, defined by Euclid's algorithm.
 
-Questions: With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error); `(6, 8, 10)` is a primitive Pythagorean triple; Which of these is **false** in Lean; You have `p : ℕ` and `hp : p.Prime`. Which term is a proof of `2 ≤ p`; True or false: `Prime (-3 : ℤ)` holds in Mathlib.
+Questions: With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error); `Nat.Coprime 0 0`; Which of these is **false** in Lean; You have `p a b : ℕ`, `hp : p.Prime` and `h : p ∣ a * b`. Mathlib's `Nat.Prime.dvd_mul` is the equivalence `p ∣ m * n ↔ p ∣ m ∨ p ∣ n`. Which term is a proof of `p ∣ a ∨ p ∣ b`; True or false: `Prime (-3 : ℤ)` holds in Mathlib.
 
 **21. Casts in statements: irrational roots.** The classical proof: if `√2 = m / n` in lowest terms, then `m² = 2 n²`, which is impossible. So the fact has a version on ℕ with no `√` at all. "Lowest terms" is the `Nat.Coprime` of 20.
 
+Predictions: `Irrational (Real.sqrt (-2))`; `((7 : ℕ) / 2 : ℝ) = 7 / 2`.
+
 **22. Recursion, pattern matching, inductive types.** There is no `:=`. Each line `| pattern => value` covers one shape of the argument. A natural number is `0` or `n + 1`, so two lines cover everything, and `pow2 (n + 1)` may call `pow2 n`. The `0` line is where every value starts: `pow2 3 = 2 * (2 * (2 * 1))`. Patterns can go deeper:
 
-Questions: `height (node empty empty) = 1`; With `fib 0 = 0`, `fib 1 = 1` and `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`; Why does Lean accept the recursive call `digitSum (n / 10)`; Sam writes `def halve (n : ℕ) : ℕ := halve (n / 2) + 1` with `termination_by n`. Lean rejects it. Why.
+Questions: With your `collatz`: `collatz 0 = 0`; `mirror (node (node empty empty) (node empty empty)) = node (node empty empty) (node empty empty)`; `mirror (node (node (node empty empty) empty) empty) = node (node (node empty empty) empty) empty`; With `leaves` from the lesson, what is `leaves (node (node empty empty) empty)`; Sam writes `def halve (n : ℕ) : ℕ := halve (n / 2) + 1` with `termination_by n`. Lean rejects it. Why.
 
 **23. The AI proved the infinitude of primes!.** Euclid's theorem, as Mathlib states it:
 
-Questions: With 'prime' meaning `p = 2 ∨ p = 3`, there are infinitely many 'primes'; The Prover's `IsPrime` accepts some number that is not prime; True or false: `{p : ℕ | p.Prime}.Infinite` and `∀ n, ∃ p, n ≤ p ∧ p.Prime` are equivalent: each implies the other.
+Questions: With 'prime' meaning `p = 2 ∨ p = 3`, the Prover's `AIClaim` holds: `∀ n, ∃ p, (p = 2 ∨ p = 3) ∧ p ≠ n`; The Prover's `IsPrime 0`, that is `∀ d, d ∣ 0 → d = 1 ∨ d = 0`; True or false: `∀ n, ∃ p, n ≤ p ∧ P p` and `∀ n, ∃ p, n < p ∧ P p` are equivalent, for every `P : ℕ → Prop`.
 
 
 ## Counting (levels 24–26)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 24 | Finset against Set | Write | 10 |
-| 25 | Big operators and casts | Write | 9 |
-| 26 | Fintype, DecidableEq and pigeonhole | Write | 11 |
+| 24 | Finset against Set | Write | 12 |
+| 25 | Big operators and casts | Write | 11 |
+| 26 | Fintype, DecidableEq and pigeonhole | Write | 13 |
 
 **24. Finset against Set.** Read the ends of a range carefully: they're the usual source of off-by-one errors.
 
-Questions: `4 ∈ Finset.range 4`; `0 ∈ divs 9`, if `divs n` keeps the `d` with `d ∣ n`; True or false: Mathlib proves `{p : ℕ | p.Prime}.ncard = 0`; What is `((Finset.range 6).image (fun n => n / 2)).card`; What does Lean make of `(Finset.range 10).filter (fun n => ∃ m, m * m = n)`.
+Questions: `(Finset.Icc 5 3).card = 0`; `((Finset.range 7).filter (fun n => n % 2 = 0)).card = 3`; True or false: Mathlib proves `{p : ℕ | p.Prime}.ncard = 0`; What is `((Finset.range 6).image (fun n => n / 2)).card`; What does Lean make of `(Finset.range 10).filter (fun n => ∃ m, m * m = n)`.
 
 **25. Big operators and casts.** Mathlib writes finite sums and products with **big operators**:
 
-Questions: Sam's `samH 3 = 1`; In `statement s (n : ℕ) : ∑ i ∈ Finset.range n, (i : ℝ) = n * (n - 1) / 2`, what does Lean read for `n - 1`.
+Questions: `∑ i ∈ Finset.range 4, i + 1 = 10`; `∏ i ∈ Finset.range 4, i = 0`; In `statement s (n : ℕ) : ∑ i ∈ Finset.range n, (i : ℝ) = n * (n - 1) / 2`, what does Lean read for `n - 1`.
 
 **26. Fintype, DecidableEq and pigeonhole.** Some types are finite: `Bool`, `Fin n` (the numbers `0, …, n - 1`), and products and function types built from finite types. An instance `[Fintype α]` says that `α` is finite and lists its elements. It gives `Finset.univ : Finset α`, all the elements, and `Fintype.card α`, their number:
 
-Questions: Pigeonhole with `≤` in place of `<`: if `Fintype.card Bool ≤ Fintype.card Bool`, every `f : Bool → Bool` sends two different inputs to the same value; Sam states pigeonhole as `∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β), Fintype.card β < Fintype.card α → ∃ x y, f x = f y`. What is it.
+Questions: `Collides (fun _ : Fin 1 => (0 : Fin 2))`, where `Collides f` says two different inputs have the same value; `Fintype.card (Bool → Fin 3) = 9`; Sam states pigeonhole as `∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β), Fintype.card β < Fintype.card α → ∃ x y, f x = f y`. What is it.
 
 
 ## Structures and Classes (levels 27–32)
@@ -185,14 +187,14 @@ Questions: Pigeonhole with `≤` in place of `<`: if `Fintype.card Bool ≤ Fint
 |---|---|---|---|
 | 27 | Structures | Write | 14 |
 | 28 | Sam's groups | Repair | 11 |
-| 29 | Classes and instances | Write | 9 |
+| 29 | Classes and instances | Write | 11 |
 | 30 | Instance arguments in the wild | Write | 8 |
 | 31 | Bundled morphisms | Write | 9 |
-| 32 | Sub-objects | Write | 13 |
+| 32 | Sub-objects | Write | 14 |
 
 **27. Structures.** A **structure** bundles data together:
 
-Questions: The point (1, 1, -1) belongs to the standard 2-simplex; `GaussInt` is declared with `@[ext]`. What does the attribute add.
+Questions: The vertex (0, 0, 1) belongs to the standard 2-simplex; The origin (0, 0, 0) belongs to the standard 2-simplex; With your `mul` and `norm`, the norm of a product is the product of the norms, for Gaussian integers with parts between -2 and 2; `GaussInt` is declared with `@[ext]`. What does the attribute add.
 
 **28. Sam's groups.** A **group** is a set with an associative product, an element `one` with `one * a = a * one = a` for every `a`, and an inverse for each `a`, with `a * a⁻¹ = a⁻¹ * a = one`. Some groups are not commutative. For example, S₃, the six symmetries of a triangle: a reflection followed by a rotation differs from the rotation followed by the reflection.
 
@@ -200,51 +202,51 @@ Predictions: S₃ satisfies every axiom of your `Group₂`.
 
 **29. Classes and instances.** A class is a structure whose instances Lean searches for by itself:
 
-Predictions: In `endo`, `(· * 2) ⋄ (· + 1)` sends 5 to 12; In the monoid (ℤ, +, 0), the "power" `mpow 5 3` is 15.
+Predictions: In the monoid (Bool, xor, false), `mpow true 4` is `true`; In `endo`, `(· * 2) ⋄ (· + 1)` and `(· + 1) ⋄ (· * 2)` send 5 to the same number.
 
 **30. Instance arguments in the wild.** When a term needs a class, here `HDiv` for `/`, Lean runs **instance search**: it tries the declared instances, and the ones they lead to through `extends` (a `Field` gives a `CommRing`, which gives a `Ring`, …), until one fits. Two ways to ask Lean directly:
 
-Questions: True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope); True or false: `example : Field ℤ := inferInstance` compiles; True or false: `example : LinearOrder ℂ := inferInstance` compiles; True or false: `example : Inv ℕ := inferInstance` compiles; True or false: `example : Fintype (Fin 3 → Bool) := inferInstance` compiles; True or false: Lean finds an instance `DecidableEq ℝ` (`#synth DecidableEq ℝ` succeeds).
+Questions: True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope); True or false: `example : Fintype (ZMod 12) := inferInstance` compiles; True or false: `example : LinearOrder ℂ := inferInstance` compiles; True or false: `example : Inv ℕ := inferInstance` compiles; True or false: `example : Fintype (Fin 3 → Bool) := inferInstance` compiles; True or false: Lean finds an instance `DecidableEq ℝ` (`#synth DecidableEq ℝ` succeeds).
 
 **31. Bundled morphisms.** `[Monoid M]` says `M` has `*` and `1` with the monoid laws; `[AddMonoid M]` says the same for `+` and `0`. Mathlib defines a monoid homomorphism as a **bundled** structure: a function together with the facts that it respects the operations.
 
-Questions: The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1); True or false: for a ring homomorphism `g : R →+* S` and `a b : R`, the term `map_mul g a b` proves `g (a * b) = g a * g b`; Which bundled type does the map `n ↦ 3 * n` on ℤ belong to (as a bundled map with that function).
+Questions: The constant map `n ↦ 0` is a homomorphism of the monoid (ℕ, *, 1); The constant map `n ↦ 1` is a homomorphism of the monoid (ℕ, *, 1); True or false: for an additive homomorphism `f : ℤ →+ ℤ`, the term `map_mul f 2 3` typechecks, and proves `f (2 * 3) = f 2 * f 3`; Which bundled type does the map `n ↦ 3 * n` on ℤ belong to (as a bundled map with that function).
 
 **32. Sub-objects.** A submonoid is a structure that bundles a set with the facts that make it closed under the operations:
 
-Questions: The numbers `≥ 1` form an additive submonoid of ℕ; `{0, 1}` is an additive submonoid of ℕ; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊔ K` is `H ∪ K`, that is `((H ⊔ K : Subgroup G) : Set G) = (H : Set G) ∪ K`; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊓ K` is `H ∩ K`; For `H : Subgroup G`, what is an element `x : ↥H`.
+Questions: The numbers other than `2` form an additive submonoid of ℕ; `0` together with the numbers `≥ 2` (so without `1`) form an additive submonoid of ℕ; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊔ K` is `H ∪ K`, that is `((H ⊔ K : Subgroup G) : Set G) = (H : Set G) ∪ K`; True or false: for any two subgroups `H K : Subgroup G`, the carrier of `H ⊓ K` is `H ∩ K`; For `H : Subgroup G`, what is an element `x : ↥H`.
 
 
 ## Algebra (levels 33–34)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 33 | Groups in Mathlib | Write | 8 |
-| 34 | Rings, ideals, polynomials | Write | 11 |
+| 33 | Groups in Mathlib | Write | 10 |
+| 34 | Rings, ideals, polynomials | Write | 12 |
 
 **33. Groups in Mathlib.** A textbook says "let `G` be a finite group". Lean has two ways to say it, each paired with its own counting function:
 
-Questions: In Mathlib, `orderOf (-1 : ℤ) = 2`; What is `orderOf (2 : ℤ)` in Mathlib; In `Equiv.Perm (Fin 3)`, what is `(Equiv.swap 0 1 * Equiv.swap 1 2) 0`; True or false: your `cauchy`, with the finiteness assumption deleted (and still counting with `Nat.card`), is a true statement; True or false: with `[Group G] [Fintype G]` and `H : Subgroup G`, the term `Fintype.card H` typechecks.
+Questions: In `ZMod 12`, `orderOf 1 = 12`; Every permutation `x` of `Fin 3` satisfies `x ^ 6 = 1`, although `S₃` has no element of order 6; What is `orderOf (2 : ℤ)` in Mathlib; In `Equiv.Perm (Fin 3)`, what is `(Equiv.swap 0 1 * Equiv.swap 1 2) 0`; True or false: your `cauchy`, with the finiteness assumption deleted (and still counting with `Nat.card`), is a true statement; True or false: with `[Group G] [Fintype G]` and `H : Subgroup G`, the term `Fintype.card H` typechecks.
 
 **34. Rings, ideals, polynomials.** `Polynomial R` is written `R[X]` after `open Polynomial`. `X` is the variable and `C a` the constant `a`. Numerals work directly: `X ^ 2 - 3 * X + 7`.
 
-Questions: 6 is in your ideal `I`; In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`; In ℤ, `Ideal.span {4, 6}` is equal to:; What is `ZMod 0`; What is `((X - 1) ^ 2 * (X + 1) : ℚ[X]).roots.card`; What is `(0 : ℚ[X]).degree`.
+Questions: In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`; In `ZMod 8`, the equation `x ^ 2 = 1` has only the two solutions `1` and `-1` (which is `7`); In ℤ, `Ideal.span {4, 6}` is equal to:; What is `ZMod 0`; What is `((X - 1) ^ 2 * (X + 1) : ℚ[X]).roots.card`; What is `(0 : ℚ[X]).degree`.
 
 
 ## Linear Algebra (levels 35–36)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 35 | Vector spaces and linear maps | Write | 12 |
-| 36 | Endomorphisms, matrices, dimension | Write | 8 |
+| 35 | Vector spaces and linear maps | Write | 13 |
+| 36 | Endomorphisms, matrices, dimension | Write | 9 |
 
 **35. Vector spaces and linear maps.** `K` is a field. `[AddCommGroup V]` gives `V` an addition with `0` and `-`. `[Module K V]` lets `K` act on `V` by scalar multiplication `c • v` (type `\smul`). Mathlib says "module" for "vector space": over a field they are the same. Each space needs both instances, and nothing creates them for you.
 
-Questions: `shift v = v + ![1, 0]` sends the zero vector to the zero vector; For subspaces `U` and `W`, what is `U ⊔ W`; True or false: the line `{v | v 1 = 2 * v 0 + 1}` is the carrier of a subspace of `ℚ²`; True or false: Mathlib's `LinearMap.ker_eq_bot` (your `ker_bot`) assumes that the scalars form a field.
+Questions: For `shift v = v + ![1, 0]`, there are two vectors `u` and `w` with `shift (u + w) = shift u + shift w`; The two axes contain `![0, 0]` and are closed under scalar multiples: `c • v` is on the axes whenever `v` is; Let `U` be the horizontal axis and `W` the vertical axis of `ℚ²`, both subspaces. What is `U ⊔ W`; True or false: the line `{v | v 1 = 2 * v 0 + 1}` is the carrier of a subspace of `ℚ²`; True or false: Mathlib's `LinearMap.ker_eq_bot` (your `ker_bot`) assumes that the scalars form a field.
 
 **36. Endomorphisms, matrices, dimension.** A linear map from a space to itself is an **endomorphism**. Mathlib's type for them:
 
-Questions: `rotM ^ 4 = 1`, where `1` is the identity matrix; For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M 1 0`; True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement; True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement; True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`.
+Questions: `rotM * !![2, -3; 3, 2] = !![2, -3; 3, 2] * rotM`: the quarter turn commutes with the matrix of the complex number `2 + 3i`; The transpose `rotMᵀ` sends `![1, 0]` to `![0, 1]`, as `rotM` does; For `M : Matrix (Fin 2) (Fin 2) ℚ := !![5, 6; 7, 8]`, what is `M.mulVec ![0, 1]`; True or false: your `exists_eig` with `[Nontrivial V]` deleted is still a true statement; True or false: your `exists_eig` with `ℂ` replaced by `ℝ` everywhere is still a true statement; True or false: in Mathlib, `Module.finrank ℝ (ℕ → ℝ) = 0`.
 
 
 ## Analysis and Topology (levels 37–41)
@@ -252,48 +254,48 @@ Questions: `rotM ^ 4 = 1`, where `1` is the identity matrix; For `M : Matrix (Fi
 | # | Level | Kind | Tests |
 |---|---|---|---|
 | 37 | Filters | Write | 11 |
-| 38 | Metric spaces | Write | 10 |
+| 38 | Metric spaces | Write | 11 |
 | 39 | Topological spaces | Write | 22 |
-| 40 | Derivatives | Write | 9 |
-| 41 | Integrals and measures | Write | 6 |
+| 40 | Derivatives | Write | 11 |
+| 41 | Integrals and measures | Write | 9 |
 
 **37. Filters.** Here is the `ConvergesTo` you wrote in 13:
 
-Questions: Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`; In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go; True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`; `tendsto_nhds_unique` (in the lesson) assumes `[l.NeBot]`. Why; True or false: `Tendsto (fun x : ℝ => if x = 0 then 1 else 0) (𝓝[≠] 0) (𝓝 0)`.
+Questions: Which statement says the same as `¬ (∀ᶠ n in atTop, P n)`; True or false: if `∀ᶠ n in atTop, P n ∨ Q n`, then `(∀ᶠ n in atTop, P n) ∨ (∀ᶠ n in atTop, Q n)`; True or false: in Mathlib, `Tendsto u ⊥ (𝓝 0)` holds for every sequence `u : ℕ → ℝ`; `tendsto_nhds_unique` (in the lesson) assumes `[l.NeBot]`. Why; True or false: `Tendsto (fun x : ℝ => if x = 0 then 1 else 0) (𝓝[≠] 0) (𝓝 0)`.
 
 **38. Metric spaces.** A **metric space** is a type `X` with a distance `dist : X → X → ℝ`. Mathlib's axioms:
 
-Questions: `(x - y) ^ 2` is a distance on the points 0, 1, 2, 3; The distance that is always `0` is a metric; In Mathlib, what is `dist ((0 : ℝ), (0 : ℝ)) (3, 4)`; In Mathlib, what is `dist (2 : ℕ) 5`.
+Questions: `(x - y) ^ 2` is a distance on the points 0, 1, 2, 3; `min |x - y| 2` is a distance on the points 0, 1, 2, 3 (no two points are further apart than 2); In Mathlib, what is `dist ((0 : ℝ), (0 : ℝ)) (3, 4)`; In Mathlib, what is `dist (2 : ℕ) 5`.
 
 **39. Topological spaces.** A **topology** on a type `X` says which subsets are *open*:
 
-Questions: The identity map from Sierpiński space to the discrete space on {0, 1} is continuous; {∅, {0, 1}, {1, 2}, {0, 1, 2}} is a topology on {0, 1, 2}; Sam writes continuity at a point as `def SamContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 (f x)) (𝓝 x)`. True or false: `SamContAt f x` holds for every constant function `f` and every `x`.
+Questions: The identity map from Sierpiński space to the discrete space on {0, 1} is continuous; The identity map from the discrete space on {0, 1} to Sierpiński space is continuous; The space with one point is Hausdorff (T2); Sam writes continuity at a point as `def SamContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 (f x)) (𝓝 x)`. True or false: `SamContAt f x` holds for every constant function `f` and every `x`.
 
 **40. Derivatives.** `Set.Icc a b` is `[a, b]` and `Set.Ioo a b` is `(a, b)` (closed or open at each end). "Some `c` in `(a, b)` has `P c`" is `∃ c ∈ Set.Ioo a b, P c`.
 
-Questions: In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0; Mathlib's Rolle theorem, `exists_deriv_eq_zero`, has no hypothesis that `f` is differentiable. Why is it still true; True or false: `HasDerivAt f 3 2` says that the derivative of `f` at `3` is `2`; Let `f : ℝ × ℝ → ℝ` and `x : ℝ × ℝ`. What kind of object is `fderiv ℝ f x`.
+Questions: In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0; In Mathlib, `HasDerivAt (fun x : ℝ => |x|) 0 0`; Mathlib's Rolle theorem, `exists_deriv_eq_zero`, has no hypothesis that `f` is differentiable. Why is it still true; True or false: if `deriv f x = 2`, then `f` is differentiable at `x`; Let `f : ℝ × ℝ → ℝ` and `x : ℝ × ℝ`. What kind of object is `fderiv ℝ f x`.
 
 **41. Integrals and measures.** Mathlib's **interval integral** is the integral of a first calculus course:
 
-Questions: In Mathlib, `∫ x in (1:ℝ)..0, x = 1 / 2` (the bounds are in the "wrong" order); True or false: `∫ x in (0:ℝ)..1, 1 / x = 0` is a theorem of Mathlib; What does `∀ᵐ x ∂μ, f x = 0` say.
+Questions: In Mathlib, `∫ x in (1:ℝ)..0, x = ∫ x in Set.Icc (0:ℝ) 1, x`; In Mathlib, `MeasureTheory.volume (Set.Icc (0:ℝ) 1) = MeasureTheory.volume (Set.Ioo (0:ℝ) 1)`: the closed and the open unit interval have the same length; In Mathlib, `(MeasureTheory.volume (Set.Ici (0:ℝ))).toReal = 0`; True or false: `∫ x in (0:ℝ)..1, 1 / x = 0` is a theorem of Mathlib; What does `∀ᵐ x ∂μ, f x = 0` say.
 
 
 ## Audits (levels 42–44)
 
 | # | Level | Kind | Tests |
 |---|---|---|---|
-| 42 | Audit: true for the wrong reason | Audit | 17 |
-| 43 | Audit: faithful to the paper? | Audit | 9 |
-| 44 | Final audit: the AI proved Goldbach! | Audit | 11 |
+| 42 | Audit: true for the wrong reason | Audit | 19 |
+| 43 | Audit: faithful to the paper? | Audit | 12 |
+| 44 | Final audit: the AI proved Goldbach! | Audit | 14 |
 
 **42. Audit: true for the wrong reason.** An audit asks two things about each theorem.
 
-Questions: `100 ∈ Finset.range 100`; `(4 : ℝ) ^ (1/2) = 1`, written exactly so; `ai_A` (claim A: if 0 < x < 1, then x² < x). True or false: the statement says what the claim says; `ai_B` (claim B: a function continuous on [0, 1] is bounded there). True or false: the statement says what the claim says; `ai_C` (claim C: at a local minimum, the derivative is zero). True or false: the statement says what the claim says; `ai_D` (claim D: a function whose derivative is zero everywhere is constant). True or false: the statement says what the claim says; `ai_E` (claim E: for x ≥ 1, √x ≤ x). True or false: the statement says what the claim says; `ai_F` (claim F: every even number from 4 to 100 is a sum of two primes). True or false: the statement says what the claim says; `ai_G` (claim G: halving a positive real number makes it smaller). What does `#check @ai_G` print; `ai_H` (claim H: for every real x, √(x²) = |x|). True or false: the statement says what the claim says; `ai_I` (claim I: the sum of the first n odd numbers is n²). True or false: the statement says what the claim says; Leaving the statements aside, which proofs do you send back to the Prover.
+Questions: `∀ x : ℕ, x / 2 < x`; `(2 : ℝ) ^ (1/2 : ℝ) = √2`; `ai_A` (claim A: if 0 < x < 1, then x² < x). True or false: the statement says what the claim says; `ai_B` (claim B: a function continuous on [0, 1] is bounded there). True or false: the statement says what the claim says; `ai_C` (claim C: at a local minimum, the derivative is zero). True or false: the statement says what the claim says; `ai_D` (claim D: a function whose derivative is zero everywhere is constant). True or false: the statement says what the claim says; `ai_E` (claim E: for x ≥ 1, √x ≤ x). True or false: the statement says what the claim says; `ai_F` (claim F: every even number from 4 to 100 is a sum of two primes). True or false: the statement says what the claim says; `ai_G` (claim G: halving a positive real number makes it smaller). What does `#check @ai_G` print; `ai_H` (claim H: for every real x, √(x²) = |x|). True or false: the statement says what the claim says; `ai_I` (claim I: the sum of the first n odd numbers is n²). True or false: the statement says what the claim says; Leaving the statements aside, which proofs do you send back to the Prover.
 
 **43. Audit: faithful to the paper?.** A paper leaves things unsaid: `[a, b]` comes with `a ≤ b`, "a subsequence" means the indices increase, `1 + 2 + ⋯ + n` starts at 1. A formalization has to say all of it. For each candidate, ask what it says on the cases the paper never thinks about: an empty interval, a constant index map, the term `k = 0`. Then check it against the auditor's checklist of 42.
 
-Questions: `∑ k ∈ Finset.range 1, (1 : ℝ) / (k * (k + 1)) = 1 / 2`; Bolzano–Weierstrass: which candidate says what the paper says; The extreme value theorem: which candidate says what the paper says; The telescoping sum: which candidate says what the paper says.
+Questions: `∑ k ∈ Finset.Icc 1 3, 1 / (k * (k + 1)) = 3 / 4`, written exactly so (no type ascription); `Set.Icc (1 : ℝ) 0 ⊆ Set.Ioo 5 6`; `StrictMono (fun n : ℕ => n / 2)`; Bolzano–Weierstrass: which candidate says what the paper says; The extreme value theorem: which candidate says what the paper says; The telescoping sum: which candidate says what the paper says.
 
 **44. Final audit: the AI proved Goldbach!.** theorem ai_collatz : ∀ n, ∃ k, collatz^[k] n ≤ n := fun n => ⟨0, le_refl n⟩ ```
 
-Questions: `GoldbachFor (fun _ => False)`: Goldbach holds in a world where no number is prime; `CollatzFor (fun n k => if k = 0 then n else 0)`: every positive start reaches 1 if the process falls to 0 after one step; Claim: *there are infinitely many primes*. The Prover's theorem: `∀ n : ℕ, ∃ p, n ≤ p ∨ Nat.Prime p`. True or false: the statement says what the claim says; Claim: *every convergent sequence is bounded*. The Prover's theorem: `∀ s : ℕ → ℝ, (∃ a, ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε) → ∃ M, ∀ n, |s n| ≤ M`. True or false: the statement says what the claim says; Claim: *`|x|` has no derivative at `0`*. The Prover's theorem: `deriv (fun x : ℝ => |x|) 0 = 0`. True or false: the statement says what the claim says.
+Questions: `GoldbachFor (fun p => p % 2 = 1)`: Goldbach holds in a world where the "primes" are the odd numbers; `GoldbachFor (fun p => 3 ≤ p)`: Goldbach holds in a world where the "primes" are the numbers from 3 on; `CollatzFor (fun n k => (k + 1) % n)`: every positive start reaches 1 if the process after `k` steps is `(k + 1) % n`; Claim: *there are infinitely many primes*. The Prover's theorem: `∀ n : ℕ, ∃ p, n ≤ p ∨ Nat.Prime p`. True or false: the statement says what the claim says; Claim: *every convergent sequence is bounded*. The Prover's theorem: `∀ s : ℕ → ℝ, (∃ a, ∀ ε > 0, ∃ N, ∀ n ≥ N, |s n - a| < ε) → ∃ M, ∀ n, |s n| ≤ M`. True or false: the statement says what the claim says; Claim: *`|x|` has no derivative at `0`*. The Prover's theorem: `deriv (fun x : ℝ => |x|) 0 = 0`. True or false: the statement says what the claim says.

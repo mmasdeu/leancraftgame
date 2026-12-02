@@ -4,16 +4,16 @@
   "title": "Divisibility, primes, dot notation",
   "skill": "library",
   "exercise": "Write",
-  "public": ["11 and 13 are twin primes", "(3, 4, 5) is a primitive triple", "lcm' 4 6 = 12"],
+  "public": ["11 and 13 are twin primes", "(6, 8, 10) is not primitive", "lcm' 4 6 = 12"],
   "predict": [
     {"test": "lcm' 0 0 = 0", "statement": "With `lcm' a b := a * b / Nat.gcd a b`, `lcm' 0 0 = 0` (and not an error)."},
-    {"test": "(6, 8, 10) is not primitive", "statement": "`(6, 8, 10)` is a primitive Pythagorean triple."}
+    {"test": "0 and 0 are not coprime", "statement": "`Nat.Coprime 0 0`"}
   ],
   "questions": [
     {"answer": "q1", "text": "Which of these is **false** in Lean?",
      "choices": ["`0 ∣ 0`", "`Even 0`", "`Nat.Prime 1`", "`Nat.gcd 0 5 = 5`"]},
-    {"answer": "q2", "text": "You have `p : ℕ` and `hp : p.Prime`. Which term is a proof of `2 ≤ p`?",
-     "choices": ["`p.two_le`", "`hp.two_le`", "`Nat.two_le hp`", "`p.Prime.two_le`"]},
+    {"answer": "q2", "text": "You have `p a b : ℕ`, `hp : p.Prime` and `h : p ∣ a * b`. Mathlib's `Nat.Prime.dvd_mul` is the equivalence `p ∣ m * n ↔ p ∣ m ∨ p ∣ n`. Which term is a proof of `p ∣ a ∨ p ∣ b`?",
+     "choices": ["`hp.dvd_mul h`", "`hp.dvd_mul.mp h`", "`Nat.dvd_mul hp h`", "`h.dvd_mul hp`"]},
     {"answer": "q3", "text": "True or false: `Prime (-3 : ℤ)` holds in Mathlib."}
   ],
   "checks": [
@@ -28,7 +28,7 @@
      "hint": "`a ^ 2 + b ^ 2 = c ^ 2 ∧ Nat.Coprime a b`."},
     {"match": "lcm'", "hint": "`a * b / Nat.gcd a b`. At `0, 0` it is `0 / 0`, which is `0` in Lean."},
     {"match": "Question 1", "hint": "`a ∣ b` is `∃ c, b = a * c`: try `c = 0` for `0 ∣ 0`. And `Even n` is `∃ r, n = r + r`."},
-    {"match": "Question 2", "hint": "The namespace comes from the head of the type: `hp : Nat.Prime p`, so `hp.two_le` is `Nat.Prime.two_le hp`."},
+    {"match": "Question 2", "hint": "`hp.dvd_mul` is `Nat.Prime.dvd_mul hp` (the namespace comes from the head of the type of `hp`). It is a `↔`, and an `↔` is not a function: which projection turns it into an implication?"},
     {"match": "Question 3", "hint": "`Prime` asks: not `0`, not a unit (in ℤ the units are `1` and `-1`), and `x ∣ a * b → x ∣ a ∨ x ∣ b`."}
   ]
 }

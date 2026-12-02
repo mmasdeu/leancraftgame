@@ -11,6 +11,8 @@ import LeanCraftGame.L38.Player
   L38.Metric'.mk (α := Fin 4) (fun a b => (((a.val : ℤ) - b.val).natAbs : ℤ))
 #expect_model "the discrete metric on {0, 1, 2, 3} is a metric" :
   L38.Metric'.mk (α := Fin 4) (fun a b => if a = b then 0 else 1)
+#expect_model "min(|x - y|, 2) on {0, 1, 2, 3} is a metric" :
+  L38.Metric'.mk (α := Fin 4) (fun a b => min (((a.val : ℤ) - b.val).natAbs : ℤ) 2)
 #expect_model "2 · |x - y| on {0, 1, 2, 3} is a metric" :
   L38.Metric'.mk (α := Fin 4) (fun a b => 2 * (((a.val : ℤ) - b.val).natAbs : ℤ))
 

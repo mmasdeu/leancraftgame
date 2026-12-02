@@ -5,9 +5,10 @@
   "skill": "instance arguments in counting",
   "exercise": "Write",
   "predict": [
-    {"test": "with ≤, pigeonhole holds for the maps Bool → Bool", "statement": "Pigeonhole with `≤` in place of `<`: if `Fintype.card Bool ≤ Fintype.card Bool`, every `f : Bool → Bool` sends two different inputs to the same value."}
+    {"test": "a constant map Fin 1 → Fin 2 collides", "statement": "`Collides (fun _ : Fin 1 => (0 : Fin 2))`, where `Collides f` says two different inputs have the same value."},
+    {"test": "Fintype.card (Bool → Fin 3) = 9", "statement": "`Fintype.card (Bool → Fin 3) = 9`"}
   ],
-  "public": ["the identity of Fin 3 takes 3 values", "a constant map Fin 3 → Fin 2 collides"],
+  "public": ["a constant map Fin 3 → Fin 2 collides", "n ↦ n + 1 collides on ℕ"],
   "questions": [
     {"answer": "q1", "text": "Sam states pigeonhole as `∀ {α β : Type} [Fintype α] [Fintype β] (f : α → β), Fintype.card β < Fintype.card α → ∃ x y, f x = f y`. What is it?",
      "choices": ["Mathlib's pigeonhole principle, written differently", "true for all `α`, `β`, `f`, but it says nothing: take `y = x`", "false: some `f` is injective", "rejected: `∃ x y` needs `[DecidableEq α]`"]}

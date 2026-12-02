@@ -15,6 +15,8 @@ open L18
 #level_start "Injective, surjective, inverses"
 
 #expect_true "Inj (n + 1)" unfolding Inj : Inj (fun n => n + 1)
+#expect_true "squaring on ℕ" : Function.Injective (fun n : ℕ => n ^ 2)
+#expect_false "squaring on ℤ" unfolding Function.Injective : Function.Injective (fun x : ℤ => x ^ 2)
 #expect_false "not Inj (n - 1)" unfolding Inj : Inj (fun n => n - 1)
 #expect_true "Inj (2 n)" unfolding Inj : Inj (fun n => 2 * n)
 #expect_false "not Inj of a constant function" unfolding Inj : Inj (fun _ => 0)

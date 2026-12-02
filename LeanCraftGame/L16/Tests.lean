@@ -32,6 +32,8 @@ def L16Ref.multiplesOf (k : ℕ) : Set ℕ := {n | k % n = 0}
   n₁ ∉ L16Ref.multiplesOf k₁
 #expect_true "12 ∈ multiples 4" unfolding multiples : 12 ∈ multiples 4
 #expect_false "4 ∉ multiples 12" unfolding multiples : 4 ∈ multiples 12
+#expect_false "0 ∈ Sam's multiplesOf 5" unfolding L16Ref.multiplesOf : 0 ∈ L16Ref.multiplesOf 5
+#expect_true "7 ∈ Sam's multiplesOf 0" unfolding L16Ref.multiplesOf : 7 ∈ L16Ref.multiplesOf 0
 #expect_true "0 ∈ multiples 5" unfolding multiples : 0 ∈ multiples 5
 #expect_false "7 ∉ multiples 2" unfolding multiples : 7 ∈ multiples 2
 #expect_true "18 ∈ fourOrSix" unfolding fourOrSix multiples : 18 ∈ fourOrSix

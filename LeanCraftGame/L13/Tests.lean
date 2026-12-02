@@ -18,6 +18,8 @@ import LeanCraftGame.L13.Player
   L13.ConvergesTo (fun n => (n : ℝ)) 0
 #expect_false "0, 1, 0, 1, … converges to 0" unfolding L13.ConvergesTo :
   L13.ConvergesTo (fun n => if n % 2 = 0 then 0 else 1) 0
+#expect_false "1, -1, 1, -1, … converges to 0" unfolding L13.ConvergesTo :
+  L13.ConvergesTo (fun n => if n % 2 = 0 then 1 else -1) 0
 #expect_equiv "convergesTo_const: a constant sequence converges to its value" :
   L13.convergesTo_const ↔ ∀ a : ℝ, L13.ConvergesTo (fun _ => a) a
 #expect_equiv "convergesTo_add: limits add up" :

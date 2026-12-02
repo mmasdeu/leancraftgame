@@ -45,7 +45,7 @@ fderiv ℝ f x : E →L[ℝ] F
 
 :::more Which derivative to state with
 `deriv` is convenient in conclusions, because it is a term. In hypotheses it is a trap:
-`deriv f x = 2` does not say that `f` is differentiable at `x`, while `HasDerivAt f 2 x`
+`deriv f x = 0` does not say that `f` is differentiable at `x`, while `HasDerivAt f 0 x`
 does (`HasDerivAt.deriv` and `HasDerivAt.differentiableAt` recover both). When you audit
 a statement that uses `deriv`, look for the differentiability hypothesis, or check that
 the junk value `0` makes no difference.
@@ -82,6 +82,7 @@ Mathlib's statements usually ask for `DifferentiableOn ℝ f (Set.Ioo a b)` or u
 -/
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Abs
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LocalExtr.Rolle
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.MeanValue

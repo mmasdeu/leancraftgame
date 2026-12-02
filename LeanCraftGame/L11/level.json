@@ -5,9 +5,10 @@
   "skill": "writing definitions",
   "exercise": "Write",
   "predict": [
-    {"test": "∃ x, x > 5 → x² + 1 = 0", "statement": "`∃ x : ℝ, x > 5 → x ^ 2 + 1 = 0`"}
+    {"test": "x ↦ x² has exactly one zero", "statement": "The function `x ↦ x ^ 2` has exactly one zero."},
+    {"test": "the constant function 1 has exactly one zero", "statement": "The constant function `x ↦ 1` has exactly one zero."}
   ],
-  "public": ["x ↦ x takes both signs", "x ↦ x - 1 has a zero in [0, 2]", "x ↦ x - 1 has exactly one zero"],
+  "public": ["x ↦ x takes both signs", "x ↦ x - 2 has a zero in [0, 2]", "the zero function has exactly one zero"],
   "questions": [
     {"answer": "q1", "text": "\"`f` has a zero in `[0, 1]`\": `∃ x, 0 ≤ x ∧ x ≤ 1 → f x = 0`. Faithful?"},
     {"answer": "q2", "text": "\"`f` vanishes at two different points\": `∃ x y, f x = 0 ∧ f y = 0`. Faithful?"},

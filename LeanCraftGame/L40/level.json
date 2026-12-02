@@ -5,16 +5,17 @@
   "skill": "writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "In Mathlib, deriv (fun x => |x|) 0 = 0", "statement": "In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0."}
+    {"test": "In Mathlib, deriv (fun x => |x|) 0 = 0", "statement": "In Mathlib, `deriv (fun x : ℝ => |x|) 0 = 0`, although `|x|` is not differentiable at 0."},
+    {"test": "In Mathlib, HasDerivAt (fun x => |x|) 0 0", "statement": "In Mathlib, `HasDerivAt (fun x : ℝ => |x|) 0 0`."}
   ],
-  "public": ["In Mathlib, deriv (fun x => |x|) 0 = 0"],
+  "public": ["In Mathlib, deriv (fun x => x⁻¹) 0 = 0"],
   "questions": [
     {"answer": "q1", "text": "Mathlib's Rolle theorem, `exists_deriv_eq_zero`, has no hypothesis that `f` is differentiable. Why is it still true?",
      "choices": ["every function continuous on `[a, b]` is differentiable on `(a, b)`",
                  "where `f` is not differentiable, `deriv f c` is `0`, so an extremum in `(a, b)` works either way",
                  "`f a = f b` forces `f` to be differentiable somewhere in `(a, b)`",
                  "in Mathlib, `ContinuousOn` includes differentiability"]},
-    {"answer": "q2", "text": "True or false: `HasDerivAt f 3 2` says that the derivative of `f` at `3` is `2`."},
+    {"answer": "q2", "text": "True or false: if `deriv f x = 2`, then `f` is differentiable at `x`."},
     {"answer": "q3", "text": "Let `f : ℝ × ℝ → ℝ` and `x : ℝ × ℝ`. What kind of object is `fderiv ℝ f x`?",
      "choices": ["a real number", "a vector in `ℝ × ℝ` (the gradient)", "a continuous linear map `ℝ × ℝ →L[ℝ] ℝ`", "a function `ℝ × ℝ → ℝ × ℝ → ℝ`"]}
   ],
@@ -23,7 +24,7 @@
      "message": "Keep the names and kinds: the three `statement`s, `q1 : Fin 4`, `q2 : Bool` and `q3 : Fin 4`."}
   ],
   "hints": [
-    {"match": "|x|", "hint": "`deriv` is a total function. Where there's no derivative, its value is `0`."},
+    {"match": "deriv (fun x => |x|)", "hint": "`deriv` is a total function. Where there's no derivative, its value is `0`."},
     {"match": "sq_hasDeriv", "steps": ["In `HasDerivAt f f' x`, which argument is the derivative and which is the point?"],
      "hint": "`statement sq_hasDeriv : HasDerivAt (fun x : ℝ => x ^ 2) 6 3`. The derivative `6` comes before the point `3`."},
     {"match": "rolle", "steps": ["Four hypotheses: the order of `a` and `b`, continuity on the closed interval, differentiability on the open one, and equal values at the ends.", "Which interval goes with which hypothesis? `Set.Icc` is closed, `Set.Ioo` open."],
@@ -34,7 +35,9 @@
      "hint": "`def Df (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ := fderiv ℝ f p`."},
     {"match": "Df f p", "hint": "The value should be `fderiv ℝ f p`, not another map of the same type."},
     {"match": "Question 1", "hint": "Think of the junk value. What is `deriv f c` where `f` has no derivative?"},
-    {"match": "Question 2", "hint": "In `HasDerivAt f f' x`, the derivative `f'` comes before the point `x`."},
+    {"match": "Question 2", "hint": "Where `f` is not differentiable, `deriv f x` is `0`. Can it be `2` there?"},
+    {"match": "HasDerivAt (fun x => |x|)", "hint": "`HasDerivAt f f' x` says that `f` is differentiable at `x` with derivative `f'`. The `0` of `deriv` was the junk value."},
+    {"match": "x⁻¹", "hint": "`x⁻¹` is `1 / x`, which has no derivative at `0`: the value is the junk `0`."},
     {"match": "Question 3", "hint": "The derivative is the best *linear* approximation. Its type is `E →L[ℝ] F`."}
   ]
 }

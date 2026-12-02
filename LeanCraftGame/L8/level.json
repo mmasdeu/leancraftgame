@@ -4,14 +4,14 @@
   "title": "The right generality",
   "skill": "writing statements",
   "exercise": "Write",
-  "public": ["max {0} {1} is {0} or {1}, for finite sets"],
+  "public": ["mul_inv_rev' applies to permutations of Fin 3"],
   "hintsAfter": 1,
   "predict": [
-    {"test": "max {0} {1} is {0} or {1}, for finite sets", "statement": "For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}` (in the lattice of sets, `max` is `∪`)."}
+    {"test": "max {0} {1} is {0} or {1}, for finite sets", "statement": "For finite sets of `Fin 2`, `max {0} {1} = {0} ∨ max {0} {1} = {1}`."}
   ],
   "questions": [
     {"answer": "q1", "text": "True or false: Lean finds an instance `CommRing ℕ`."},
-    {"answer": "q2", "text": "Mathlib declares `CommRing ℤ`. True or false: a lemma stated for every `[Ring R]` applies to ℤ."},
+    {"answer": "q2", "text": "True or false: a lemma stated for every `[Ring R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ."},
     {"answer": "q3", "text": "True or false: a lemma stated for every `[CommRing R]` applies to `Matrix (Fin 2) (Fin 2) ℚ`, the 2 × 2 matrices over ℚ."}
   ],
   "checks": [
@@ -19,7 +19,7 @@
   ],
   "hints": [
     {"match": "Question 1", "hint": "A ring has negatives: `-1` would have to be a natural number. ℕ is a commutative semiring."},
-    {"match": "Question 2", "hint": "`CommRing` extends `Ring`, so Lean finds `Ring ℤ` from `CommRing ℤ`."},
+    {"match": "Question 2", "hint": "Matrices can be added, subtracted and multiplied, and `*` is associative with `1` the identity matrix: Mathlib has `Ring (Matrix n n α)`. What they lack is `A * B = B * A`."},
     {"match": "Question 3", "hint": "Matrix multiplication is not commutative, so there is no `CommRing` instance on matrices (only `Ring`)."},
     {"match": "add_sq' applies", "steps": ["Is ℕ a commutative ring? Which class of the list is ℕ?"], "hint": "ℕ has no subtraction: use `[CommSemiring R]`."},
     {"match": "add_sq' says", "hint": "`statement add_sq' {R : Type*} [CommSemiring R] (a b : R) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2`."},

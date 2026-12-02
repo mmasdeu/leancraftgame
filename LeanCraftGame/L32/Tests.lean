@@ -22,6 +22,8 @@ open L32
   AddSubmonoid₁.mk (M := ℕ) {n | n % 2 = 1}
 #expect_not_model "the numbers ≥ 1 are not an additive submonoid" :
   AddSubmonoid₁.mk (M := ℕ) {n | 1 ≤ n}
+#expect_model "0 together with the numbers ≥ 2 is an additive submonoid" :
+  AddSubmonoid₁.mk (M := ℕ) {n | n = 0 ∨ 2 ≤ n}
 #expect_not_model "{0, 1} is not an additive submonoid" :
   AddSubmonoid₁.mk (M := ℕ) {0, 1}
 #expect_not_model "the numbers other than 2 are not an additive submonoid" :

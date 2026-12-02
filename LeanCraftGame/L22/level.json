@@ -4,14 +4,15 @@
   "title": "Recursion, pattern matching, inductive types",
   "skill": "recursion",
   "exercise": "Write",
-  "public": ["fib 10 = 55", "collatz 6 = 3", "the balanced tree with 3 nodes has height 2"],
+  "public": ["fib 10 = 55", "collatz 7 = 22", "the balanced tree with 3 nodes has height 2"],
   "predict": [
-    {"test": "a single node has height 1", "statement": "`height (node empty empty) = 1`"},
-    {"test": "fib 1 = 1 and fib 2 = 1", "statement": "With `fib 0 = 0`, `fib 1 = 1` and `fib (n + 2) = fib n + fib (n + 1)`: `fib 2 = 1`."}
+    {"test": "collatz 0 = 0", "statement": "With your `collatz`: `collatz 0 = 0`."},
+    {"test": "mirror of the balanced tree with 3 nodes", "statement": "`mirror (node (node empty empty) (node empty empty)) = node (node empty empty) (node empty empty)`"},
+    {"test": "mirror of a path-shaped tree", "statement": "`mirror (node (node (node empty empty) empty) empty) = node (node (node empty empty) empty) empty`"}
   ],
   "questions": [
-    {"answer": "q1", "text": "Why does Lean accept the recursive call `digitSum (n / 10)`?",
-     "choices": ["it calls itself one step down, like `fib`", "`termination_by n` names a quantity, and `decreasing_by` proves `n / 10 < n` in the branch where the call happens", "Lean evaluates `digitSum` on every number first"]},
+    {"answer": "q1", "text": "With `leaves` from the lesson, what is `leaves (node (node empty empty) empty)`?",
+     "choices": ["`2`: the tree has two nodes", "`3`", "`4`"]},
     {"answer": "q2", "text": "Sam writes `def halve (n : ℕ) : ℕ := halve (n / 2) + 1` with `termination_by n`. Lean rejects it. Why?",
      "choices": ["`n / 2 < n` fails at `n = 0` (in ℕ, `0 / 2 = 0`), so the call need not get smaller", "a recursive call may not contain a division", "a recursive definition must use pattern matching"]}
   ],
@@ -31,7 +32,7 @@
      "hint": "Any `tn ≥ 1` works: `triangle 1 = triangle 0 + 0 = 0`, but `1 + ⋯ + 1 = 1`. At `0` both are `0`."},
     {"match": "size", "steps": ["On the empty tree Sam's `size` is right. What about a tree with one node?"],
      "hint": "`node empty empty`: Sam's `size` gives `0`; the right answer is `1`."},
-    {"match": "Question 1", "hint": "The call is on `n / 10`, not on `n - 1`. That's what the `termination_by` and `decreasing_by` lines are for."},
+    {"match": "Question 1", "hint": "`leaves empty` is `1`, and `node l r` adds the leaves of both subtrees. Do not count nodes: count what the equations say."},
     {"match": "Question 2", "hint": "What is `0 / 2` in ℕ? Is it smaller than `0`?"}
   ]
 }

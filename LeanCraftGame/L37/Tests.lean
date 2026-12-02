@@ -18,7 +18,7 @@ open Filter Topology
 #level_start "Filters"
 
 #expect_choice "Question 1: the negation of `∀ᶠ n in atTop, P n`" : L37.q1 = 1
-#expect_choice "Question 2: in `Tendsto f l₁ l₂`, the filter on the inputs of `f`" : L37.q2 = 1
+#expect_choice "Question 2: eventually `P ∨ Q`, so eventually `P` or eventually `Q`?" : L37.q2 = false
 #expect_choice "Question 3: `Tendsto u ⊥ (𝓝 0)` for every sequence `u`?" : L37.q3 = true
 #expect_choice "Question 4: why `tendsto_nhds_unique` assumes `[l.NeBot]`" : L37.q4 = 1
 #expect_choice "Question 5: the limit at 0 of the indicator of {0}" : L37.q5 = true

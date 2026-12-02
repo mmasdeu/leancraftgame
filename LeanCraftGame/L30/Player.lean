@@ -87,7 +87,7 @@ statement fermat : sorry
 
 -- Question 1: Field (ZMod 7)
 def q1 : Bool := sorry
--- Question 2: Field ℤ
+-- Question 2: Fintype (ZMod 12)
 def q2 : Bool := sorry
 -- Question 3: LinearOrder ℂ
 def q3 : Bool := sorry

@@ -7,12 +7,16 @@
   "timeout": 120,
   "predict": [
     {
-      "test": "Goldbach, world C: no number is 'prime'",
-      "statement": "`GoldbachFor (fun _ => False)`: Goldbach holds in a world where no number is prime."
+      "test": "Goldbach, world D: the 'primes' are the odd numbers",
+      "statement": "`GoldbachFor (fun p => p % 2 = 1)`: Goldbach holds in a world where the \"primes\" are the odd numbers."
     },
     {
-      "test": "Collatz, process B: everything falls to 0 after the start",
-      "statement": "`CollatzFor (fun n k => if k = 0 then n else 0)`: every positive start reaches 1 if the process falls to 0 after one step."
+      "test": "Goldbach, world E: the 'primes' are the numbers ≥ 3",
+      "statement": "`GoldbachFor (fun p => 3 ≤ p)`: Goldbach holds in a world where the \"primes\" are the numbers from 3 on."
+    },
+    {
+      "test": "Collatz, process D: the remainder of k + 1 by n",
+      "statement": "`CollatzFor (fun n k => (k + 1) % n)`: every positive start reaches 1 if the process after `k` steps is `(k + 1) % n`."
     }
   ],
   "questions": [
@@ -49,6 +53,27 @@
         "Every n ≥ 2 is 'prime' here. Which n does your statement cover? Try n = 2."
       ],
       "hint": "2 isn't a sum of two numbers ≥ 2. The conjecture is about n > 2 (`2 < n`), not `2 ≤ n`. Also, assume the hypotheses with `→`; don't claim them with `∧`."
+    },
+    {
+      "match": "world D",
+      "steps": [
+        "Which two odd numbers add up to the even number `n`? Try `n = 4`."
+      ],
+      "hint": "`1 + (n - 1)`: both are odd when `n` is even. If your statement fails, check that it asks `∃ p q`, with `P p ∧ P q ∧ p + q = n`, for every even `n > 2`."
+    },
+    {
+      "match": "world E",
+      "steps": [
+        "Is `4` the sum of two numbers that are both at least 3?"
+      ],
+      "hint": "No: `4 = 1 + 3 = 2 + 2 = 0 + 4`. A correct statement is false in this world; if yours holds, the `∃` is satisfied for a silly reason."
+    },
+    {
+      "match": "process D",
+      "steps": [
+        "Try `n = 2`, then `n = 1`: is there a step `k` with `(k + 1) % n = 1`?"
+      ],
+      "hint": "For `n ≥ 2`, `k = 0` gives `1 % n = 1`. But `n = 1`: `(k + 1) % 1 = 0` for every `k`, so a positive start fails."
     },
     {
       "match": "world C",

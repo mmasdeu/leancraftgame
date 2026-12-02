@@ -10,5 +10,5 @@ statement mvt : ∀ (f : ℝ → ℝ) (a b : ℝ), a < b → DifferentiableOn �
 def Df (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : (ℝ × ℝ) →L[ℝ] ℝ := fderiv ℝ f p
 
 def q1 : Fin 4 := 1
-def q2 : Bool := false
+def q2 : Bool := true
 def q3 : Fin 4 := 2

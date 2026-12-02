@@ -23,6 +23,10 @@ import LeanCraftGame.L33.Player
   L33.σ ^ 3 = 1
 #expect_true "σ ≠ 1" unfolding L33.σ :
   L33.σ ≠ 1
+#expect_false "In ZMod 12, orderOf 1 = 12" :
+  orderOf (1 : ZMod 12) = 12
+#expect_true "Every element of S₃ satisfies x ^ 6 = 1" :
+  ∀ x : Equiv.Perm (Fin 3), x ^ 6 = 1
 #expect_true "In Mathlib, orderOf (-1 : ℤ) = 2" :
   orderOf (-1 : ℤ) = 2
 

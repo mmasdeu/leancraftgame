@@ -19,6 +19,8 @@ end L23Ref
 #expect_true "Toy world: every number is 'prime'" unfolding Unbounded : Unbounded (fun _ => True)
 #expect_false "Toy world: nothing is 'prime'" unfolding Unbounded : Unbounded (fun _ => False)
 #expect_false "Toy world: the 'primes' are 2 and 3" unfolding Unbounded : Unbounded (fun p => p = 2 ∨ p = 3)
+#expect_true "Prover's claim in the toy world {2, 3}" unfolding AIClaim : AIClaim (fun p => p = 2 ∨ p = 3)
+#expect_false "Prover's IsPrime on 0" unfolding IsPrime : IsPrime 0
 #expect_true "Toy world: the 'primes' are the odd numbers" unfolding Unbounded : Unbounded (fun p => p % 2 = 1)
 #expect_true "Your world: nothing outside [2, 100]" unfolding smallWorld :
   ∀ p, smallWorld p → 2 ≤ p ∧ p ≤ 100
@@ -36,6 +38,6 @@ end L23Ref
   using Nat.exists_infinite_primes
 #expect_equiv "euclid_mod4 says: for every n, a prime p ≥ n with p % 4 = 3" :
   L23.euclid_mod4 ↔ ∀ n : ℕ, ∃ p, n ≤ p ∧ Nat.Prime p ∧ p % 4 = 3
-#expect_choice "Question 1: is `{p | p.Prime}.Infinite` the same as Euclid's form?" : q1 = true
+#expect_choice "Question 1: `n ≤ p` against `n < p` in the unbounded form" : q1 = true
 
 #level_report

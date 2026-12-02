@@ -22,6 +22,8 @@ import LeanCraftGame.L10.Player
   L10.MonotoneOn' (fun x => -|x|) {x | x ≤ 0}
 #expect_false "x ↦ x² is monotone on (-∞, 0]" unfolding L10.MonotoneOn' :
   L10.MonotoneOn' (fun x => x ^ 2) {x | x ≤ 0}
+#expect_true "x ↦ |x| is monotone on the two-point set {-1, 2}" unfolding L10.MonotoneOn' :
+  L10.MonotoneOn' (fun x => |x|) {-1, 2}
 #expect_true "every function is monotone on the empty set" unfolding L10.MonotoneOn' :
   ∀ f : ℝ → ℝ, L10.MonotoneOn' f ∅
 #expect_equiv "MonotoneOn' is Mathlib's MonotoneOn" unfolding L10.MonotoneOn' :
@@ -35,6 +37,9 @@ import LeanCraftGame.L10.Player
   L10.Lipschitz (fun x => -x) 1
 #expect_false "x ↦ x² is Lipschitz with constant 100" unfolding L10.Lipschitz :
   L10.Lipschitz (fun x => x ^ 2) 100
+
+#expect_false "the constant function 0 is Lipschitz with constant -1" unfolding L10.Lipschitz :
+  L10.Lipschitz (fun _ => 0) (-1)
 
 #expect_true "the constant function 1 is periodic" unfolding L10.Periodic :
   L10.Periodic (fun _ => 1)

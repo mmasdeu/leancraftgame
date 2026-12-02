@@ -5,12 +5,13 @@
   "skill": "writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "shift sends the zero vector to zero", "statement": "`shift v = v + ![1, 0]` sends the zero vector to the zero vector."}
+    {"test": "some u and w make shift additive", "statement": "For `shift v = v + ![1, 0]`, there are two vectors `u` and `w` with `shift (u + w) = shift u + shift w`."},
+    {"test": "the axes contain 0 and are closed under scalar multiples", "statement": "The two axes contain `![0, 0]` and are closed under scalar multiples: `c • v` is on the axes whenever `v` is."}
   ],
   "public": ["rot sends ![1, 0] to ![0, 1]", "your a and b lie on the axes"],
   "questions": [
-    {"answer": "q1", "text": "For subspaces `U` and `W`, what is `U ⊔ W`?",
-     "choices": ["the union `U ∪ W`", "the intersection `U ∩ W`", "the smallest subspace containing `U` and `W`, that is `U + W`"]},
+    {"answer": "q1", "text": "Let `U` be the horizontal axis and `W` the vertical axis of `ℚ²`, both subspaces. What is `U ⊔ W`?",
+     "choices": ["the union of the two axes, `U ∪ W`", "the whole plane `⊤`", "the zero subspace `⊥`"]},
     {"answer": "q2", "text": "True or false: the line `{v | v 1 = 2 * v 0 + 1}` is the carrier of a subspace of `ℚ²`."},
     {"answer": "q3", "text": "True or false: Mathlib's `LinearMap.ker_eq_bot` (your `ker_bot`) assumes that the scalars form a field."}
   ],
@@ -27,7 +28,7 @@
     {"match": "axes", "steps": ["Take one vector on each axis."], "hint": "`a = ![1, 0]` and `b = ![0, 1]`. Their sum `![1, 1]` is on neither axis."},
     {"match": "ker_bot", "steps": ["Lean says it can't find `Module K W`: `W` has an addition but no scalar multiplication. Add the missing instance binder before `f`.", "The conclusion: `LinearMap.ker f = ⊥ ↔ Function.Injective f`."],
      "hint": "`statement ker_bot {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] (f : V →ₗ[K] W) : LinearMap.ker f = ⊥ ↔ Function.Injective f`."},
-    {"match": "Question 1", "hint": "The union of two lines isn't a subspace. `⊔` is the smallest subspace containing both."},
+    {"match": "Question 1", "hint": "The union of the axes isn't a subspace (that is your `a`, `b` task). Which subspaces contain both axes, and which is the smallest?"},
     {"match": "Question 2", "hint": "Does that line contain `![0, 0]`?"},
     {"match": "Question 3", "hint": "Run `#check @LinearMap.ker_eq_bot` and read the class assumed on `R`."}
   ]

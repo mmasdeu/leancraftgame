@@ -6,13 +6,21 @@
   "exercise": "Write",
   "predict": [
     {
-      "test": "(1, 1, -1) is not in the simplex",
-      "statement": "The point (1, 1, -1) belongs to the standard 2-simplex."
+      "test": "(0, 0, 1) is in the simplex",
+      "statement": "The vertex (0, 0, 1) belongs to the standard 2-simplex."
+    },
+    {
+      "test": "(0, 0, 0) is not in the simplex",
+      "statement": "The origin (0, 0, 0) belongs to the standard 2-simplex."
+    },
+    {
+      "test": "the norm is multiplicative (all parts in [-2, 2])",
+      "statement": "With your `mul` and `norm`, the norm of a product is the product of the norms, for Gaussian integers with parts between -2 and 2."
     }
   ],
   "public": [
     "(1/2, 1/2, 0) is in the simplex",
-    "the norm of 3 + 4i is 25"
+    "(2 + i)(2 - i) = 5"
   ],
   "questions": [
     {

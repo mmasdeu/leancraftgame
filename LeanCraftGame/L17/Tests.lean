@@ -18,6 +18,9 @@ open L17
 
 #expect_true "9 ∈ squares" unfolding squares Set.range : 9 ∈ squares
 #expect_true "16 ∈ squares" unfolding squares Set.range : 16 ∈ squares
+#expect_true "0 ∈ squares" unfolding squares Set.range : 0 ∈ squares
+#expect_false "3 ∈ image of the preimage of M" unfolding Set.image Set.preimage :
+  3 ∈ (fun n : ℕ => 2 * n) '' ((fun n : ℕ => 2 * n) ⁻¹' {m | m % 3 = 0})
 #expect_true "2 ∈ evensPre" unfolding evensPre Set.preimage : 2 ∈ evensPre
 #expect_false "3 ∉ evensPre" unfolding evensPre Set.preimage : 3 ∈ evensPre
 #expect_true "8 ∈ evensPre" unfolding evensPre Set.preimage : 8 ∈ evensPre

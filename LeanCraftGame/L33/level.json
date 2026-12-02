@@ -5,7 +5,8 @@
   "skill": "writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "In Mathlib, orderOf (-1 : ℤ) = 2", "statement": "In Mathlib, `orderOf (-1 : ℤ) = 2`."}
+    {"test": "In ZMod 12, orderOf 1 = 12", "statement": "In `ZMod 12`, `orderOf 1 = 12`."},
+    {"test": "Every element of S₃ satisfies x ^ 6 = 1", "statement": "Every permutation `x` of `Fin 3` satisfies `x ^ 6 = 1`, although `S₃` has no element of order 6."}
   ],
   "public": ["In Mathlib, orderOf (-1 : ℤ) = 2", "σ ≠ 1"],
   "questions": [

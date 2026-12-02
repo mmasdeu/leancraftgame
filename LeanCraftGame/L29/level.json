@@ -4,11 +4,17 @@
   "title": "Classes and instances",
   "skill": "type classes",
   "exercise": "Write",
-  "public": "all",
+  "public": [
+    "mpow 2 10 = 1024 in (ℕ, *)",
+    "(Bool, xor) is associative, with unit false on both sides",
+    "In (ℤ, +): mpow 5 3 = 15 and mpow (-2) 4 = -8",
+    "In (ℕ → ℕ, ∘): mpow (fun n => n + 3) 4 sends 0 to 12",
+    "The unit of (ℕ → ℕ, ∘) is the identity"
+  ],
   "hintsAfter": 1,
   "predict": [
-    {"test": "f ⋄ g is \"first g, then f\": (· * 2) ⋄ (· + 1) sends 5 to 12", "statement": "In `endo`, `(· * 2) ⋄ (· + 1)` sends 5 to 12."},
-    {"test": "In (ℤ, +): mpow 5 3 = 15 and mpow (-2) 4 = -8", "statement": "In the monoid (ℤ, +, 0), the \"power\" `mpow 5 3` is 15."}
+    {"test": "In (Bool, xor), mpow true 4 = true", "statement": "In the monoid (Bool, xor, false), `mpow true 4` is `true`."},
+    {"test": "In (ℕ → ℕ, ∘), (· * 2) ⋄ (· + 1) and (· + 1) ⋄ (· * 2) send 5 to the same number", "statement": "In `endo`, `(· * 2) ⋄ (· + 1)` and `(· + 1) ⋄ (· * 2)` send 5 to the same number."}
   ],
   "checks": [
     {"lean": "#check (L29.boolXor : L29.Monoid₁ Bool)\n#check (L29.intAdd : L29.Monoid₁ ℤ)\n#check (L29.endo : L29.Monoid₁ (ℕ → ℕ))",

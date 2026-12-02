@@ -11,5 +11,5 @@ statement mvt (f : ℝ → ℝ) (a b : ℝ) (hab : a < b) (hfc : ContinuousOn f 
 def Df (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ →L[ℝ] ℝ := 0
 
 def q1 : Fin 4 := 1
-def q2 : Bool := false
+def q2 : Bool := true
 def q3 : Fin 4 := 2

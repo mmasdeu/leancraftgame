@@ -4,6 +4,11 @@ import LeanCraftGame.L43.Player
 
 open L43
 
+-- `n ↦ n / 2` is monotone, not strictly: `0 / 2 = 1 / 2`
+@[simp] theorem L43T.not_strictMono_half : ¬ StrictMono (fun n : ℕ => n / 2) := fun h => by
+  have := h (show 0 < 1 by omega)
+  simp at this
+
 #no_sorry phi
 #no_sorry ab
 #no_sorry nOff
@@ -27,6 +32,12 @@ open L43
 #expect_true "nOff: the sum over Finset.range nOff is not nOff / (nOff + 1)" unfolding nOff :
   ∑ k ∈ Finset.range nOff, (1 : ℝ) / (k * (k + 1)) ≠ nOff / (nOff + 1)
 
+#expect_true "Over ℕ, the sum of 1 / (k * (k + 1)) for k from 1 to 3 is 3 / 4" :
+  ∑ k ∈ Finset.Icc 1 3, 1 / (k * (k + 1)) = 3 / 4
+#expect_true "Set.Icc 1 0 is contained in Set.Ioo 5 6" :
+  Set.Icc (1 : ℝ) 0 ⊆ Set.Ioo 5 6
+#expect_false "The map n ↦ n / 2 on ℕ is StrictMono" :
+  StrictMono (fun n : ℕ => n / 2)
 #expect_false "The k = 0 term: the sum over Finset.range 1 is 1/2" :
   ∑ k ∈ Finset.range 1, (1 : ℝ) / (k * (k + 1)) = 1 / 2
 

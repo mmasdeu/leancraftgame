@@ -7,7 +7,7 @@
   "public": ["divMul says (a / b) · b = a in the field ZMod p"],
   "questions": [
     {"answer": "q1", "text": "True or false: `example : Field (ZMod 7) := inferInstance` compiles (with nothing else in scope)."},
-    {"answer": "q2", "text": "True or false: `example : Field ℤ := inferInstance` compiles."},
+    {"answer": "q2", "text": "True or false: `example : Fintype (ZMod 12) := inferInstance` compiles."},
     {"answer": "q3", "text": "True or false: `example : LinearOrder ℂ := inferInstance` compiles."},
     {"answer": "q4", "text": "True or false: `example : Inv ℕ := inferInstance` compiles."},
     {"answer": "q5", "text": "True or false: `example : Fintype (Fin 3 → Bool) := inferInstance` compiles."},
@@ -23,7 +23,7 @@
     {"match": "fermat", "steps": ["What is `0 ^ (p - 1)`? Is the exponent `p` or `p - 1`?", "Which form of the primality assumption do Mathlib's lemmas about `ZMod p` use?"],
      "hint": "`statement fermat (p : ℕ) [Fact p.Prime] (a : ZMod p) (ha : a ≠ 0) : a ^ (p - 1) = 1`."},
     {"match": "Question 1", "hint": "The field instance needs `Fact (Nat.Prime 7)`, and instance search doesn't prove that 7 is prime. Mathlib only declares `Fact` instances for 2 and 3."},
-    {"match": "Question 2", "hint": "2 has no inverse in ℤ. ℤ is a commutative ring, not a field."},
+    {"match": "Question 2", "hint": "`ZMod n` is a finite type when `n ≠ 0`, prime or not: its elements are the residues `0, …, n - 1`. Instance search finds `NeZero 12` by itself."},
     {"match": "Question 3", "hint": "ℂ has no order compatible with its field structure, and Mathlib declares none as an instance."},
     {"match": "Question 4", "hint": "ℕ has no inverse operation `⁻¹`, so there is no `Inv ℕ` instance."},
     {"match": "Question 5", "hint": "Functions between finite types (with decidable equality on the domain) form a finite type: 2³ = 8 elements."},

@@ -20,6 +20,9 @@ open L26
   (fun {α β : Type} [Fintype α] [DecidableEq β] (f : α → β) => numValues f) :
     ∀ {α β : Type} [Fintype α] [DecidableEq β], (α → β) → ℕ
 #expect_false "the identity of Fin 3 collides" unfolding Collides : Collides (id : Fin 3 → Fin 3)
+#expect_false "a constant map Fin 1 → Fin 2 collides" unfolding Collides :
+  Collides (fun _ : Fin 1 => (0 : Fin 2))
+#expect_true "Fintype.card (Bool → Fin 3) = 9" : Fintype.card (Bool → Fin 3) = 9
 #expect_true "a constant map Fin 3 → Fin 2 collides" unfolding Collides :
   Collides (fun _ : Fin 3 => (0 : Fin 2))
 #expect_true "n ↦ n % 3 collides on ℕ" unfolding Collides : Collides (fun n : ℕ => n % 3)

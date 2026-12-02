@@ -5,37 +5,45 @@
   "skill": "types",
   "exercise": "Write",
   "public": [
-    "n % 3 is injective on {0, 1, 2}",
-    "2 ∈ PosSet"
+    "n % 3 is injective on {1, 5, 9}",
+    "n % 3 is not injective on {0, 3}"
   ],
   "predict": [
     {
-      "test": "n % 3 is not injective on {0, 3}",
-      "statement": "`fun n => n % 3` is injective on the set `{0, 3}`."
+      "test": "a constant is injective on {7}",
+      "statement": "`fun _ => 0` is injective on the set `{7}`."
+    },
+    {
+      "test": "(3 : ℕ+) - 5 = 1",
+      "statement": "In `ℕ+`, the positive natural numbers: `(3 : ℕ+) - 5 = 1`."
+    },
+    {
+      "test": "(2 : ℝ≥0) - 3 + 3 = 2",
+      "statement": "In `ℝ≥0`: `(2 : ℝ≥0) - 3 + 3 = 2`."
     }
   ],
   "questions": [
     {
       "answer": "q1",
-      "text": "Let `s : Set ℝ` and `f : s → ℝ`. In `f x`, what is `x`?",
+      "text": "Let `s : Set ℝ`, `f : s → ℝ` and `h : 2 ∈ s`. Which term applies `f` to the number `2`?",
       "choices": [
-        "any real number",
-        "an element of `↥s`: a real number packed with a proof that it is in `s`",
-        "the set `s`",
-        "a proof of `x ∈ s`"
+        "`f 2`: Lean sees `h` and inserts the proof",
+        "`f ⟨2, h⟩`",
+        "`f (2 : ℝ)`, with the cast `↑` written out",
+        "`f h`"
       ]
     },
     {
       "answer": "q2",
-      "text": "True or false: `(4 : Fin 5) + 1 = 0`."
+      "text": "True or false: `((3 + 4 : Fin 5) : ℕ) = 3 + 4`."
     },
     {
       "answer": "q3",
-      "text": "What is `(3 : ℝ≥0) - 5`?",
+      "text": "What is `((3 : ℝ≥0) : ℝ) - 5`?",
       "choices": [
-        "`-2`",
         "`0`",
         "`2`",
+        "`-2`",
         "an error: `ℝ≥0` has no subtraction"
       ]
     },
@@ -84,15 +92,15 @@
     },
     {
       "match": "Question 1",
-      "hint": "`f` only accepts elements of the subtype `↥s`. What is such an element made of?"
+      "hint": "`f` only accepts elements of the subtype `↥s`. What is such an element made of? Does `2 : ℝ` have a proof attached?"
     },
     {
       "match": "Question 2",
-      "hint": "In `Fin 5`, `4 + 1` wraps around modulo 5."
+      "hint": "Compute `3 + 4` inside `Fin 5` first, where it wraps around modulo 5, and only then take the value."
     },
     {
       "match": "Question 3",
-      "hint": "`ℝ≥0` has no negative numbers. What does subtraction do on ℕ?"
+      "hint": "The cast `↑` goes to ℝ first, and then the subtraction happens in ℝ, where `-2` exists."
     },
     {
       "match": "Question 4",

@@ -8,7 +8,7 @@ def ContAt (f : ℝ → ℝ) (x : ℝ) : Prop := Tendsto f (𝓝 x) (𝓝 (f x))
 def LimAt (f : ℝ → ℝ) (a L : ℝ) : Prop := Tendsto f (𝓝 a) (𝓝 L)
 
 def q1 : Fin 4 := 1
-def q2 : Fin 3 := 1
+def q2 : Bool := false
 def q3 : Bool := true
 def q4 : Fin 3 := 1
 def q5 : Bool := true

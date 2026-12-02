@@ -4,10 +4,10 @@
   "title": "Sets as predicates",
   "skill": "sets",
   "exercise": "Write",
-  "public": ["6 ∈ evens", "7 ∈ primes", "12 ∈ multiples 4"],
+  "public": ["6 ∈ evens", "1 ∉ primes", "0 ∈ multiples 5"],
   "predict": [
-    {"test": "2 ∉ oddPrimes", "statement": "`2 ∈ primes \\ evens`"},
-    {"test": "0 ∈ multiples 5", "statement": "`0` is a multiple of `5`: `0 ∈ {n | 5 ∣ n}`."}
+    {"test": "0 ∈ Sam's multiplesOf 5", "statement": "With Sam's `multiplesOf k := {n | k % n = 0}`: `0 ∈ multiplesOf 5`."},
+    {"test": "7 ∈ Sam's multiplesOf 0", "statement": "With Sam's `multiplesOf k := {n | k % n = 0}`: `7 ∈ multiplesOf 0`."}
   ],
   "questions": [
     {"answer": "q1", "text": "True or false: `⋂ i : ℕ, Set.Ici i` is the empty set."},

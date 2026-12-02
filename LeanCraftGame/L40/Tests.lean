@@ -18,6 +18,10 @@ theorem L40T.sq_ref : HasDerivAt (fun x : ℝ => x ^ 2) 6 3 := by
     fderiv ℝ (fun q : ℝ × ℝ => q.1) p = ContinuousLinearMap.fst ℝ ℝ ℝ :=
   fderiv_fst
 
+@[simp] theorem L40T.not_diff_abs : ¬ DifferentiableAt ℝ (fun y : ℝ => |y|) 0 :=
+  not_differentiableAt_abs_zero
+@[simp] theorem L40T.deriv_inv_zero : deriv (fun x : ℝ => x⁻¹) 0 = 0 := by rw [deriv_inv]; simp
+
 #no_sorry L40.sq_hasDeriv
 #no_sorry L40.rolle
 #no_sorry L40.mvt
@@ -28,11 +32,15 @@ theorem L40T.sq_ref : HasDerivAt (fun x : ℝ => x ^ 2) 6 3 := by
 #level_start "Derivatives"
 
 #expect_choice "Question 1: why Mathlib's Rolle needs no differentiability" : L40.q1 = 1
-#expect_choice "Question 2: the order of the arguments of HasDerivAt" : L40.q2 = false
+#expect_choice "Question 2: `deriv f x = 2` and differentiability" : L40.q2 = true
 #expect_choice "Question 3: what kind of object `fderiv ℝ f x` is" : L40.q3 = 2
 
 #expect_true "In Mathlib, deriv (fun x => |x|) 0 = 0" :
   deriv (fun x : ℝ => |x|) 0 = 0
+#expect_false "In Mathlib, HasDerivAt (fun x => |x|) 0 0" :
+  HasDerivAt (fun x : ℝ => |x|) 0 0
+#expect_true "In Mathlib, deriv (fun x => x⁻¹) 0 = 0" :
+  deriv (fun x : ℝ => x⁻¹) 0 = 0
 #expect_equiv "sq_hasDeriv says: x ↦ x² has derivative 6 at 3" :
   L40.sq_hasDeriv ↔ HasDerivAt (fun x : ℝ => x ^ 2) 6 3
   using L40T.sq_ref

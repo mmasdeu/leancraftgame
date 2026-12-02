@@ -4,10 +4,11 @@
   "title": "Injective, surjective, inverses",
   "skill": "functions",
   "exercise": "Write",
-  "public": ["Inj (n + 1)", "Surj of the identity"],
+  "public": ["Inj (n + 1)", "not Surj (n + 1)"],
   "predict": [
     {"test": "Surj (n - 1)", "statement": "`fun n : ℕ => n - 1` is surjective."},
-    {"test": "not Inj (n - 1)", "statement": "`fun n : ℕ => n - 1` is injective."}
+    {"test": "squaring on ℕ", "statement": "`Function.Injective (fun n : ℕ => n ^ 2)`"},
+    {"test": "squaring on ℤ", "statement": "`Function.Injective (fun x : ℤ => x ^ 2)`"}
   ],
   "questions": [
     {"answer": "q1", "text": "Why does `Function.invFun` have the argument `[Nonempty α]`?",

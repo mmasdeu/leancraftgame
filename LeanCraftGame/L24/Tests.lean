@@ -11,6 +11,8 @@ open L24
 #no_sorry q3
 #level_start "Finset against Set"
 
+#expect_true "Icc 5 3 has no elements" : (Finset.Icc 5 3).card = 0
+#expect_false "even numbers below 7" : ((Finset.range 7).filter (fun n => n % 2 = 0)).card = 3
 #expect_false "4 ∈ Finset.range 4" : 4 ∈ Finset.range 4
 #expect_true "divs 12 is {1, 2, 3, 4, 6, 12}" unfolding divs : divs 12 = {1, 2, 3, 4, 6, 12}
 #expect_true "9 is one of the divisors of 9" unfolding divs : 9 ∈ divs 9

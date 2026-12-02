@@ -15,7 +15,7 @@ open L35
 #no_sorry q3
 #level_start "Vector spaces and linear maps"
 
-#expect_choice "Question 1: what `U ⊔ W` is" : q1 = 2
+#expect_choice "Question 1: the sum of the two axes" : q1 = 1
 #expect_choice "Question 2: is the line `y = 2x + 1` a subspace?" : q2 = false
 #expect_choice "Question 3: does Mathlib's `LinearMap.ker_eq_bot` need a field?" : q3 = false
 
@@ -25,8 +25,10 @@ open L35
   ∀ x y : Fin 2 → ℚ, rot (x + y) = rot x + rot y
 #expect_true "rot commutes with scalars (map_smul')" unfolding rot :
   ∀ (c : ℚ) (x : Fin 2 → ℚ), rot (c • x) = c • rot x
-#expect_false "shift sends the zero vector to zero" unfolding shift :
-  shift ![0, 0] = ![0, 0]
+#expect_false "some u and w make shift additive" unfolding shift :
+  ∃ u w : Fin 2 → ℚ, shift (u + w) = shift u + shift w
+#expect_true "the axes contain 0 and are closed under scalar multiples" unfolding axes :
+  (0 : Fin 2 → ℚ) ∈ axes ∧ ∀ (c x y : ℚ), x * y = 0 → (c * x) * (c * y) = 0
 #expect_true "your u and w: shift (u + w) ≠ shift u + shift w" unfolding shift u w :
   shift (u + w) ≠ shift u + shift w
 #expect_true "your a and b lie on the axes" unfolding axes a b : a ∈ axes ∧ b ∈ axes

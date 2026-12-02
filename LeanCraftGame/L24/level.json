@@ -4,11 +4,11 @@
   "title": "Finset against Set",
   "skill": "finite sets",
   "exercise": "Write",
+  "public": ["divs 12 is {1, 2, 3, 4, 6, 12}", "1 has exactly one divisor"],
   "predict": [
-    {"test": "4 ∈ Finset.range 4", "statement": "`4 ∈ Finset.range 4`"},
-    {"test": "0 is one of the divisors of 9", "statement": "`0 ∈ divs 9`, if `divs n` keeps the `d` with `d ∣ n`"}
+    {"test": "Icc 5 3 has no elements", "statement": "`(Finset.Icc 5 3).card = 0`"},
+    {"test": "even numbers below 7", "statement": "`((Finset.range 7).filter (fun n => n % 2 = 0)).card = 3`"}
   ],
-  "public": ["divs 12 is {1, 2, 3, 4, 6, 12}", "7 has exactly two divisors"],
   "questions": [
     {"answer": "q1", "text": "True or false: Mathlib proves `{p : ℕ | p.Prime}.ncard = 0`."},
     {"answer": "q2", "text": "What is `((Finset.range 6).image (fun n => n / 2)).card`?",

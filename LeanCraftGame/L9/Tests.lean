@@ -41,6 +41,10 @@ theorem breaks4_iff (x y : ℝ) :
 #level_start "Junk values and missing hypotheses"
 
 #expect_false "√(-1) · √(-1) = -1" : √(-1 : ℝ) * √(-1) = -1
+#expect_false "√(x²) = x for all reals" :
+  ∀ x : ℝ, √(x ^ 2) = x
+#expect_true "log (x²) = 2 log x for all reals" :
+  ∀ x : ℝ, Real.log (x ^ 2) = 2 * Real.log x
 #expect_true "s1: your verdict and counterexample" unfolding c1 Breaks1 : Breaks1 c1
 #expect_true "s2: your verdict and counterexample" unfolding c2 Breaks2 : Breaks2 c2
 #expect_true "s3: your verdict" unfolding c3 : c3 = none

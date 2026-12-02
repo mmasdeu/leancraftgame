@@ -19,11 +19,12 @@ open L20
 #expect_true "(5, 12, 13) is a primitive triple" unfolding PrimitiveTriple : PrimitiveTriple 5 12 13
 #expect_false "(6, 8, 10) is not primitive" unfolding PrimitiveTriple : PrimitiveTriple 6 8 10
 #expect_false "(1, 1, 1) is not a triple" unfolding PrimitiveTriple : PrimitiveTriple 1 1 1
+#expect_false "0 and 0 are not coprime" : Nat.Coprime 0 0
 #expect_true "lcm' 4 6 = 12" unfolding lcm' : lcm' 4 6 = 12
 #expect_true "lcm' 3 5 = 15" unfolding lcm' : lcm' 3 5 = 15
 #expect_true "lcm' 0 0 = 0" unfolding lcm' : lcm' 0 0 = 0
 #expect_choice "Question 1: the border values" : q1 = 2
-#expect_choice "Question 2: dot notation on a proof" : q2 = 1
+#expect_choice "Question 2: dot notation on a proof, and an equivalence" : q2 = 1
 #expect_choice "Question 3: is `-3` prime in ℤ?" : q3 = true
 
 #level_report

@@ -31,6 +31,8 @@ attribute [simp] Ideal.mem_span_singleton L34.I
 #expect_true "-36 is in I" : InI (-36)
 #expect_false "6 is in I" : InI 6
 #expect_false "4 is in I" : InI 4
+#expect_false "In ZMod 8, the only solutions of x ^ 2 = 1 are 1 and 7" :
+  ∀ x : ZMod 8, x ^ 2 = 1 → x = 1 ∨ x = 7
 #expect_true "Sam's claim fails: (p * q).natDegree ≠ p.natDegree + q.natDegree" unfolding L34.p L34.q :
   (L34.p * L34.q).natDegree ≠ L34.p.natDegree + L34.q.natDegree
 #expect_true "In Mathlib, natDegree (C 5) = natDegree 0" :

@@ -5,7 +5,11 @@
   "skill": "writing statements",
   "exercise": "Write",
   "public": [
-    "irr_sqrt2 says √2 is irrational"
+    "√4 is rational"
+  ],
+  "predict": [
+    {"test": "√(-2) is irrational", "statement": "`Irrational (Real.sqrt (-2))`"},
+    {"test": "(7 : ℕ) / 2 in ℝ", "statement": "`((7 : ℕ) / 2 : ℝ) = 7 / 2`"}
   ],
   "hints": [
     {

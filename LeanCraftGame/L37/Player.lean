@@ -125,7 +125,7 @@ def ContAt (f : ℝ → ℝ) (x : ℝ) : Prop := sorry
 def LimAt (f : ℝ → ℝ) (a L : ℝ) : Prop := sorry
 
 def q1 : Fin 4 := sorry
-def q2 : Fin 3 := sorry
+def q2 : Bool := sorry
 def q3 : Bool := sorry
 def q4 : Fin 3 := sorry
 def q5 : Bool := sorry

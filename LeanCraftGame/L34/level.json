@@ -5,10 +5,10 @@
   "skill": "writing statements",
   "exercise": "Write",
   "predict": [
-    {"test": "6 is in I", "statement": "6 is in your ideal `I`."},
-    {"test": "In Mathlib, natDegree (C 5) = natDegree 0", "statement": "In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`."}
+    {"test": "In Mathlib, natDegree (C 5) = natDegree 0", "statement": "In Mathlib, the constant polynomial `C 5` and the zero polynomial have the same `natDegree`."},
+    {"test": "In ZMod 8, the only solutions of x ^ 2 = 1 are 1 and 7", "statement": "In `ZMod 8`, the equation `x ^ 2 = 1` has only the two solutions `1` and `-1` (which is `7`)."}
   ],
-  "public": ["24 is in I", "In Mathlib, natDegree (C 5) = natDegree 0"],
+  "public": ["-36 is in I", "4 is in I"],
   "questions": [
     {"answer": "q1", "text": "In ℤ, `Ideal.span {4, 6}` is equal to:",
      "choices": ["`Ideal.span {2}`", "`Ideal.span {12}`", "`Ideal.span {24}`", "the multiples of 4 together with the multiples of 6"]},

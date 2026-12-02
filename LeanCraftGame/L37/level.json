@@ -18,12 +18,7 @@
     },
     {
       "answer": "q2",
-      "text": "In `Tendsto f l₁ l₂`, which filter describes where the *inputs* of `f` go?",
-      "choices": [
-        "`l₂`",
-        "`l₁`",
-        "neither: the inputs are fixed"
-      ]
+      "text": "True or false: if `∀ᶠ n in atTop, P n ∨ Q n`, then `(∀ᶠ n in atTop, P n) ∨ (∀ᶠ n in atTop, Q n)`."
     },
     {
       "answer": "q3",
@@ -56,7 +51,7 @@
     },
     {
       "match": "Question 2",
-      "hint": "The order is: function, filter on its inputs, filter on its outputs."
+      "hint": "Try `P n := Even n` and `Q n := Odd n`. Is `P n ∨ Q n` eventually true? Is `P n` eventually true?"
     },
     {
       "match": "Question 3",

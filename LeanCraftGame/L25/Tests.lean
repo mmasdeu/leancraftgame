@@ -19,6 +19,8 @@ end L25Ref
 #level_start "Big operators and casts"
 
 #expect_true "Sam's samH 3 is 1" unfolding L25.samH : L25.samH 3 = 1
+#expect_false "sum of i + 1 over range 4" : ∑ i ∈ Finset.range 4, i + 1 = 10
+#expect_true "product over range 4" : ∏ i ∈ Finset.range 4, i = 0
 #expect_true "H 1 = 1" unfolding L25.H : L25.H 1 = 1
 #expect_true "H 3 = 11/6" unfolding L25.H : L25.H 3 = 11 / 6
 #expect_true "H 4 = 25/12" unfolding L25.H : L25.H 4 = 25 / 12

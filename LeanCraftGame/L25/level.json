@@ -5,9 +5,10 @@
   "skill": "sums and casts",
   "exercise": "Write",
   "predict": [
-    {"test": "Sam's samH 3 is 1", "statement": "Sam's `samH 3 = 1`"}
+    {"test": "sum of i + 1 over range 4", "statement": "`∑ i ∈ Finset.range 4, i + 1 = 10`"},
+    {"test": "product over range 4", "statement": "`∏ i ∈ Finset.range 4, i = 0`"}
   ],
-  "public": ["H 3 = 11/6", "pairsLt 4 = 6"],
+  "public": ["H 3 = 11/6", "pairsLt 1 = 0"],
   "questions": [
     {"answer": "q1", "text": "In `statement s (n : ℕ) : ∑ i ∈ Finset.range n, (i : ℝ) = n * (n - 1) / 2`, what does Lean read for `n - 1`?",
      "choices": ["`↑n - 1`: a subtraction in ℝ", "`↑(n - 1)`: a subtraction in ℕ, then a cast", "nothing: mixing ℕ and ℝ is an error", "`n - 1` in ℕ, and the whole right side stays in ℕ"]}

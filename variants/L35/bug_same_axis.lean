@@ -13,6 +13,6 @@ def b : Fin 2 → ℚ := ![2, 0]
 statement ker_bot {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W]
     [Module K W] (f : V →ₗ[K] W) : LinearMap.ker f = ⊥ ↔ Function.Injective f
 
-def q1 : Fin 3 := 2
+def q1 : Fin 3 := 1
 def q2 : Bool := false
 def q3 : Bool := false
