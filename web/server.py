@@ -59,7 +59,19 @@ LEAN_ENV = {}       # environment for running Lean (LEAN, LEAN_PATH, …), see p
 # The app's first-launch setup (an object with status() and retry()), or None when the
 # server runs from a checkout and Lean is ready from the start.
 SETUP = None
+# Hosted mode (`--remote`): the server is public and Lean runs on another machine, see DEPLOY.md.
+REMOTE = None       # the ssh command that starts deploy/leancraft-run on that machine, as a list
+LEAN_ARGV = None    # a function path -> the command that checks that file (deploy/leancraft-run: sandboxed Lean)
+LEAN_SLOTS = None   # at most this many Lean processes at once, over all players (a Semaphore)
+MAX_CODE = 100_000  # characters of player code accepted per run, hosted mode
 UTF8 = {"encoding": "utf-8", "errors": "replace"}
+
+# What the Welcome page says when the code goes to the hosting server (see Intro.md)
+LOCAL_NOTE = re.compile(r"The \*\*Report a problem\*\* button only\s+opens a prefilled GitHub page, which you choose whether to send\.")
+HOSTED_NOTE = ("When you run the tests, your code is sent to this website's server, which checks it with Lean: "
+               "do not put anything private in it. It is not stored. "
+               "The **Report a problem** button at the top only opens a prefilled page on GitHub, "
+               "which you send yourself.")
 
 ICONS = {"✅": "pass", "❌": "fail", "❓": "unknown"}
 
@@ -262,25 +274,68 @@ class Run:
         """Run `lean --json` on `text`. Returns the messages, or None on timeout or cancel."""
         path = self.dir / f"{name}.lean"
         path.write_text(text, encoding="utf-8")
+        if LEAN_SLOTS is not None:                  # hosted: wait for a free slot, unless cancelled meanwhile
+            while not LEAN_SLOTS.acquire(timeout=0.5):
+                if self.cancelled or self.stopped:
+                    return None
+        try:
+            return self._lean(path, text, timeout)
+        finally:
+            if LEAN_SLOTS is not None:
+                LEAN_SLOTS.release()
+
+    def _lean(self, path, text, timeout):
         with self.lock:
             if self.cancelled or self.stopped:
                 return None
-            p = subprocess.Popen([LEAN_ENV["LEAN"], "--json", str(path)], cwd=WORK, env=LEAN_ENV,
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **UTF8,
-                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if REMOTE:
+                p = subprocess.Popen(REMOTE, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT)
+            elif LEAN_ARGV:
+                p = subprocess.Popen(LEAN_ARGV(path), cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     start_new_session=True)
+            else:
+                p = subprocess.Popen([LEAN_ENV["LEAN"], "--json", str(path)], cwd=WORK, env=LEAN_ENV,
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             self.procs.add(p)
-        try:
-            out, _ = p.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
+        timed_out = []
+
+        def expire():
+            timed_out.append(True)
             p.kill()
-            p.communicate()
-            return None
+
+        timer = threading.Timer(timeout, expire)
+        timer.start()
+        try:
+            if REMOTE:
+                # leancraft-run reads "<bytes>\n<source>" and then watches stdin: when this ssh
+                # dies (cancel, timeout) it sees the end of stdin and kills Lean on the far side.
+                # So stdin stays open until the output is complete.
+                data = text.encode("utf-8")
+                try:
+                    p.stdin.write(str(len(data)).encode() + b"\n" + data)
+                    p.stdin.flush()
+                except OSError:
+                    pass
+            out = p.stdout.read()
+            p.wait()
         finally:
+            timer.cancel()
+            if p.stdin:
+                try:
+                    p.stdin.close()
+                except OSError:
+                    pass
+            p.stdout.close()
             with self.lock:
                 self.procs.discard(p)
+        if timed_out:
+            return None
         if self.cancelled or p in self.killed:
             return None
         msgs = []
+        out = out.decode("utf-8", "replace")
         for line in out.splitlines():
             try:
                 msgs.append(json.loads(line))
@@ -316,7 +371,9 @@ class Cache:
         with self.lock:
             self.data[key] = value
             WORK.mkdir(parents=True, exist_ok=True)
-            CACHE_FILE.write_text(json.dumps(self.data), encoding="utf-8")
+            tmp = CACHE_FILE.with_name(f"cache.{os.getpid()}.tmp")      # several servers may share the file:
+            tmp.write_text(json.dumps(self.data), encoding="utf-8")     # replace it whole, never half-written
+            tmp.replace(CACHE_FILE)
 
 
 def compile_check(run, lv, code, timeout):
@@ -443,13 +500,22 @@ def run_level(run, n, code, events, jobs, timeout, cache, only=None, stop_on_fai
 # ---------------------------------------------------------------- HTTP
 
 class Handler(BaseHTTPRequestHandler):
-    current = None              # the Run in progress; a new submission cancels it
+    current = {}                # client -> the Run in progress; a new submission of that client cancels it
+    active = {}                 # IP address -> runs in progress (hosted mode limits them)
     current_lock = threading.Lock()
     opts = None
     cache = None
 
     def log_message(self, fmt, *args):
         pass
+
+    def ip(self):
+        """The player's address: behind the reverse proxy (--proxy), the one it reports."""
+        if getattr(self.opts, "proxy", False):
+            fwd = self.headers.get("X-Real-IP") or self.headers.get("X-Forwarded-For", "")
+            if fwd:
+                return fwd.split(",")[-1].strip()
+        return self.client_address[0]
 
     def send(self, status, body, ctype="application/json; charset=utf-8"):
         if not isinstance(body, bytes):
@@ -465,8 +531,14 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/api/setup":
             return self.send(200, SETUP.status() if SETUP else {"ready": True, "app": False})
+        if path == "/config.js" and REMOTE:             # hosted: counted as the online version
+            return self.send(200, ('window.LEANCRAFT = { online: false, hosted: true, goatcounter: "%s" };\n'
+                                   % getattr(self.opts, "goatcounter", "mmasdeu")).encode(), "text/javascript; charset=utf-8")
         if path == "/api/intro":
-            return self.send(200, {"markdown": (ROOT / "LeanCraftGame" / "Intro.md").read_text(encoding="utf-8")})
+            text = (ROOT / "LeanCraftGame" / "Intro.md").read_text(encoding="utf-8")
+            if REMOTE:
+                text = LOCAL_NOTE.sub(HOSTED_NOTE, text)
+            return self.send(200, {"markdown": text})
         if path == "/api/levels":
             out = []
             for n in LEVELS:
@@ -500,12 +572,25 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {"error": "not found"})
         if SETUP and not SETUP.status()["ready"]:
             return self.send(503, {"error": "Lean and Mathlib are still being set up."})
-        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        size = int(self.headers.get("Content-Length", 0))
+        if size > 4 * MAX_CODE:
+            return self.send(413, {"error": "That is too much code."})
+        try:
+            body = json.loads(self.rfile.read(size) or b"{}")
+        except ValueError:
+            return self.send(400, {"error": "bad request"})
+        if REMOTE and len(body.get("code", "")) > MAX_CODE:
+            return self.send(413, {"error": "That is too much code."})
+        ip, client = self.ip(), str(body.get("client") or self.client_address[0])[:64]
         run, events = Run(), queue.Queue()
         with Handler.current_lock:
-            if Handler.current:
-                Handler.current.cancel()
-            Handler.current = run
+            old = Handler.current.get(client)
+            if old:
+                old.cancel()
+            if REMOTE and Handler.active.get(ip, 0) - bool(old) >= getattr(self.opts, "per_ip", 3):
+                return self.send(429, {"error": "Too many checks at once from your address: wait a moment."})
+            Handler.current[client] = run
+            Handler.active[ip] = Handler.active.get(ip, 0) + (0 if old else 1)
         threading.Thread(target=run_level, daemon=True,
                          args=(run, level_id(m.group(1)), body.get("code", ""), events,
                                self.opts.jobs, self.opts.timeout, self.cache,
@@ -528,6 +613,11 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError):
             run.cancel()
+        finally:
+            with Handler.current_lock:
+                if Handler.current.get(client) is run:
+                    del Handler.current[client]
+                    Handler.active[ip] = max(0, Handler.active.get(ip, 1) - 1)
 
 
 # ---------------------------------------------------------------- main
@@ -545,6 +635,34 @@ def prepare_lean():
     LEAN_ENV.update(l.split("=", 1) for l in r.stdout.splitlines() if re.match(r"(LEAN|LAKE|ELAN)\w*=", l))
 
 
+def setup_remote(opts):
+    """Hosted mode: build the ssh command, and refuse to start if B has other game files than A."""
+    global REMOTE, LEAN_SLOTS
+    base = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+            "-o", "ServerAliveInterval=15", "-o", "ControlMaster=auto",
+            "-o", f"ControlPath={WORK}/ssh-%C", "-o", "ControlPersist=10m"]
+    for o in opts.ssh_opt:
+        base += o.split(None, 1)
+    # the last word says what to do; a forced command in B's authorized_keys receives it
+    # in SSH_ORIGINAL_COMMAND, and otherwise it follows --remote-cmd
+    prefix = opts.remote_cmd + " " if opts.remote_cmd else ""
+    REMOTE = base + [opts.remote, prefix + "run"]
+    LEAN_SLOTS = threading.Semaphore(opts.max_lean)
+    h = hashlib.sha256()
+    for f in ("lean-toolchain", "lake-manifest.json", "LeanCraftGame/Referee.lean"):
+        h.update((ROOT / f).read_bytes())
+    try:
+        r = subprocess.run(base + [opts.remote, prefix + "fingerprint"], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"Could not reach {opts.remote} over ssh (timeout).")
+    if r.returncode != 0:
+        sys.exit(f"Could not run leancraft-run on {opts.remote}:\n{r.stdout}{r.stderr}")
+    if r.stdout.strip() != h.hexdigest():
+        sys.exit(f"{opts.remote} has other game files (lean-toolchain, lake-manifest.json or Referee.lean) "
+                 "than this machine: run deploy/sync.sh.")
+    print(f"Lean checks run on {opts.remote} (up to {opts.max_lean} at once).", flush=True)
+
+
 def clean_old_runs():
     # Each run deletes its own folder when it ends; only clear leftovers from crashed
     # servers here, so that several servers (or --run) can work side by side.
@@ -553,15 +671,18 @@ def clean_old_runs():
             shutil.rmtree(d, ignore_errors=True)
 
 
-def serve(port, jobs, timeout, open_browser=False):
-    """Serve the game on localhost until Ctrl+C or, in the app, the Quit button."""
+def serve(port, jobs, timeout, open_browser=False, host="127.0.0.1", **opts):
+    """Serve the game on localhost (or `host`) until Ctrl+C or, in the app, the Quit button."""
     WORK.mkdir(parents=True, exist_ok=True)
     clean_old_runs()
-    Handler.opts, Handler.cache = argparse.Namespace(jobs=jobs, timeout=timeout), Cache()
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    Handler.opts = argparse.Namespace(**({"jobs": jobs, "timeout": timeout, "proxy": False, "per_ip": 3,
+                                          "goatcounter": "mmasdeu"} | opts))
+    Handler.cache = Cache()
+    server = ThreadingHTTPServer((host, port), Handler)
     server.daemon_threads = True
     url = f"http://localhost:{port}/"
-    print(f"Lean Craft Game is running at {url}  (Ctrl+C to stop)", flush=True)
+    print(f"Lean Craft Game is running at {url if host == '127.0.0.1' else f'http://{host}:{port}/'}"
+          "  (Ctrl+C to stop)", flush=True)
     if open_browser:
         webbrowser.open(url)
     try:
@@ -570,8 +691,8 @@ def serve(port, jobs, timeout, open_browser=False):
         pass
     finally:
         server.server_close()
-        if Handler.current:
-            Handler.current.cancel()
+        for run in list(Handler.current.values()):
+            run.cancel()
 
 
 def cli_run(opts):
@@ -609,18 +730,37 @@ def main():
     ap.add_argument("--timeout", type=int, default=60, help="seconds allowed per test")
     ap.add_argument("--open", action="store_true", help="open the game in a web browser")
     ap.add_argument("--run", nargs=2, metavar=("LEVEL", "FILE"), help="run a level on a file and exit")
+    host = ap.add_argument_group("hosting the game for the public, with Lean on another machine (DEPLOY.md)")
+    host.add_argument("--remote", metavar="USER@HOST", help="check code on this machine over ssh "
+                      "(it runs deploy/leancraft-run); this machine needs no Lean")
+    host.add_argument("--remote-cmd", default="", help="the command ssh runs on that machine "
+                      "(only if B's key has no forced command, see DEPLOY.md)")
+    host.add_argument("--ssh-opt", action="append", default=[], metavar="OPT", help="an extra ssh option, "
+                      "like -i or -o Name=value (repeatable)")
+    host.add_argument("--host", default="127.0.0.1", help="address to listen on (default: this machine only)")
+    host.add_argument("--max-lean", type=int, default=4, help="Lean processes at once on the remote machine, over all players")
+    host.add_argument("--per-ip", type=int, default=3, help="checks running at once per player address")
+    host.add_argument("--proxy", action="store_true", help="a reverse proxy in front: take addresses from X-Real-IP")
+    host.add_argument("--goatcounter", default="mmasdeu", help="GoatCounter site code (empty: no counting)")
     opts = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")       # ✅ and ❌ on a Windows console
-    if shutil.which("lake") is None:
-        sys.exit("`lake` was not found on your PATH. See INSTALL.md.")
     WORK.mkdir(parents=True, exist_ok=True)
     clean_old_runs()
-    prepare_lean()
+    extra = {}
+    if opts.remote:
+        if opts.run:
+            sys.exit("--run needs Lean on this machine; leave out --remote")
+        setup_remote(opts)
+        extra = dict(proxy=opts.proxy, per_ip=opts.per_ip, goatcounter=opts.goatcounter)
+    else:
+        if shutil.which("lake") is None:
+            sys.exit("`lake` was not found on your PATH. See INSTALL.md.")
+        prepare_lean()
     if opts.run:
         return cli_run(opts)
     try:
-        serve(opts.port, opts.jobs, opts.timeout, opts.open)
+        serve(opts.port, opts.jobs, opts.timeout, opts.open, opts.host, **extra)
     except OSError as e:
         sys.exit(f"Could not listen on port {opts.port} ({e.strerror}). Try --port 8001.")
 

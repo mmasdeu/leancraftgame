@@ -1,0 +1,23 @@
+# Server A: /etc/systemd/system/leancraftgame.service
+# Edit User, WorkingDirectory and the --remote address, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now leancraftgame
+[Unit]
+Description=Lean Craft Game (checks code on another machine)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=leancraft
+WorkingDirectory=/srv/leancraftgame
+Environment=LEANCRAFT_WORK=/var/lib/leancraftgame
+StateDirectory=leancraftgame
+ExecStart=/usr/bin/python3 web/server.py --remote lcg@B.example.org --ssh-opt "-i /var/lib/leancraftgame/id_ed25519" --port 8000 --max-lean 4 --proxy
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/leancraftgame
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+# Apache: copied to api/.htaccess. Keep the settings private and run.php unbuffered.
+<Files "config.php">
+    Require all denied
+</Files>
+<IfModule mod_headers.c>
+    <Files "run.php">
+        Header set X-Accel-Buffering "no"
+    </Files>
+</IfModule>
+<IfModule mod_deflate.c>
+    SetEnvIfNoCase Request_URI "run\.php$" no-gzip
+</IfModule>

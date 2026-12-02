@@ -329,6 +329,8 @@ function jumpTo(d) {
 /* Online (a static site, see online/build.py) the levels are files, and the tests run on the
    Lean Playground through live.js; locally they come from, and run on, web/server.py. */
 const ONLINE = Boolean(window.LEANCRAFT?.online);
+const STATIC_API = Boolean(window.LEANCRAFT?.staticApi);   // static files plus api/run.php (deploy/php): no /api server
+const HOSTED = Boolean(window.LEANCRAFT?.hosted);   // a public server checks the code (deploy/): like online, for counting
 
 /* Anonymous usage counts: which levels are run and cleared, in the online and in the local version.
    Nothing but the level number is sent, never the code. The player can switch it off on the Welcome
@@ -347,8 +349,23 @@ function loadCounter() {
 }
 loadCounter();
 /* Where the game runs: "online", or the operating system of an installed app. */
-const MODE = ONLINE ? "online"
+const MODE = ONLINE || HOSTED ? "online"
   : /Win/i.test(navigator.userAgent) ? "windows" : /Mac/i.test(navigator.userAgent) ? "mac" : "linux";
+/* The server's API; on a static site the read-only parts are files and the run is a PHP page. */
+function apiUrl(path) {
+  if (!STATIC_API) return `/api/${path}`;
+  const m = path.match(/^levels\/(\d+)\/run$/);
+  if (m) return `api/run.php?level=${m[1]}`;
+  return `api/${path}.json`;
+}
+/* Names this browser to a shared server, so that a new run cancels only this player's earlier run. */
+function clientId() {
+  try {
+    let id = localStorage.getItem("leancraftgame.client");
+    if (!id) localStorage.setItem("leancraftgame.client", id = Math.random().toString(36).slice(2) + Date.now().toString(36));
+    return id;
+  } catch { return ""; }
+}
 function track(event, id) {
   if (!countingOn()) return;
   const count = (path) => window.goatcounter?.count({ path, title: path, event: true });
@@ -368,7 +385,7 @@ async function loadLevels() {
       fetch("data/prelude.lean").then((r) => r.text())]);
     hosted = { levels: all, prelude };
     levels = all.map(({ id, num, world, title, skill }) => ({ id, num, world, title, skill }));
-  } else levels = await (await fetch("/api/levels")).json();
+  } else levels = await (await fetch(apiUrl("levels"))).json();
   // the Welcome page for a first visit; otherwise where the player was (a link wins)
   const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "intro");
   if (want === "intro") return openIntro();
@@ -416,7 +433,7 @@ function renderTabs() {
 async function openIntro() {
   stopRun();
   const text = ONLINE ? await (await fetch("data/intro.md")).text()
-    : (await (await fetch("/api/intro")).json()).markdown;
+    : (await (await fetch(apiUrl("intro"))).json()).markdown;
   level = null;
   store.set("level", "intro");
   history.replaceState(null, "", "?level=intro");
@@ -442,7 +459,7 @@ async function openLevel(id) {
   if (ONLINE) {
     const full = hosted.levels.find((l) => l.id === id);
     level = { ...full, tests: full.tests.map((t, i) => ({ id: i, name: t.name, kind: t.kind })) };
-  } else level = await (await fetch(`/api/levels/${id}`)).json();
+  } else level = await (await fetch(apiUrl(`levels/${id}`))).json();
   store.set("level", id);
   history.replaceState(null, "", `?level=${id}`);
   document.title = `Lean Craft Game · ${level.title}`;
@@ -814,10 +831,10 @@ async function runTests(ids = null) {
       const full = hosted.levels.find((l) => l.id === level.id);
       await LiveRunner.run({ level: full, prelude: hosted.prelude, code, ids, stopOnFail: ids === null }, handle, ctl.signal);
     } else {
-      const res = await fetch(`/api/levels/${level.id}/run`, {
+      const res = await fetch(apiUrl(`levels/${level.id}/run`), {
         method: "POST", signal: ctl.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, tests: ids, stopOnFail: ids === null }),
+        body: JSON.stringify({ code, tests: ids, stopOnFail: ids === null, client: clientId() }),
       });
       const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
       let buf = "";
@@ -1048,7 +1065,7 @@ $("quit").onclick = async () => {
   try { await fetch("/api/quit", { method: "POST" }); } catch { /* already gone */ }
   document.body.innerHTML = '<p class="bye">Lean Craft Game has stopped. You can close this tab.</p>';
 };
-if (!ONLINE) {
+if (!ONLINE && !STATIC_API) {
   setupReady = false;
   watchSetup();
 }

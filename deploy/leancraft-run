@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Runs on server B: check player code with Lean, inside a sandbox. Started over ssh by server A.
+
+    leancraft-run level        the whole check of one level, for the PHP page (deploy/php/run.php):
+                               reads "<n>\\n" and n bytes of JSON {level, code, tests, stopOnFail} on
+                               stdin and prints the events of the run (Server-Sent Events) on stdout
+    leancraft-run run          one Lean file, for `web/server.py --remote`: reads "<n>\\n" and n bytes
+                               of Lean source and prints `lean --json`'s output
+    leancraft-run fingerprint  a hash of the game files on B (A compares it with its own)
+
+A keeps stdin open while it waits. When A hangs up (the player left, or a time limit) stdin ends and
+everything started here is killed at once. The player's code is untrusted (`#eval` can run anything),
+so Lean runs under bubblewrap: no network, nothing writable but a private folder, and the game files
+read-only. Without bubblewrap this refuses to run, unless LEANCRAFT_NO_SANDBOX=1 (then B must hold
+nothing private: any player could read it).
+
+Needs no administrator rights: elan, the game files and bubblewrap can all live in the home folder.
+
+Settings (environment; for a forced ssh command, put them before the path in authorized_keys):
+  LEANCRAFT_DIR       the game checkout on B, built with `lake build LeanCraftGame`  (default ~/leancraftgame)
+  LEANCRAFT_BWRAP     the bubblewrap program (default: `bwrap` on PATH, ~/bin, ~/.local/bin)
+  LEANCRAFT_MAX_LEAN  Lean processes at once, over all players (default 4; level mode)
+  LEANCRAFT_JOBS      tests of one level checked in parallel (default 2; level mode)
+  LEANCRAFT_MEM_MB    address-space limit of one Lean process, in MB (default 40000, 0 = none)
+  LEANCRAFT_MAX_KB    largest input accepted, in KB (default 200)
+"""
+import fcntl
+import hashlib
+import json
+import os
+import queue
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+HOME = Path.home()
+os.environ["PATH"] = ":".join([str(HOME / d) for d in (".elan/bin", "bin", ".local/bin")] + [os.environ.get("PATH", "")])
+DIR = Path(os.environ.get("LEANCRAFT_DIR", "~/leancraftgame")).expanduser().resolve()
+FILES = ("lean-toolchain", "lake-manifest.json", "LeanCraftGame/Referee.lean")
+
+
+def fingerprint():
+    h = hashlib.sha256()
+    for f in FILES:
+        h.update((DIR / f).read_bytes())
+    return h.hexdigest()
+
+
+def lean_env():
+    """LEAN, LEAN_PATH, … as `lake env` gives them."""
+    r = subprocess.run(["lake", "env"], cwd=DIR, capture_output=True, text=True, check=True)
+    env = dict(l.split("=", 1) for l in r.stdout.splitlines() if "=" in l and l.split("=", 1)[0].isidentifier())
+    return {k: v for k, v in env.items() if k.startswith(("LEAN", "LAKE", "ELAN", "PATH"))}
+
+
+def sandbox(env, srcdir, filename):
+    """The command that checks srcdir/filename (srcdir is visible, read-only, as /work)."""
+    lean = env.get("LEAN") or shutil.which("lean", path=env.get("PATH")) or "lean"
+    inner = [lean, "--json", f"/work/{filename}"]
+    mem = int(os.environ.get("LEANCRAFT_MEM_MB", "40000"))
+    if shutil.which("prlimit"):
+        # an address-space cap, not a resident-memory cap: Lean maps Mathlib's .olean files (many GB)
+        inner = ["prlimit", "--cpu=900"] + ([f"--as={mem * 1024 * 1024}"] if mem else []) + inner
+    bwrap = os.environ.get("LEANCRAFT_BWRAP") or shutil.which("bwrap")
+    if bwrap:
+        ro = {str(DIR), str(Path(lean).resolve().parent.parent), str(HOME / ".elan")}
+        ro |= {p for p in env.get("LEAN_PATH", "").split(":") if p}
+        cmd = [bwrap, "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+               "--ro-bind", "/usr", "/usr", "--ro-bind-try", "/lib", "/lib", "--ro-bind-try", "/lib64", "/lib64",
+               "--ro-bind-try", "/bin", "/bin", "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
+               "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--ro-bind", str(srcdir), "/work",
+               "--chdir", "/work"]
+        for p in sorted(ro):
+            cmd += ["--ro-bind-try", p, p]
+        for k, v in env.items():
+            cmd += ["--setenv", k, v]
+        return cmd + inner
+    if os.environ.get("LEANCRAFT_NO_SANDBOX") == "1":
+        return [a.replace("/work/", f"{srcdir}/") for a in inner]
+    sys.exit("leancraft-run: bubblewrap (bwrap) was not found, and player code must not run unsandboxed.")
+
+
+def read_input(stdin):
+    try:
+        n = int(stdin.readline())
+    except ValueError:
+        sys.exit("leancraft-run: expected a length on the first line")
+    if not 0 < n <= int(os.environ.get("LEANCRAFT_MAX_KB", "200")) * 1024:
+        sys.exit("leancraft-run: input too large")
+    data = stdin.read(n)
+    if len(data) != n:
+        sys.exit("leancraft-run: short input")
+    return data
+
+
+def on_hangup(stdin, action):
+    """Call action() when stdin ends (A hung up)."""
+    def watch():
+        while stdin.read(4096):
+            pass
+        action()
+    threading.Thread(target=watch, daemon=True).start()
+
+
+def run_file():
+    stdin = sys.stdin.buffer
+    src = read_input(stdin)
+    env = lean_env()
+    with tempfile.TemporaryDirectory(prefix="lcg-") as tmp:
+        (Path(tmp) / "Check.lean").write_bytes(src)
+        os.chmod(tmp, 0o755)
+        proc = subprocess.Popen(sandbox(env, tmp, "Check.lean"), cwd=DIR, env=os.environ | env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+        on_hangup(stdin, lambda: proc.poll() is None and os.killpg(proc.pid, 9))
+        sys.stdout.buffer.write(proc.communicate()[0])
+        sys.stdout.flush()
+        try:
+            os.killpg(proc.pid, 9)
+        except OSError:
+            pass
+        os._exit(0)
+
+
+class FileSlots:
+    """A semaphore shared by every leancraft-run on this machine: one lock file per slot."""
+
+    def __init__(self, folder, n):
+        folder.mkdir(parents=True, exist_ok=True)
+        self.paths = [folder / f"slot{i}" for i in range(n)]
+        self.mine = threading.local()
+
+    def acquire(self, timeout=None):
+        end = time.time() + (timeout if timeout is not None else 1e9)
+        while True:
+            for p in self.paths:
+                f = open(p, "a")
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    self.mine.f = f
+                    return True
+                except OSError:
+                    f.close()
+            if time.time() >= end:
+                return False
+            time.sleep(0.2)
+
+    def release(self):
+        self.mine.f.close()        # closing releases the lock
+
+
+def run_level():
+    stdin = sys.stdin.buffer
+    req = json.loads(read_input(stdin))
+    env = lean_env()
+    work = Path(os.environ.get("LEANCRAFT_WORK") or HOME / ".cache" / "leancraftgame")
+    os.environ["LEANCRAFT_ROOT"], os.environ["LEANCRAFT_WORK"] = str(DIR), str(work)
+    sys.path.insert(0, str(DIR / "web"))
+    import server
+    work.mkdir(parents=True, exist_ok=True)
+    server.clean_old_runs()
+    server.LEAN_ARGV = lambda path: sandbox(env, path.parent, path.name)
+    server.LEAN_SLOTS = FileSlots(work / "slots", int(os.environ.get("LEANCRAFT_MAX_LEAN", "4")))
+    n, tests = req.get("level"), req.get("tests")
+    if n not in server.LEVELS or len(req.get("code", "")) > 100_000 or \
+            not (tests is None or (isinstance(tests, list) and all(isinstance(i, int) for i in tests))):
+        sys.exit("leancraft-run: bad request")
+    run, events = server.Run(), queue.Queue()
+    on_hangup(stdin, run.cancel)
+    threading.Thread(target=server.run_level, daemon=True,
+                     args=(run, n, req["code"], events, int(os.environ.get("LEANCRAFT_JOBS", "2")),
+                           server.BASE_TIMEOUT, server.Cache(), tests and set(tests), bool(req.get("stopOnFail")))).start()
+    out = sys.stdout
+    while (ev := events.get()) is not None:
+        out.write(f"event: {ev[0]}\ndata: {json.dumps(ev[1])}\n\n")
+        out.flush()
+    os._exit(0)
+
+
+def main():
+    # `ssh B level` with a forced command (authorized_keys command="...") arrives as SSH_ORIGINAL_COMMAND
+    words = (os.environ.get("SSH_ORIGINAL_COMMAND") or " ".join(sys.argv[1:])).split()
+    what = words[-1] if words else ""
+    if what == "fingerprint":
+        print(fingerprint())
+    elif what == "run":
+        run_file()
+    elif what == "level":
+        run_level()
+    else:
+        sys.exit("usage: leancraft-run level | run | fingerprint")
+
+
+if __name__ == "__main__":
+    main()
