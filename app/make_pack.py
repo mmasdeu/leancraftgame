@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Mathlib pack for the app: the compiled Lean files the game loads, outside Lean's core.
 
-Run in a checkout, after `lake exe cache get` and `lake build LeanCraftGame.Referee`:
+Run in a checkout, after `lake exe cache get` and `lake build LeanCraftGame`:
 
     python3 app/make_pack.py --out dist --url-base https://github.com/OWNER/REPO/releases/download/TAG
 
