@@ -1,80 +1,106 @@
 {
   "world": "Topology World",
   "title": "Families of sets",
-  "skill": "construct",
-  "public": [
-    "a family is an indexed collection of sets",
-    "the missing union is 0,1"
-  ],
+  "skill": "writing",
   "hintsAfter": 1,
-  "exercises": [
+  "public": [
+    "interOnly contains ∅ and the whole set",
+    "unionOnly contains ∅ and the whole set"
+  ],
+  "predict": [
     {
-      "title": "Define a family of subsets",
-      "type": "construct",
-      "objective": "Represent an indexed family as a function into Set α.",
-      "success": [
-        "a family is an indexed collection of sets"
-      ]
+      "test": "the empty family is closed under unions is false",
+      "statement": "ClosedUnderUnions (∅ : Set (Set ℕ))"
     },
+    {
+      "test": "the empty family is closed under binary intersections is true",
+      "statement": "ClosedUnderBinaryIntersections (∅ : Set (Set ℕ))"
+    },
+    {
+      "test": "{univ} is closed under intersections is true",
+      "statement": "ClosedUnderIntersections ({Set.univ} : Set (Set ℕ))"
+    },
+    {
+      "test": "the empty family is closed under intersections is false",
+      "statement": "ClosedUnderIntersections (∅ : Set (Set ℕ))"
+    }
+  ],
+  "exercises": [
     {
       "title": "Express closure under unions",
       "type": "construct",
-      "objective": "Quantify over every subfamily, not only binary unions.",
+      "objective": "Quantify over every subfamily, the empty one included, not only over pairs.",
       "success": [
-        "union closure applies to every subfamily"
+        "union closure applies to every subfamily",
+        "the empty family is closed under unions is false",
+        "{∅, univ} is closed under unions"
+      ]
+    },
+    {
+      "title": "Express closure under arbitrary intersections",
+      "type": "construct",
+      "objective": "Quantify over every subfamily; the empty subfamily has intersection `univ`.",
+      "success": [
+        "intersection closure applies to every subfamily",
+        "the empty family is closed under intersections is false",
+        "{univ} is closed under intersections is true"
       ]
     },
     {
       "title": "Express binary intersection closure",
       "type": "construct",
-      "objective": "Require every pairwise intersection to remain in the family.",
+      "objective": "Require the intersection of any two members, and nothing about the empty family.",
       "success": [
-        "binary intersection closure applies to every pair"
+        "binary intersection closure applies to every pair",
+        "the empty family is closed under binary intersections is true",
+        "{∅, univ} is closed under binary intersections"
       ]
     },
     {
-      "title": "Separate finite and arbitrary closure",
+      "title": "Separate unions from intersections",
       "type": "refute",
-      "objective": "Exhibit a finite-intersection-closed family with a missing arbitrary union.",
+      "objective": "Give a finite family closed under pairwise intersections but not unions, and another closed under unions but not under intersections.",
       "success": [
-        "the finite family is binary intersection closed"
+        "interOnly contains ∅ and the whole set",
+        "interOnly is closed under intersections",
+        "interOnly is not closed under unions",
+        "unionOnly contains ∅ and the whole set",
+        "unionOnly is closed under unions",
+        "unionOnly is not closed under intersections"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example : T2.Family Nat Bool → Set Nat := fun f => f true",
-      "message": "A `Family Nat Bool` must be applied to a `Bool` index to produce a `Set Nat`."
-    },
-    {
-      "lean": "example {α : Type*} (C : Set (Set α)) (h : T2.ClosedUnderUnions C) : ∅ ∈ C := by simpa using h ∅ (by simp)",
-      "message": "Arbitrary-union closure must include the empty union: apply your definition to the empty subfamily."
-    },
-    {
-      "lean": "example : Type _ → Type _ → Type _ := T2.Family",
-      "message": "Keep `Family (α : Type*) (ι : Type*) : Type _`."
-    },
-    {
       "lean": "example {α : Type*} : Set (Set α) → Prop := T2.ClosedUnderUnions",
       "message": "Keep `ClosedUnderUnions (C : Set (Set α)) : Prop`."
+    },
+    {
+      "lean": "example {α : Type*} : Set (Set α) → Prop := T2.ClosedUnderIntersections",
+      "message": "Keep `ClosedUnderIntersections (C : Set (Set α)) : Prop`."
     },
     {
       "lean": "example {α : Type*} : Set (Set α) → Prop := T2.ClosedUnderBinaryIntersections",
       "message": "Keep `ClosedUnderBinaryIntersections (C : Set (Set α)) : Prop`."
     },
     {
-      "lean": "example : List (Finset (Fin 3)) := T2.FiniteButNotUnionClosed",
-      "message": "Keep `FiniteButNotUnionClosed : Set (Set (Fin 3))`."
+      "lean": "example {α : Type*} (C D : Set (Set α)) (h : T2.ClosedUnderUnions C) (hD : D ⊆ C) : ⋃₀ D ∈ C := h D hD",
+      "message": "Closure under unions must apply to every subfamily `D ⊆ C`, including the empty one (the union of two members is not enough, and neither is a nonempty `D`)."
+    },
+    {
+      "lean": "example {α : Type*} (C D : Set (Set α)) (h : T2.ClosedUnderIntersections C) (hD : D ⊆ C) : ⋂₀ D ∈ C := h D hD",
+      "message": "Closure under intersections must apply to every subfamily `D ⊆ C`, including the empty one."
+    },
+    {
+      "lean": "example {α : Type*} (C : Set (Set α)) (h : T2.ClosedUnderBinaryIntersections C) (s t : Set α) (hs : s ∈ C) (ht : t ∈ C) : s ∩ t ∈ C := h s hs t ht",
+      "message": "Binary intersection closure must say `s ∩ t ∈ C` (not `s ∪ t`) for any two members."
+    },
+    {
+      "lean": "example : List (Finset (Fin 3)) := T2.interOnly\nexample : List (Finset (Fin 3)) := T2.unionOnly",
+      "message": "Keep `interOnly` and `unionOnly` as lists of finite subsets of `Fin 3`."
     }
   ],
   "hints": [
-    {
-      "match": "indexed collection",
-      "steps": [
-        "The index type is the domain; `Set α` is the codomain."
-      ],
-      "hint": "Write `ι → Set α` after `:=`."
-    },
     {
       "match": "union closure applies",
       "steps": [
@@ -83,12 +109,40 @@
       "hint": "Use `∀ D : Set (Set α), D ⊆ C → ⋃₀ D ∈ C`."
     },
     {
+      "match": "closed under unions is false",
+      "hint": "The empty subfamily `D = ∅` is allowed, and `⋃₀ ∅ = ∅`. So a family closed under unions must contain `∅`."
+    },
+    {
+      "match": "intersection closure applies",
+      "hint": "Use `∀ D : Set (Set α), D ⊆ C → ⋂₀ D ∈ C`."
+    },
+    {
+      "match": "closed under intersections is false",
+      "hint": "The empty subfamily is allowed, and `⋂₀ ∅ = Set.univ`. So a family closed under arbitrary intersections must contain `univ`."
+    },
+    {
       "match": "binary intersection closure applies",
       "hint": "Use `∀ s ∈ C, ∀ t ∈ C, s ∩ t ∈ C`."
     },
     {
-      "match": "finite family is binary",
-      "hint": "Use exactly `{∅, {0}, {1}, Set.univ}`. Any two distinct singleton sets meet in `∅`."
+      "match": "contains ∅ and the whole set",
+      "hint": "Write `∅` and `Finset.univ` in the list, for instance `[∅, {0}, Finset.univ]`."
+    },
+    {
+      "match": "interOnly is closed under intersections",
+      "hint": "Every two members must have their intersection in the list. Two different singletons meet in `∅`."
+    },
+    {
+      "match": "interOnly is not closed",
+      "hint": "Take `[∅, {0}, {1}, Finset.univ]`: the members `{0}` and `{1}` have union `{0, 1}`, which is missing."
+    },
+    {
+      "match": "unionOnly is closed under unions",
+      "hint": "Every union of members must be in the list. If every two different members have union `Finset.univ`, you are safe."
+    },
+    {
+      "match": "unionOnly is not closed",
+      "hint": "Take `[∅, {0, 1}, {1, 2}, Finset.univ]`: the members `{0, 1}` and `{1, 2}` meet in `{1}`, which is missing."
     }
   ]
 }

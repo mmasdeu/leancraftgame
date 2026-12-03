@@ -8,7 +8,8 @@ def PreimagesPreserveOperations {α β : Type*} (f : α → β) : Prop :=
   (∀ s t : Set β, f ⁻¹' (s ∪ t) = (f ⁻¹' s) ∪ (f ⁻¹' t)) ∧
   (∀ s t : Set β, f ⁻¹' (s ∩ t) = (f ⁻¹' s) ∩ (f ⁻¹' t))
 
-def DirectImagesPreserveIntersections {α β : Type*} (f : α → β) : Prop :=
-  ∀ s t : Set α, f '' (s ∩ t) = (f '' s) ∩ (f '' t)
-
 def counterexampleMap : Bool → Bool := fun _ => true
+
+def counterexampleS : Set Bool := {true}
+
+def counterexampleT : Set Bool := {false}

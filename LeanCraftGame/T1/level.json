@@ -1,46 +1,80 @@
 {
   "world": "Topology World",
   "title": "Sets and operations",
-  "skill": "construct",
-  "public": "all",
+  "skill": "writing",
+  "public": [
+    "your map and sets break the claim: the image of the intersection differs from the intersection of the images"
+  ],
   "hintsAfter": 1,
+  "predict": [
+    {
+      "test": "{0, 1} is covered by {{0}, {1}} is true",
+      "statement": "IsCover {0, 1} {{0}, {1}}"
+    },
+    {
+      "test": "{0, 1, 2} is covered by {{0, 1}, {1}} is false",
+      "statement": "IsCover {0, 1, 2} {{0, 1}, {1}}"
+    },
+    {
+      "test": "images under n / 2 preserve {0} ∩ {1} is false",
+      "statement": "(fun n => n / 2) '' ({0} ∩ {1}) = ((fun n => n / 2) '' {0}) ∩ ((fun n => n / 2) '' {1})"
+    },
+    {
+      "test": "preimages under n / 2 preserve {0} ∩ {1} is true",
+      "statement": "(fun n => n / 2) ⁻¹' ({0} ∩ {1}) = ((fun n => n / 2) ⁻¹' {0}) ∩ ((fun n => n / 2) ⁻¹' {1})"
+    }
+  ],
   "exercises": [
     {
       "title": "Define disjointness",
       "type": "construct",
-      "objective": "Express that two sets have no common element.",
+      "objective": "Express that two sets have no common element, also when one set is empty.",
       "success": [
-        "disjoint means no common element",
-        "no common element implies disjoint"
+        "a set is disjoint from its complement",
+        "the empty set is disjoint from every set",
+        "{0, 1} and {2, 3} are disjoint",
+        "{0, 1} and {1} are different sets, but not disjoint"
       ]
     },
     {
       "title": "Define a cover",
       "type": "construct",
-      "objective": "Supply a family member containing each point of the covered set.",
+      "objective": "Every point of the set lies in some member of the family; one member need not contain everything, and members may stick out.",
       "success": [
-        "a cover supplies a family member for each point"
+        "{0, 1} is covered by {{0}, {1}} is true",
+        "{0, 1, 2} is covered by {{0, 1}, {1}} is false",
+        "a cover may be bigger than the set",
+        "the empty set is covered by every family"
       ]
     },
     {
-      "title": "Connect inverse images to set operations",
+      "title": "Connect preimages to set operations",
       "type": "connect",
       "objective": "Require both union and intersection preservation for every pair of sets.",
       "success": [
         "preimages preserve unions",
-        "preimages preserve intersections"
+        "preimages preserve intersections",
+        "n / 2 preserves unions and intersections under preimages"
       ]
     },
     {
       "title": "Refute direct-image intersection preservation",
       "type": "refute",
-      "objective": "Use a constant map and disjoint nonempty sets.",
+      "objective": "Give a non-injective map and two disjoint sets whose images meet.",
       "success": [
-        "the counterexample map is constant true"
+        "your map and sets break the claim: the image of the intersection differs from the intersection of the images"
       ]
     }
   ],
   "checks": [
+    {
+      "lean": "example {α : Type*} : Set α → Set α → Prop := T1.MyDisjoint",
+      "message": "Keep `MyDisjoint (s t : Set α) : Prop`."
+    },
+    {
+      "lean": "example {α : Type*} : Set α → Set (Set α) → Prop := T1.IsCover",
+      "message": "Keep `IsCover (s : Set α) (C : Set (Set α)) : Prop`."
+    },
     {
       "lean": "example {α β : Type*} (f : α → β) (h : T1.PreimagesPreserveOperations f) (s t : Set β) : f ⁻¹' (s ∪ t) = (f ⁻¹' s) ∪ (f ⁻¹' t) := h.1 s t",
       "message": "The preimage specification must include union preservation."
@@ -50,30 +84,52 @@
       "message": "The preimage specification must include intersection preservation."
     },
     {
-      "lean": "example {α : Type*} : Set α → Set α → Prop := T1.MyDisjoint",
-      "message": "Keep `MyDisjoint (s t : Set α) : Prop`."
-    },
-    {
-      "lean": "example : ¬ T1.DirectImagesPreserveIntersections T1.counterexampleMap := by\n  intro h\n  have eq := h {true} {false}\n  have hm : true ∈ (T1.counterexampleMap '' {true}) ∩ (T1.counterexampleMap '' {false}) := by\n    constructor\n    · exact ⟨true, rfl, rfl⟩\n    · exact ⟨false, rfl, rfl⟩\n  rw [← eq] at hm\n  simpa [T1.counterexampleMap] using hm",
-      "message": "The map and the two singleton sets must refute direct-image preservation of intersections."
+      "lean": "example : T1.counterexampleMap = T1.counterexampleMap := rfl\nexample : Bool → Bool := T1.counterexampleMap\nexample : Set Bool := T1.counterexampleS\nexample : Set Bool := T1.counterexampleT",
+      "message": "Keep `counterexampleMap : Bool → Bool` and `counterexampleS counterexampleT : Set Bool`."
     }
   ],
   "hints": [
     {
-      "match": "no common element",
-      "hint": "Use `∀ x, x ∈ s → x ∈ t → False`."
+      "match": "disjoint from",
+      "hint": "Use `∀ x, x ∈ s → x ∈ t → False`, or equivalently `s ∩ t = ∅`. Do not ask for an element in both."
     },
     {
-      "match": "cover supplies",
-      "hint": "Use `∀ x ∈ s, ∃ U ∈ C, x ∈ U`."
+      "match": "different sets, but not disjoint",
+      "hint": "Being disjoint is not the same as being different. {0, 1} and {1} share the element 1."
+    },
+    {
+      "match": "is covered by {{0}, {1}}",
+      "steps": [
+        "No single member of the family contains both 0 and 1. Does your definition ask for one?"
+      ],
+      "hint": "Each point may use its own member: `∀ x ∈ s, ∃ U ∈ C, x ∈ U`."
+    },
+    {
+      "match": "is covered by {{0, 1}, {1}}",
+      "hint": "The point 2 lies in no member of the family. Your definition should look at every point of `s`."
+    },
+    {
+      "match": "bigger than the set",
+      "hint": "A cover is allowed to stick out of `s`. Do not ask for `⋃₀ C = s`; `∀ x ∈ s, …` only looks at the points of `s`."
+    },
+    {
+      "match": "empty set is covered",
+      "hint": "There are no points to cover, so nothing is required. `∀ x ∈ s, …` is true when `s` is empty; `∃ x ∈ s, …` is not, and neither is `⋃₀ C = s` when `C` has members."
     },
     {
       "match": "preimages preserve",
       "hint": "Conjoin two universally quantified equalities, one for `s ∪ t` and one for `s ∩ t`."
     },
     {
-      "match": "counterexample map",
-      "hint": "Use the constant map `fun _ => true`. The direct images of `{true}` and `{false}` meet, but the sets do not."
+      "match": "n / 2 preserves",
+      "hint": "Both equalities must hold for every pair of sets, and `n / 2` is a perfectly good map: preimages never fail."
+    },
+    {
+      "match": "break the claim",
+      "steps": [
+        "Try `fun _ => true` as the map. What are the images of `{true}` and `{false}`?"
+      ],
+      "hint": "Take `fun _ => true`, `{true}` and `{false}`: the sets are disjoint, so the image of the intersection is `∅`, but both images are `{true}`. The two sets must be different and disjoint, and the map must send them to the same point."
     }
   ]
 }

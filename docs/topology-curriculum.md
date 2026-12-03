@@ -41,215 +41,175 @@ compactness, connectedness and separation (T12–T14). Neighbourhoods, filters a
 **Objective:** use membership, set operations and inverse images without confusing element
 and subset statements.
 
-1. **Construct — disjointness:** define `MyDisjoint s t`; success proves equivalence to
-   `s ∩ t = ∅` on arbitrary sets and checks overlapping/non-overlapping concrete sets.
-2. **Construct — cover:** define `IsCover s C`, meaning every member of `s` belongs to some
-   member of `C`; success checks positive/negative finite covers and the union characterisation.
-3. **Connect — inverse images:** state preimage compatibility with union and intersection;
-   concrete equalities are checked by extensionality and `simp`.
-4. **Refute — direct images:** supply two sets and a map for which
-   `f '' (s ∩ t) ≠ (f '' s) ∩ (f '' t)`; success verifies the witnesses and inequality.
+1. **Construct — disjointness:** define `MyDisjoint s t`; success checks `s` against `sᶜ`, `∅` against
+   every set, `{0, 1}` and `{2, 3}` (disjoint) and `{0, 1}` and `{1}` (not disjoint).
+2. **Construct — cover:** define `IsCover s C`, every point of `s` lies in some member of `C`; success
+   checks `{0, 1}` by `{{0}, {1}}`, the failing `{0, 1, 2}` by `{{0, 1}, {1}}`, members sticking out
+   of `s`, and the empty set covered by any family.
+3. **Connect — inverse images:** define `PreimagesPreserveOperations f` (unions and intersections);
+   success proves both equalities for all sets and checks `n / 2` on `ℕ`.
+4. **Refute — direct images:** supply `counterexampleMap : Bool → Bool` and sets `counterexampleS`,
+   `counterexampleT` with `f '' (s ∩ t) ≠ f '' s ∩ f '' t`; success checks the inequality.
 
 ## T2 — Families of sets
 
 **Objective:** distinguish indexed/arbitrary unions from finite intersections and subcovers.
 
-1. **Construct — family:** define a family as an indexed collection `ι → Set α`, with explicit
-   checks on the indexed union.
-2. **Construct — closure properties:** define `ClosedUnderUnions` and
-   `ClosedUnderBinaryIntersections`; success checks intended positive and negative families.
-3. **Connect — finite intersections:** prove binary intersection plus `univ` gives every
-   finite intersection, including the empty finite intersection.
-4. **Refute — closure mismatch:** construct `{∅,{0},{1},univ}` on `Fin 3` as an executable
-   `List (Finset (Fin 3))`; the shared finite checker verifies binary-intersection closure and
-   diagnoses the missing union `{0,1}`. General closure claims remain Lean propositions.
+1. **Construct — unions:** define `ClosedUnderUnions C` over every subfamily `D ⊆ C`; success checks
+   `⋃₀ D ∈ C`, that the empty family is not closed (`∅` is missing) and that `{∅, univ}` is closed.
+2. **Construct — arbitrary intersections:** define `ClosedUnderIntersections C`; success checks
+   `⋂₀ D ∈ C`, the empty family not closed (`univ` is missing) and `{univ}` closed.
+3. **Construct — binary intersections:** define `ClosedUnderBinaryIntersections C` (pairs only); success
+   checks the pair statement, the empty family closed and `{∅, univ}` closed.
+4. **Refute — unions versus intersections:** give `interOnly` and `unionOnly` as
+   `List (Finset (Fin 3))`, both containing `∅` and `Finset.univ`; the shared finite checker
+   (`badIntersection`, `badUnion`) verifies that `interOnly` is closed under intersections but not
+   unions, and `unionOnly` the other way round.
 
 ## T3 — Relations and partitions
 
 **Objective:** connect equivalence axioms, classes, partitions and fibres.
 
-1. **Construct — relation axioms:** define reflexive, symmetric and transitive predicates;
-   concrete models and non-models test each axis independently.
-2. **Construct — equivalence relation:** package the three axioms, with equality and modular
-   congruence as accepted models and `<` as a rejected model.
-3. **Construct — equivalence class:** define `EquivClass R x`; success proves membership and
-   equality for a concrete equivalence.
-4. **Connect — partition to relation:** define the relation “in the same block”; success
-   proves the three axioms from partition hypotheses.
-5. **Connect — fibres:** express the fibre of `f` over `y` and prove fibres are equivalence
-   classes for the relation `f a = f b`.
+1. **Construct — relation axioms:** define `MyReflexive`, `MySymmetric`, `MyTransitive`; success tests
+   each on a relation having it and one lacking it (`≤`, `≠`, and "at most 1 apart" on `Fin 4`,
+   which is not transitive).
+2. **Construct — equivalence relation:** fill the three fields of `MyEquivalence`; success accepts
+   equality and having the same remainder mod 3 (`#expect_model`).
+3. **Construct — equivalence class:** define `EquivClass R x`, the elements related to `x`, in the right
+   direction; success checks membership in general and on `≤` and congruence mod 3.
+4. **Connect — partition to relation:** define `SameBlock P x y`, some block contains both; success
+   checks `{{0, 1}, {2}}` on `Fin 3` (0 and 1 related, 1 and 2 not, 2 with itself).
+
+The worked example `SameFiber` (fibres of `f`) is given in the level text and is not tested.
 
 ## T4 — The definition of a topology
 
 **Objective:** construct and audit `MyTopology` before using Mathlib's `TopologicalSpace`.
 
-1. **Construct — topology structure:** complete `MyTopology` with `IsOpen`, `univ`, arbitrary
-   unions and binary intersections; accepted/rejected models test each field.
-2. **Classify — empty versus universal:** derive that `∅` is open and check families missing
-   `∅` or `univ` are not topologies.
-3. **Classify — arbitrary unions and binary intersections:** finite exhaustive tests identify
-   concrete violated axioms.
-4. **Repair — arbitrary-intersection mutant:** diagnose a proposed arbitrary-intersection
-   definition using the usual topology on `ℝ`, where it fails.
-5. **Referee — basis confusion:** check a candidate basis that is not closed under intersection
-   and explain why this does not violate the topology axioms.
-
-At least two named bad candidates in the test battery produce a concrete violated condition,
-not merely a compilation error.
+1. **Construct — topology structure:** complete the three axiom fields of `MyTopology`: `univ` open,
+   arbitrary unions, binary intersections; there is no axiom for `∅`. Success accepts the discrete
+   topology on `ℕ`, `{∅, univ}` and `{∅, {true}, univ}` on `Bool` (`#expect_model`).
+2. **Referee — reject non-topologies:** `{{true}, {false}}`, the family with only `∅`, and the empty
+   family of opens must be rejected (`#expect_not_model`); each fails a different axiom.
 
 ## T5 — Standard examples of topologies
 
 **Objective:** construct reusable discrete, indiscrete, Sierpiński, particular-point and
-cofinite topologies.
+cofinite topologies from the shared `LeanCraftGame.Topology` recipes.
 
-1. **Construct — discrete and indiscrete:** accepted on arbitrary carriers; their open-set
-   characterisations are checked.
-2. **Construct — Sierpiński:** define it on `Bool`; success enumerates exactly `∅`, `{true}`,
-   and `univ` as opens and rejects the other finite candidate.
-3. **Construct — particular point:** define opens as `∅` or sets containing the chosen point;
-   success proves all axioms and checks membership on a finite carrier.
-4. **Construct — cofinite:** define opens as `∅` or sets with finite complement; success proves
-   the general topology axioms and distinguishes finite/infinite carrier behaviour.
-5. **Classify — compare examples:** tests distinguish Sierpiński from discrete and indiscrete;
-   these definitions live in the shared `Topology.Examples` module.
+1. **Construct — discrete and indiscrete:** `discreteOnNat` and `indiscreteOnNat`; success checks every
+   set open, `∅` and `univ` open in the indiscrete one, and `{0}` not open there.
+2. **Construct — Sierpiński:** `sierpinskiSpace` on `Bool`; success checks `{true}` open and `{false}`
+   not open.
+3. **Construct — particular point:** `particularPointAtZero`; success checks `{0, 1}` open and `{1}` not.
+4. **Construct — cofinite:** `cofiniteOnNat`; success checks `{n | n ≠ 0}` and `∅` open (discrete
+   would also pass these positive tests).
 
 ## T6 — Closed sets and closure
 
 **Objective:** relate complementary open/closed descriptions, interior, closure and density.
 
-1. **Construct — closed and interior:** define both from opens; success checks complement and
-   union characterisations.
-2. **Construct — closure:** define the intersection of closed supersets; success proves it is
-   closed and agrees with Mathlib after the bridge is introduced.
-3. **Classify — dense and clopen:** check definitions on discrete, indiscrete and Sierpiński
-   examples, including positive and negative cases.
-4. **Connect — closure laws:** prove monotonicity and idempotence from the definition.
+1. **Construct — closed:** define closed as open complement; success checks `{false}` closed and
+   `{true}` not closed in Sierpiński, `{true}` not closed in the indiscrete topology, `∅` closed everywhere.
+2. **Construct — interior:** union of all open subsets; concrete interiors in Sierpiński and indiscrete `Bool`.
+3. **Construct — closure:** intersection of all closed supersets; concrete closures in Sierpiński,
+   indiscrete and discrete `Bool`.
+4. **Construct — dense and clopen:** `{true}` dense in Sierpiński and indiscrete, `{false}` and `{true}`
+   not dense in Sierpiński / discrete; open-and-closed sets in Sierpiński, discrete and indiscrete `Bool`.
 
 ## T7 — Bases and generated topologies
 
 **Objective:** separate the two basis axioms from the topology they generate.
 
-1. **Construct — basis:** define covering and intersection-refinement conditions; accepted
-   and rejected finite families isolate each axiom.
-2. **Construct — generated opens:** define unions of basis elements; success proves a basis
-   generates a topology containing exactly the intended opens.
-3. **Connect — rational intervals:** state the usual `ℝ` basis using Mathlib opens and check
-   its density/refinement argument with a general theorem, not finite enumeration.
-4. **Refute — not a basis:** produce an open family failing intersection refinement.
-5. **Referee — basis versus topology:** accept a basis not closed under unions/intersections.
+1. **Construct — covering:** `∀ x, ∃ U ∈ B, x ∈ U`; checked on the four-point family `cells` and a family missing a point.
+2. **Construct — intersection refinement:** checked on `cells` (overlap `{1,2}` is not a member), on
+   `{{0,1},{1,2}}` (not a basis) and on `{{true},{false}}` (disjoint members, vacuous).
+3. **Construct — generated opens:** every point of `s` has a member inside `s`; checked on `{1,2}`, `∅`, `univ`, `{0}`, `{0,1}`.
+4. **Refute — naive basis test:** two members of `cells` whose intersection is not a member.
 
 ## T8 — Continuous maps
 
 **Objective:** define continuity through inverse images and distinguish it from openness.
 
-1. **Construct — continuity:** define `MyContinuous f` using preimages of opens; success
-   proves equivalence with Mathlib `Continuous` for the bridged instances.
-2. **Connect — identity and constants:** prove both are continuous for arbitrary topologies
-   (constant maps use the appropriate codomain hypotheses).
-3. **Refute — continuous bijection:** give the identity from discrete to indiscrete `Bool`;
-   success proves continuity and bijectivity and refutes continuity of its inverse.
-4. **Refute — continuous need not be open:** provide an explicit map and open set whose image
-   is not open; success checks the witness.
-5. **Classify — preservation:** tests distinguish inverse-image preservation from direct-image
-   preservation.
+1. **Construct — continuity:** preimages of target-open sets; checked on identities between discrete,
+   indiscrete and Sierpiński `Bool`, the swap and constants.
+2. **Construct — open maps:** images of source-open sets.
+3. **Refute — continuous not open:** a map `discrete Bool → sierpinski` that is continuous and not open.
+4. **Refute — open not continuous:** a map `sierpinski → discrete Bool` that is open and not continuous.
 
 ## T9 — Homeomorphisms
 
 **Objective:** understand a bijection with continuous inverse as topological equivalence.
 
-1. **Construct — homeomorphism:** complete a structure containing a bijection and continuity
-   in both directions; models and one-sided mutants test all fields.
-2. **Connect — open/closed preservation:** prove both directions using the inverse.
-3. **Connect — equivalence relation:** construct identity, inverse and composition
-   homeomorphisms and check their fields.
-4. **Classify — finite spaces:** compare explicit finite topologies using bijections.
-5. **Refute — bijective but not homeomorphic:** reuse T8's discrete/indiscrete identity and
-   prove it is not a homeomorphism.
+1. **Construct — homeomorphism:** complete the four fields (two inverse laws, two continuity fields);
+   models and mutants test each field (`#expect_model` / `#expect_not_model`).
+2. **Refute — a continuous bijection is not a homeomorphism:** two topologies on `Bool`, a continuous
+   `badMap` and an inverse `badInv` that is not continuous.
 
 ## T10 — Subspace topology
 
-**Objective:** construct the induced topology and understand inclusion and relative openness.
+**Objective:** construct the induced topology and understand relative openness.
 
-1. **Construct — subspace:** define opens as preimages under the subtype inclusion; success
-   proves equivalence with Mathlib's induced topology.
-2. **Connect — inclusion:** prove continuity of the inclusion map.
-3. **Classify — relative opens:** prove the `∃ U open, s ∩ U` characterisation on concrete
-   and general examples.
-4. **Classify — intrinsic comparison:** compare inherited and intrinsic discrete/indiscrete
-   topologies on finite subsets.
-5. **Refute — open not closed:** exhibit a subset in a standard finite space with the requested
-   status and verify it explicitly.
+1. **Construct — relative openness:** `SubspaceOpen τ A s` means `s = A ∩ U` for an open `U`; checked in
+   the particular-point topology on `Fin 3`.
+2. **Construct — induced topology:** `subspaceTopology` equals `TopologicalSpace.induced Subtype.val`
+   (the inclusion must be continuous: a `check`).
+3. **Refute — open in A, not in X:** a subset `subsetA` and `openInA ⊆ subsetA` open in the subspace
+   but not in `threePoints`.
 
 ## T11 — Product topology
 
-**Objective:** understand rectangles, projections and finite restriction in arbitrary products.
+**Objective:** the product topology, and finite versus infinite restriction in arbitrary products.
 
-1. **Construct — finite/basic rectangles:** define sets restricting two coordinates and check
-   them against opens in the product.
-2. **Connect — projections:** prove both coordinate projections continuous using Mathlib.
-3. **Classify — discrete/indiscrete products:** compare explicit open sets in finite products.
-4. **Referee — arbitrary products:** define cylinder sets with finite coordinate restriction
-   and distinguish them from arbitrary box rectangles.
-5. **Connect — box versus product:** give an infinite-product open box set that is not open in
-   the product topology, with a general proof where supported by Mathlib.
+1. **Construct — product topology:** `induced fst ⊓ induced snd`; checks: both projections and
+   open rectangles are continuous/open.
+2. **Construct — cylinder:** restrict one coordinate (`f i ∈ U`); concrete membership tests.
+3. **Construct — finite box:** `∀ i ∈ S, f i ∈ U i` for `S : Finset ι`; coordinates outside `S`
+   are free, `S = ∅` restricts nothing, each coordinate has its own set.
+4. **Classify — box:** `∀ i, f i ∈ U i`; it lies in every finite box, but a function that is
+   `true` only up to coordinate 100 is not in the box.
 
 ## T12 — Compactness
 
-**Objective:** use open covers and finite subcovers, separating finite computation from proof.
+**Objective:** open covers and finite subcovers; an infinite discrete space is not compact.
 
-1. **Construct — compactness:** define finite-subcover compactness using unindexed covers
-   and `Finset (Set α)` subcovers; general examples are checked against `IsCompact`/`CompactSpace`.
-   The unindexed form is equivalent to indexed covers and avoids irrelevant universe constraints.
-2. **Connect — finite spaces:** prove arbitrary finite spaces compact.
-3. **Refute — infinite discrete:** give the singleton open cover on `ℕ` and prove it has no
-   finite subcover.
-4. **Connect — infinite cofinite:** prove compactness by selecting one nonempty open cover
-   element and covering the finitely many remaining points.
-5. **Connect — continuous images:** prove compactness is preserved by continuous maps.
-
-Positive, negative and distinguishing examples are checked separately.
+1. **Construct — compactness:** every open cover has a finite subcover (`F : Finset (Set α)`,
+   `↑F ⊆ C`, `⋃₀ ↑F = univ`); tests state both directions; checks pin the form.
+2. **Refute — discrete ℕ:** `singletonCover` is the family of one-point sets `{n}`; membership
+   tests, and a check proves `¬ MyCompact (discrete ℕ)` with it.
 
 ## T13 — Connectedness
 
-**Objective:** relate separations and nontrivial clopen sets.
+**Objective:** separations, connectedness, nontrivial clopen sets.
 
-1. **Construct — connectedness:** define absence of a separation by nonempty disjoint opens;
-   bridge to Mathlib's connected-space predicate.
-2. **Classify — clopen characterisation:** prove disconnectedness is equivalent to a nontrivial
-   clopen set for a nonempty space.
-3. **Classify — standard examples:** prove indiscrete and Sierpiński spaces connected and a
-   finite discrete space with at least two points disconnected.
-4. **Connect — continuous images:** prove the continuous-image theorem.
+1. **Construct — connectedness:** disjoint open sets covering the space include an empty one;
+   one-point and indiscrete spaces are connected; checks: Sierpiński connected, discrete `Bool` not.
+2. **Construct — nontrivial clopen set:** open, open complement, neither `∅` nor `univ`;
+   false for Sierpiński, indiscrete `Bool`, one point.
+3. **Connect — equivalence:** a check proves `¬ MyConnected τ ↔ HasNontrivialClopen τ`.
 
 ## T14 — Separation axioms
 
-**Objective:** distinguish T0, T1 and Hausdorff using strict finite/infinite examples.
+**Objective:** distinguish T0, T1 and Hausdorff with concrete examples.
 
-1. **Construct — T0:** define distinguishability by an open neighbourhood; bridge to Mathlib.
-2. **Construct — T1 and Hausdorff:** define singleton-closed and disjoint-neighbourhood forms;
-   success proves the standard equivalences.
-3. **Connect — implications:** prove Hausdorff ⇒ T1 ⇒ T0.
-4. **Classify — Sierpiński:** prove T0 and refute T1.
-5. **Classify — infinite cofinite:** prove T1 and refute Hausdorff on `ℕ` (or another explicit
-   infinite carrier), using general theorems rather than enumeration.
-6. **Classify — comparison table:** discrete, indiscrete, Sierpiński and cofinite examples are
-   the same reusable objects, not unrelated local definitions.
+1. **Construct — T0 and T1:** concrete tests: indiscrete `Fin 2` is not T0, Sierpiński is not T1,
+   discrete `Fin 2` is T1.
+2. **Construct — Hausdorff:** disjoint neighbourhoods; indiscrete `Fin 2` is not Hausdorff, a
+   one-point space is (vacuously).
+3. **Connect — strictness:** checks: Sierpiński is T0; the cofinite topology on `ℕ` is T1 but not
+   Hausdorff.
 
-## T15 — Neighbourhoods, filters and convergence
+## T15 — Neighbourhoods and convergence
 
-**Objective:** move from neighbourhoods to `𝓝`, `Filter.Tendsto`, and limits.
+**Objective:** neighbourhoods, convergence, `nhds`, non-unique limits.
 
-1. **Construct — neighbourhood:** define `s ∈ 𝓝 x` through an open subset containing `x`;
-   success proves the Mathlib characterisation.
-2. **Connect — neighbourhood filter:** identify `𝓝 x` and distinguish the allowed improper
-   bottom filter in Mathlib from any pedagogical proper-filter convention.
-3. **Construct — convergence:** define neighbourhood convergence of `u : ℕ → α` to `x`;
-   success proves equivalence to `Filter.Tendsto u Filter.atTop (𝓝 x)`.
-4. **Connect — discrete limits:** prove convergence implies eventual equality to the limit.
-5. **Refute — non-unique limits:** exhibit a Sierpiński sequence with two distinct limits and
-   verify both convergence claims.
-6. **Connect — Hausdorff uniqueness:** use Mathlib's uniqueness theorem and explain its
-   hypothesis; no general converse is asserted.
+1. **Construct — neighbourhood:** contains an open set around the point; indiscrete `{3, 4}` and
+   Sierpiński `{false}` are not neighbourhoods; check: any `U` with `x ∈ U ⊆ s` works.
+2. **Construct — convergence:** eventually in every neighbourhood; concrete convergence tests;
+   check: discrete convergence is eventual equality.
+3. **Connect — Mathlib:** `MathlibConverges` is `Tendsto u atTop (nhds x)`, `NeighbourhoodFilter x = nhds x`.
+4. **Refute — non-unique limits:** `dualLimitSequence` converges to `true` and to `false` in
+   Sierpiński space; check: limits are unique under a Hausdorff hypothesis.
 
 ## Shared examples and validation matrix
 

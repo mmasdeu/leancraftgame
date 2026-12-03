@@ -1,65 +1,62 @@
 {
   "world": "Topology World",
   "title": "Neighbourhoods, filters and convergence",
-  "skill": "connect",
+  "skill": "writing",
   "public": "all",
   "hintsAfter": 1,
   "exercises": [
     {
-      "title": "Define neighbourhoods and their filter",
+      "title": "Define neighbourhoods",
       "type": "construct",
-      "objective": "Contain an open set containing the point and bridge to `nhds`.",
+      "objective": "A neighbourhood contains an open set around the point; it need not be open itself.",
       "success": [
         "a neighbourhood contains an open neighbourhood",
+        "IsNeighbourhood (indiscrete ℕ) 3 {3, 4} is false (it contains 3, but no open set around 3)",
+        "IsNeighbourhood sierpinski false {false} is false",
+        "IsNeighbourhood (indiscrete ℕ) 3 univ is true"
+      ]
+    },
+    {
+      "title": "Define convergence with neighbourhoods",
+      "type": "construct",
+      "objective": "Eventual membership in every neighbourhood.",
+      "success": [
+        "convergence is eventual membership in every neighbourhood",
+        "MyConverges (discrete ℕ) (fun n => if n < 5 then 0 else 7) 7 is true (only the tail matters)",
+        "MyConverges (indiscrete ℕ) (fun n => n % 2) 5 is true (every neighbourhood is univ)",
+        "MyConverges sierpinski (fun _ => true) false is true (the only open set around false is univ)"
+      ]
+    },
+    {
+      "title": "Express it with Mathlib's filters",
+      "type": "connect",
+      "objective": "Identify the neighbourhood filter with `nhds x` and convergence with `Tendsto u atTop (nhds x)`.",
+      "success": [
+        "Mathlib convergence is Tendsto atTop nhds",
         "neighbourhood filter is nhds"
       ]
     },
     {
-      "title": "Express convergence with neighbourhoods and Tendsto",
-      "type": "connect",
-      "objective": "Use eventual membership and identify the Mathlib formulation.",
-      "success": [
-        "convergence is eventual membership in every neighbourhood",
-        "Mathlib convergence is Tendsto atTop nhds"
-      ]
-    },
-    {
-      "title": "Exhibit non-unique Sierpiński limits",
+      "title": "Non-unique limits",
       "type": "refute",
-      "objective": "Verify that constant true converges to both Boolean points.",
+      "objective": "In Sierpiński space give a sequence converging to both `true` and `false`; Hausdorff spaces forbid this.",
       "success": [
-        "the dual-limit sequence is constant true"
-      ]
-    },
-    {
-      "title": "Connect discrete limits and Hausdorff uniqueness",
-      "type": "connect",
-      "objective": "Use singleton neighbourhoods for eventual equality and Hausdorffness for uniqueness.",
-      "success": [
-        "convergence is eventual membership in every neighbourhood"
+        "dualLimitSequence is eventually true (it must converge to true)"
       ]
     }
   ],
   "checks": [
     {
+      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (x : α) (s U : Set α) (hU : τ.IsOpen U) (hx : x ∈ U) (hs : U ⊆ s) : T15.IsNeighbourhood τ x s := ⟨U, hU, hx, hs⟩",
+      "message": "A set containing an open set around `x` is a neighbourhood of `x`, even if the set itself is not open."
+    },
+    {
       "lean": "example (u : ℕ → Bool) (x : Bool) (h : T15.MyConverges (LeanCraftGame.Topology.discrete Bool) u x) : ∃ N, ∀ n ≥ N, u n = x := by\n  obtain ⟨N, hN⟩ := h {x} ⟨{x}, trivial, rfl, Set.Subset.rfl⟩\n  exact ⟨N, hN⟩",
-      "message": "Convergence in discrete Bool must imply eventual equality to the limit."
+      "message": "In a discrete space `{x}` is a neighbourhood of `x`, so convergence to `x` must imply that the sequence is eventually equal to `x`."
     },
     {
-      "lean": "example : T15.MyConverges LeanCraftGame.Topology.sierpinski T15.dualLimitSequence true := by\n  intro s hs\n  obtain ⟨U, hU, htU, hUs⟩ := hs\n  refine ⟨0, fun n hn => ?_⟩\n  simpa [T15.dualLimitSequence] using hUs htU",
-      "message": "Constant true converges trivially to true: every neighbourhood of true contains true."
-    },
-    {
-      "lean": "example : T15.MyConverges LeanCraftGame.Topology.sierpinski T15.dualLimitSequence false := by\n  intro s hs\n  obtain ⟨U, hU, hfU, hUs⟩ := hs\n  rw [LeanCraftGame.Topology.sierpinski_isOpen_iff] at hU\n  rcases hU with rfl | rfl | rfl\n  · simp at hfU\n  · simp at hfU\n  · exact ⟨0, fun n hn => hUs (Set.mem_univ (T15.dualLimitSequence n))⟩",
-      "message": "Constant true also converges to false: any open set containing false must be `univ`."
-    },
-    {
-      "lean": "example : (false : Bool) ≠ true := by decide",
-      "message": "The two Sierpiński limits are genuinely distinct."
-    },
-    {
-      "lean": "example {α : Type*} [TopologicalSpace α] [T2Space α] (u : ℕ → α) (x y : α) (hx : Filter.Tendsto u Filter.atTop (nhds x)) (hy : Filter.Tendsto u Filter.atTop (nhds y)) : x = y := tendsto_nhds_unique hx hy",
-      "message": "Mathlib's Hausdorff uniqueness theorem applies to sequence limits at `atTop`, which is nontrivial."
+      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (hH : ∀ x y : α, x ≠ y → ∃ U V, τ.IsOpen U ∧ τ.IsOpen V ∧ x ∈ U ∧ y ∈ V ∧ U ∩ V = ∅) (u : ℕ → α) (x y : α) (hx : T15.MyConverges τ u x) (hy : T15.MyConverges τ u y) : x = y := by\n  by_contra hne\n  obtain ⟨U, V, hU, hV, hxU, hyV, hd⟩ := hH x y hne\n  obtain ⟨N, hN⟩ := hx U ⟨U, hU, hxU, Set.Subset.rfl⟩\n  obtain ⟨M, hM⟩ := hy V ⟨V, hV, hyV, Set.Subset.rfl⟩\n  have h1 := hN (max N M) (le_max_left _ _)\n  have h2 := hM (max N M) (le_max_right _ _)\n  have h3 : u (max N M) ∈ U ∩ V := ⟨h1, h2⟩\n  rw [hd] at h3\n  exact h3",
+      "message": "With your definitions, limits in a Hausdorff space must be unique: eventually the sequence would lie in two disjoint neighbourhoods."
     }
   ],
   "hints": [
@@ -68,16 +65,42 @@
       "hint": "Use `∃ U, τ.IsOpen U ∧ x ∈ U ∧ U ⊆ s`; `s` itself need not be open."
     },
     {
+      "match": "IsNeighbourhood",
+      "hint": "A neighbourhood needs an open set around the point inside it, not just the point: `∃ U, τ.IsOpen U ∧ x ∈ U ∧ U ⊆ s`. In a space with few open sets (indiscrete, Sierpiński) a set that merely contains `x` may fail."
+    },
+    {
       "match": "convergence is eventual",
       "hint": "Use `∀ s, IsNeighbourhood τ x s → ∃ N, ∀ n ≥ N, u n ∈ s`."
     },
     {
-      "match": "Tendsto",
-      "hint": "Use `Filter.Tendsto u Filter.atTop (nhds x)`; `NeighbourhoodFilter` is simply `nhds x`."
+      "match": "MyConverges",
+      "hint": "Eventually in *every* neighbourhood: `∀ s, IsNeighbourhood τ x s → ∃ N, ∀ n ≥ N, u n ∈ s`. In the indiscrete space the only neighbourhood is `univ`; in Sierpiński space the only neighbourhood of `false` is `univ` too."
     },
     {
-      "match": "dual-limit",
-      "hint": "Use `fun _ => true`. Every open set containing false is `univ`, so false is a second limit."
+      "match": "Tendsto",
+      "hint": "Use `Filter.Tendsto u Filter.atTop (nhds x)`; `NeighbourhoodFilter x` is simply `nhds x`."
+    },
+    {
+      "match": "dualLimitSequence",
+      "hint": "Use `fun _ => true`. Every neighbourhood of `false` is `univ`, so any sequence converges to `false`; it converges to `true` when it is eventually `true`."
+    }
+  ],
+  "predict": [
+    {
+      "test": "IsNeighbourhood (indiscrete ℕ) 3 {3, 4} is false (it contains 3, but no open set around 3)",
+      "statement": "IsNeighbourhood (indiscrete ℕ) 3 {3, 4}"
+    },
+    {
+      "test": "IsNeighbourhood sierpinski false {false} is false",
+      "statement": "IsNeighbourhood sierpinski false {false}"
+    },
+    {
+      "test": "MyConverges sierpinski (fun _ => true) false is true (the only open set around false is univ)",
+      "statement": "MyConverges sierpinski (fun _ => true) false"
+    },
+    {
+      "test": "MyConverges (indiscrete ℕ) (fun n => n % 2) 5 is true (every neighbourhood is univ)",
+      "statement": "MyConverges (indiscrete ℕ) (fun n => n % 2) 5"
     }
   ]
 }

@@ -1,72 +1,131 @@
 {
   "world": "Topology World",
   "title": "Continuous maps",
-  "skill": "construct",
-  "public": [
-    "the identity map is continuous"
+  "skill": "writing",
+  "hintsAfter": 2,
+  "predict": [
+    {
+      "test": "the identity from the discrete topology to Sierpinski is continuous",
+      "statement": "MyContinuous (discrete Bool) sierpinski id"
+    },
+    {
+      "test": "the identity from Sierpinski to the discrete topology is continuous",
+      "statement": "MyContinuous sierpinski (discrete Bool) id"
+    },
+    {
+      "test": "the identity from the discrete topology to Sierpinski is an open map",
+      "statement": "MyOpenMap (discrete Bool) sierpinski id"
+    },
+    {
+      "test": "the identity from Sierpinski to the discrete topology is an open map",
+      "statement": "MyOpenMap sierpinski (discrete Bool) id"
+    }
   ],
-  "hintsAfter": 1,
   "exercises": [
     {
       "title": "Define continuity",
       "type": "construct",
-      "objective": "Use inverse images of every open set.",
+      "objective": "Inverse images of open sets of the target are open in the source.",
       "success": [
-        "continuity uses inverse images"
+        "the identity map is continuous (any topology)",
+        "the identity from the discrete topology to Sierpinski is continuous",
+        "the identity from Sierpinski to the discrete topology is continuous",
+        "the identity from Sierpinski to the indiscrete topology is continuous",
+        "the identity from the indiscrete topology to Sierpinski is continuous",
+        "swapping true and false on Sierpinski is continuous",
+        "a constant map from Sierpinski to Sierpinski is continuous"
       ]
     },
     {
-      "title": "Check identity and finite examples",
-      "type": "connect",
-      "objective": "Distinguish inverse-image preservation from direct-image openness.",
+      "title": "Define open maps",
+      "type": "construct",
+      "objective": "Direct images of open sets of the source are open in the target.",
       "success": [
-        "the identity map is continuous",
-        "discrete to indiscrete identity is continuous"
+        "the identity from the discrete topology to Sierpinski is an open map",
+        "the identity from Sierpinski to the discrete topology is an open map",
+        "a constant map from Sierpinski to Sierpinski is an open map"
       ]
     },
     {
-      "title": "Distinguish continuous and open maps",
+      "title": "Continuous but not open",
       "type": "refute",
-      "objective": "Use constant false from discrete Bool to Sierpiński space.",
+      "objective": "A map out of the discrete Bool into Sierpinski that is continuous but not open.",
       "success": [
-        "open maps use direct images",
-        "continuous not open map is constant false"
+        "continuousNotOpen is continuous from the discrete topology to Sierpinski",
+        "continuousNotOpen is an open map from the discrete topology to Sierpinski",
+        "continuousNotOpen sends some point to false (so an open set has image {false})"
+      ]
+    },
+    {
+      "title": "Open but not continuous",
+      "type": "refute",
+      "objective": "A map out of Sierpinski into the discrete Bool that is open but not continuous.",
+      "success": [
+        "openNotContinuous is an open map from Sierpinski to the discrete topology",
+        "openNotContinuous is continuous from Sierpinski to the discrete topology",
+        "openNotContinuous takes different values at true and false (a constant map is continuous)"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) : T8.MyContinuous τ τ id := by intro s hs; exact hs",
-      "message": "Identity must be continuous: apply your definition to an arbitrary open set."
+      "lean": "example {α β : Type*} (τs : LeanCraftGame.Topology.MyTopology α) (τt : LeanCraftGame.Topology.MyTopology β) (f : α → β) : Prop := T8.MyContinuous τs τt f\nexample {α β : Type*} (τs : LeanCraftGame.Topology.MyTopology α) (τt : LeanCraftGame.Topology.MyTopology β) (f : α → β) : Prop := T8.MyOpenMap τs τt f",
+      "message": "Keep `MyContinuous` and `MyOpenMap` as statements about two topologies and a map `f : α → β`."
     },
     {
-      "lean": "example {α β : Type*} (τs : LeanCraftGame.Topology.MyTopology α) (τt : LeanCraftGame.Topology.MyTopology β) (b : β) : T8.MyContinuous τs τt (fun _ => b) := by\n  intro s hs\n  by_cases hb : b ∈ s\n  · rw [Set.preimage_const_of_mem hb]\n    exact τs.isOpen_univ\n  · rw [Set.preimage_const_of_notMem hb]\n    exact τs.isOpen_empty",
-      "message": "Every constant map must be continuous; split on whether the constant belongs to the open set and use `univ` or `∅`."
-    },
-    {
-      "lean": "example : ¬ T8.MyContinuous (LeanCraftGame.Topology.indiscrete Bool) (LeanCraftGame.Topology.discrete Bool) id := by\n  intro h\n  have ho := h {true} (by trivial)\n  have hn : ¬ (LeanCraftGame.Topology.indiscrete Bool).IsOpen {true} := by\n    simp [LeanCraftGame.Topology.indiscrete, Set.ext_iff]\n  exact hn (by simpa using ho)",
-      "message": "The identity is not continuous from indiscrete to discrete: apply your definition to the codomain's singleton `{true}`."
-    },
-    {
-      "lean": "example : T8.MyContinuous (LeanCraftGame.Topology.discrete Bool) LeanCraftGame.Topology.sierpinski T8.continuousNotOpenMap := by\n  intro s hs\n  by_cases hb : T8.continuousNotOpenMap false ∈ s\n  · have h : T8.continuousNotOpenMap ⁻¹' s = Set.univ := Set.preimage_const_of_mem hb\n    rw [h]\n    trivial\n  · have h : T8.continuousNotOpenMap ⁻¹' s = ∅ := Set.preimage_const_of_notMem hb\n    rw [h]\n    trivial",
-      "message": "Every map from a discrete space is continuous, including this constant false map."
-    },
-    {
-      "lean": "example : ¬ T8.MyOpenMap (LeanCraftGame.Topology.discrete Bool) LeanCraftGame.Topology.sierpinski T8.continuousNotOpenMap := by\n  intro h\n  have hi := h {true} trivial\n  have him : T8.continuousNotOpenMap '' {true} = {false} := by\n    ext b\n    simp [T8.continuousNotOpenMap]\n  rw [him] at hi\n  simp [LeanCraftGame.Topology.sierpinski, LeanCraftGame.Topology.particularPoint] at hi",
-      "message": "This map is not open: the open singleton `{true}` has image `{false}`, which is not open in Sierpiński space."
+      "lean": "example : ∀ {α β : Type*} (τs : LeanCraftGame.Topology.MyTopology α) (τt : LeanCraftGame.Topology.MyTopology β) (b : β), T8.MyContinuous τs τt (fun _ => b) := by\n  intro α β τs τt b s hs\n  change τs.IsOpen ((fun _ : α => b) ⁻¹' s)\n  by_cases hb : b ∈ s\n  · rw [Set.preimage_const_of_mem hb]\n    exact τs.isOpen_univ\n  · rw [Set.preimage_const_of_notMem hb]\n    exact τs.isOpen_empty",
+      "message": "Every constant map must be continuous: its inverse images are `∅` or `univ`. Check that your definition pulls back open sets of the *target*."
     }
   ],
   "hints": [
     {
-      "match": "inverse images",
+      "match": "openNotContinuous takes different",
       "steps": [
-        "Given an open `s` in the codomain, which set in the domain must be open?"
+        "A constant map has preimages `∅` and `univ`, which are open. What must a non-continuous map do instead?"
       ],
-      "hint": "Use `∀ s, τt.IsOpen s → τs.IsOpen (f ⁻¹' s)`."
+      "hint": "It has to separate the two points of Sierpinski space: `id` or `not`."
     },
     {
-      "match": "open maps use",
-      "hint": "Use direct images: `∀ s, τs.IsOpen s → τt.IsOpen (f '' s)`. The concrete map is `fun _ => false`."
+      "match": "continuousNotOpen sends some point",
+      "steps": [
+        "On the discrete Bool the image of `{x}` is `{f x}`. Which value would make it non-open in Sierpinski space?"
+      ],
+      "hint": "`{true}` is open in Sierpinski space and `{false}` is not, so you need a point that goes to `false`: `id`, `not` or `fun _ => false`."
+    },
+    {
+      "match": "continuousNotOpen is an open map",
+      "steps": [
+        "Find a set that is open in `discrete Bool` whose image is not open in Sierpinski, i.e. the image is `{false}`."
+      ],
+      "hint": "`id` will do: `id '' {false} = {false}`. A constant `true` map is an open map (every image is `∅` or `{true}`), so it does not."
+    },
+    {
+      "match": "openNotContinuous is continuous",
+      "steps": [
+        "Into `discrete Bool` every set is open. Which preimage fails to be open in Sierpinski?"
+      ],
+      "hint": "`id` or `not` will do. A constant map is continuous: its preimages are `∅` or `univ`."
+    },
+    {
+      "match": "identity map is continuous",
+      "steps": [
+        "What is `id ⁻¹' s`?"
+      ],
+      "hint": "`id ⁻¹' s = s`, so continuity of `id` says that open sets are open: `∀ s, τt.IsOpen s → τs.IsOpen (f ⁻¹' s)`."
+    },
+    {
+      "match": "is continuous",
+      "steps": [
+        "Continuity looks at open sets of the *target* and asks whether their preimages are open in the *source*. Which of the two topologies do you test `s` against first?"
+      ],
+      "hint": "`∀ s, τt.IsOpen s → τs.IsOpen (f ⁻¹' s)`. Not `f '' s`, and not `τs.IsOpen s → …`."
+    },
+    {
+      "match": "an open map",
+      "steps": [
+        "An open map looks at open sets of the *source* and asks whether their images are open in the target."
+      ],
+      "hint": "`∀ s, τs.IsOpen s → τt.IsOpen (f '' s)`. With `∃` instead of `∀` every map would qualify, since `∅` is open."
     }
   ]
 }

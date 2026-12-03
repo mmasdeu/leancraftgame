@@ -1,60 +1,54 @@
 {
   "world": "Topology World",
   "title": "Separation axioms",
-  "skill": "construct",
+  "skill": "writing",
   "public": "all",
   "hintsAfter": 1,
   "exercises": [
     {
       "title": "Define T0 and T1",
       "type": "construct",
-      "objective": "Distinguish one-directional and preferred-direction open separation.",
+      "objective": "T0 needs an open set separating the points in one of the two directions, T1 in a chosen direction.",
       "success": [
         "T0 distinguishes points in at least one direction",
-        "T1 separates the first point from the second"
+        "T1 separates the first point from the second",
+        "MyT0 (indiscrete (Fin 2)) is false (the open sets cannot tell the points apart)",
+        "MyT1 sierpinski is false (every open set containing false contains true)",
+        "MyT1 (discrete (Fin 2)) is true"
       ]
     },
     {
       "title": "Define Hausdorff spaces",
       "type": "construct",
-      "objective": "Require disjoint open neighbourhoods.",
+      "objective": "Require disjoint open neighbourhoods of two different points.",
       "success": [
-        "Hausdorff gives disjoint neighbourhoods"
+        "Hausdorff gives disjoint neighbourhoods",
+        "MyHausdorff (indiscrete (Fin 2)) is false",
+        "MyHausdorff (indiscrete Unit) is true (a single point has no pair of different points)"
       ]
     },
     {
-      "title": "Prove the implications and strictness",
+      "title": "Implications and strictness",
       "type": "connect",
-      "objective": "Use Hausdorff to T1 to T0, Sierpiński, and infinite cofinite counterexamples.",
+      "objective": "Hausdorff implies T1 implies T0; Sierpiński space is T0 but not T1; the cofinite topology on ℕ is T1 but not Hausdorff.",
       "success": [
-        "T1 separates the first point from the second"
+        "T1 separates the first point from the second",
+        "Hausdorff gives disjoint neighbourhoods"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (h : T14.MyHausdorff τ) : T14.MyT1 τ := by\n  intro x y hxy\n  obtain ⟨U, V, hU, hV, hxU, hyV, hd⟩ := h x y hxy\n  refine ⟨U, hU, hxU, ?_⟩\n  intro hyU\n  have hz : y ∈ U ∩ V := ⟨hyU, hyV⟩\n  rw [hd] at hz\n  exact hz",
-      "message": "A Hausdorff neighbourhood of `x` contains no point of the disjoint neighbourhood of `y`, so Hausdorff implies T1."
-    },
-    {
-      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (h : T14.MyT1 τ) : T14.MyT0 τ := by\n  intro x y hxy\n  obtain ⟨U, hU, hx, hy⟩ := h x y hxy\n  exact ⟨U, hU, Or.inl ⟨hx, hy⟩⟩",
-      "message": "T1 supplies the preferred direction needed for one disjunct of T0."
-    },
-    {
       "lean": "example : T14.MyT0 LeanCraftGame.Topology.sierpinski := by\n  intro x y hxy\n  cases x <;> cases y\n  · exact (hxy rfl).elim\n  · exact ⟨{true}, Or.inr rfl, Or.inr ⟨rfl, by simp⟩⟩\n  · exact ⟨{true}, Or.inr rfl, Or.inl ⟨rfl, by simp⟩⟩\n  · exact (hxy rfl).elim",
-      "message": "Singleton `{true}` distinguishes Boolean points in either order, so Sierpiński is T0."
+      "message": "Singleton `{true}` distinguishes the two points of Sierpiński space in either order, so it is T0."
     },
     {
-      "lean": "example : ¬ T14.MyT1 LeanCraftGame.Topology.sierpinski := by\n  intro h\n  obtain ⟨U, hU, hf, ht⟩ := h false true (by decide)\n  rw [LeanCraftGame.Topology.sierpinski_isOpen_iff] at hU\n  rcases hU with rfl | rfl | rfl <;> simp_all",
-      "message": "No Sierpiński open set contains `false` while omitting `true`, so the space is not T1."
+      "lean": "example : T14.MyT1 (LeanCraftGame.Topology.cofinite ℕ) := by\n  intro x y hxy\n  exact ⟨{y}ᶜ, Or.inr (by simp), by simpa using hxy, by simp⟩",
+      "message": "The cofinite topology on ℕ is T1: the complement of `{y}` is open, contains `x` and omits `y`."
     },
     {
-      "lean": "example : T1Space (CofiniteTopology Nat) := inferInstance",
-      "message": "Infinite cofinite Nat is T1 by a general instance."
-    },
-    {
-      "lean": "example : ¬ T2Space (CofiniteTopology Nat) := by\n  intro h\n  exact @not_preirreducible_nontrivial_t2 (CofiniteTopology Nat) inferInstance inferInstance inferInstance h",
-      "message": "Infinite cofinite Nat is irreducible, so a Hausdorff structure would contradict nontriviality."
+      "lean": "example : ¬ T14.MyHausdorff (LeanCraftGame.Topology.cofinite ℕ) := by\n  intro h\n  obtain ⟨U, V, hU, hV, hx, hy, hd⟩ := h 0 1 (by decide)\n  rcases hU with h0 | hUf\n  · rw [h0] at hx; exact hx\n  rcases hV with h1 | hVf\n  · rw [h1] at hy; exact hy\n  have hsub : (Set.univ : Set ℕ) ⊆ Uᶜ ∪ Vᶜ := by\n    intro n _\n    by_contra hn\n    simp only [Set.mem_union, Set.mem_compl_iff, not_or, not_not] at hn\n    have hn' : n ∈ U ∩ V := hn\n    rw [hd] at hn'\n    exact hn'\n  exact Set.infinite_univ ((hUf.union hVf).subset hsub)",
+      "message": "The cofinite topology on ℕ is not Hausdorff: two nonempty open sets always meet, because their complements are finite and ℕ is not."
     }
   ],
   "hints": [
@@ -63,12 +57,34 @@
       "hint": "Use `∃ U, τ.IsOpen U ∧ (x ∈ U ∧ y ∉ U ∨ y ∈ U ∧ x ∉ U)` after `∀ x y, x ≠ y →`."
     },
     {
-      "match": "T1 separates",
-      "hint": "Use the same preferred-direction witness without the second disjunct."
+      "match": "T1",
+      "hint": "Use the same open set, but only the first direction: `∃ U, τ.IsOpen U ∧ x ∈ U ∧ y ∉ U`."
     },
     {
-      "match": "Hausdorff gives",
+      "match": "Hausdorff",
       "hint": "Return two opens `U,V`, membership proofs `x ∈ U`, `y ∈ V`, and `U ∩ V = ∅`."
+    },
+    {
+      "match": "indiscrete (Fin 2)",
+      "hint": "Does your definition ask for an open set that contains just one of the two points? In an indiscrete space the only open sets are `∅` and `univ`."
+    }
+  ],
+  "predict": [
+    {
+      "test": "MyT1 sierpinski is false (every open set containing false contains true)",
+      "statement": "MyT1 sierpinski"
+    },
+    {
+      "test": "MyT0 (indiscrete (Fin 2)) is false (the open sets cannot tell the points apart)",
+      "statement": "MyT0 (indiscrete (Fin 2))"
+    },
+    {
+      "test": "MyHausdorff (indiscrete Unit) is true (a single point has no pair of different points)",
+      "statement": "MyHausdorff (indiscrete Unit)"
+    },
+    {
+      "test": "MyT1 (discrete (Fin 2)) is true",
+      "statement": "MyT1 (discrete (Fin 2))"
     }
   ]
 }

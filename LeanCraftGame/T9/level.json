@@ -1,78 +1,107 @@
 {
   "world": "Topology World",
-  "title": "Homeomorphisms",
-  "skill": "refute",
-  "public": "all",
-  "hintsAfter": 1,
+  "title": "Bijective need not mean homeomorphic",
+  "skill": "reading",
+  "hintsAfter": 2,
+  "predict": [
+    {
+      "test": "swapping the points of the discrete Bool is a homeomorphism",
+      "statement": "`not`, with inverse `not`, is a homeomorphism from `discrete Bool` to `discrete Bool`"
+    },
+    {
+      "test": "swapping the points of Sierpinski space is a homeomorphism",
+      "statement": "`not`, with inverse `not`, is a homeomorphism from `sierpinski` to `sierpinski`"
+    },
+    {
+      "test": "the identity from the discrete to the indiscrete Bool is a homeomorphism",
+      "statement": "`id`, with inverse `id`, is a homeomorphism from `discrete Bool` to `indiscrete Bool`"
+    },
+    {
+      "test": "the identity of the indiscrete Bool is a homeomorphism",
+      "statement": "`id`, with inverse `id`, is a homeomorphism from `indiscrete Bool` to `indiscrete Bool`"
+    }
+  ],
   "exercises": [
     {
-      "title": "Define homeomorphisms",
+      "title": "Define a homeomorphism",
       "type": "construct",
-      "objective": "Package bijection data and continuity in both directions.",
+      "objective": "A map and an inverse, with both inverse laws and continuity in both directions.",
       "success": [
-        "the discrete identity is a homeomorphism"
+        "swapping the points of the discrete Bool is a homeomorphism",
+        "the identity of the indiscrete Bool is a homeomorphism",
+        "swapping the points of Sierpinski space is a homeomorphism",
+        "the identity from the discrete to the indiscrete Bool is a homeomorphism",
+        "the identity from the indiscrete to the discrete Bool is a homeomorphism",
+        "a map from a one-point space into Bool is a homeomorphism"
       ]
     },
     {
-      "title": "Construct the counterexample data",
-      "type": "construct",
-      "objective": "Choose discrete and indiscrete topologies and the identity map.",
-      "success": [
-        "the source is discrete",
-        "the proposed map is the identity"
-      ]
-    },
-    {
-      "title": "Check continuity and bijectivity",
-      "type": "classify",
-      "objective": "Verify the forward direction without assuming inverse continuity.",
-      "success": [
-        "the target contains the universal set"
-      ]
-    },
-    {
-      "title": "Refute homeomorphism",
+      "title": "Refute: a continuous bijection is a homeomorphism",
       "type": "refute",
-      "objective": "Use singleton true to refute inverse continuity.",
+      "objective": "Give a continuous bijection of two topologies on Bool whose inverse is not continuous.",
       "success": [
-        "the proposed map is the identity"
+        "badInv undoes badMap",
+        "badMap undoes badInv",
+        "badMap is continuous",
+        "badInv is continuous"
       ]
     }
   ],
-  "checks": [
-    {
-      "lean": "example {α β : Type*} {τs : LeanCraftGame.Topology.MyTopology α} {τt : LeanCraftGame.Topology.MyTopology β} (h : T9.MyHomeomorph τs τt) : LeanCraftGame.Topology.MyContinuous τt τs h.invFun := h.continuous_invFun",
-      "message": "The inverse-continuity field must concern `invFun` from the target topology back to the source."
-    },
-    {
-      "lean": "example : Function.Bijective T9.bijection := Function.bijective_id",
-      "message": "The proposed map must be bijective; the identity is the intended witness."
-    },
-    {
-      "lean": "example : LeanCraftGame.Topology.MyContinuous T9.sourceTopology T9.targetTopology T9.bijection := by intro s hs; rcases hs with rfl | rfl <;> simp [T9.sourceTopology, T9.targetTopology, T9.bijection, LeanCraftGame.Topology.discrete]",
-      "message": "The forward map must be continuous: indiscrete codomain opens are only `∅` and `univ`."
-    },
-    {
-      "lean": "example : ¬ LeanCraftGame.Topology.MyContinuous T9.targetTopology T9.sourceTopology T9.bijection := by\n  intro h\n  have ho := h {true} (by trivial)\n  have hn : ¬ (LeanCraftGame.Topology.indiscrete Bool).IsOpen {true} := by\n    simp [LeanCraftGame.Topology.indiscrete, Set.ext_iff]\n  exact hn (by simpa [T9.sourceTopology, T9.targetTopology, T9.bijection] using ho)",
-      "message": "The inverse identity is not continuous: apply it to `{true}`, open in discrete Bool but not in indiscrete Bool. The data therefore is not a homeomorphism."
-    }
-  ],
+  "checks": [],
   "hints": [
     {
-      "match": "discrete identity",
-      "hint": "Use `Function.LeftInverse invFun toFun`, `Function.RightInverse invFun toFun`, and `MyContinuous` in both directions."
+      "match": "swapping the points of the discrete",
+      "hint": "Fill the four fields with: `Function.LeftInverse invFun toFun`, `Function.RightInverse invFun toFun`, `MyContinuous τs τt toFun`, `MyContinuous τt τs invFun`."
     },
     {
-      "match": "source is discrete",
-      "hint": "Every set is open in `LeanCraftGame.Topology.discrete Bool`."
+      "match": "identity of the indiscrete",
+      "hint": "Fill the four fields with: `Function.LeftInverse invFun toFun`, `Function.RightInverse invFun toFun`, `MyContinuous τs τt toFun`, `MyContinuous τt τs invFun`."
     },
     {
-      "match": "target contains",
-      "hint": "Use `LeanCraftGame.Topology.indiscrete Bool`; only `∅` and `univ` are open there."
+      "match": "discrete to the indiscrete",
+      "steps": [
+        "Is the identity continuous from discrete to indiscrete? And its inverse, which is again the identity, from indiscrete back to discrete?"
+      ],
+      "hint": "The inverse goes from `τt` to `τs`: the last field must be `MyContinuous τt τs invFun`, not a second copy of the forward condition."
     },
     {
-      "match": "identity",
-      "hint": "Use `id`, not a constant map and not `not`."
+      "match": "indiscrete to the discrete",
+      "steps": [
+        "Which direction does `continuous_toFun` talk about?"
+      ],
+      "hint": "`continuous_toFun : MyContinuous τs τt toFun` and `continuous_invFun : MyContinuous τt τs invFun`; do not swap them."
+    },
+    {
+      "match": "one-point space",
+      "steps": [
+        "Here `toFun` and `invFun` are not inverse to each other. Which field should notice?"
+      ],
+      "hint": "Both `left_inv` and `right_inv` are needed: `invFun (toFun x) = x` for all `x`, and `toFun (invFun y) = y` for all `y`. One of them alone does not make a bijection."
+    },
+    {
+      "match": "swapping the points of Sierpinski",
+      "steps": [
+        "`not ⁻¹' {true} = {false}`. Is `{false}` open in Sierpinski space?"
+      ],
+      "hint": "Both continuity fields are needed, and they must be actual conditions, not `True`."
+    },
+    {
+      "match": "badMap is continuous",
+      "steps": [
+        "`badMap` must be continuous from `badSource` to `badTarget`. If the target has few open sets, continuity is easy."
+      ],
+      "hint": "Take `badSource := discrete Bool`, `badTarget := indiscrete Bool`: every preimage of `∅` or `univ` is `∅` or `univ`, open in any topology."
+    },
+    {
+      "match": "badInv is continuous",
+      "steps": [
+        "The inverse goes back from `badTarget` to `badSource`. Which open set of `badSource` has a non-open preimage?"
+      ],
+      "hint": "With `badSource := discrete Bool`, `badTarget := indiscrete Bool`, `id` and `id`: `{true}` is open in `discrete Bool`, its preimage under `id` is `{true}`, not open in `indiscrete Bool`."
+    },
+    {
+      "match": "undoes",
+      "hint": "`badInv` must undo `badMap`: the identity with the identity, or `not` with `not`, but not a constant map."
     }
   ]
 }

@@ -1,55 +1,41 @@
 {
   "world": "Topology World",
   "title": "Compactness",
-  "skill": "construct",
+  "skill": "writing",
   "public": "all",
   "hintsAfter": 1,
   "exercises": [
     {
       "title": "Define compactness with open covers",
       "type": "construct",
-      "objective": "Return a finite subcover of every indexed open cover.",
+      "objective": "Every open cover has a finite subfamily that still covers.",
       "success": [
-        "compactness returns a finite subcover"
+        "compactness returns a finite subcover",
+        "a finite subcover for every open cover makes the space compact"
       ]
     },
     {
-      "title": "Classify finite, discrete, and cofinite spaces",
-      "type": "classify",
-      "objective": "Distinguish finite compactness, infinite-discrete noncompactness, and infinite-cofinite compactness.",
+      "title": "Discrete ℕ is not compact",
+      "type": "refute",
+      "objective": "Give the cover of ℕ by its one-point sets; no finite subfamily covers ℕ.",
       "success": [
-        "finite covers are enough to state compactness"
-      ]
-    },
-    {
-      "title": "Connect continuity and compact images",
-      "type": "connect",
-      "objective": "Pull an open cover of the image back to the compact domain.",
-      "success": [
-        "compactness returns a finite subcover"
+        "{7} ∈ singletonCover is true",
+        "∅ ∈ singletonCover is false (a one-point set has a point)"
       ]
     }
   ],
   "checks": [
     {
       "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (h : T12.MyCompact τ) (C : Set (Set α)) (ho : ∀ s ∈ C, τ.IsOpen s) (hc : (⋃₀ C) = Set.univ) : ∃ F : Finset (Set α), (↑F : Set (Set α)) ⊆ C ∧ (⋃₀ (↑F : Set (Set α))) = Set.univ := h C ho hc",
-      "message": "Your predicate must apply directly to any open cover and produce a finite subcover."
+      "message": "Your predicate must apply directly to any open cover and produce a *finite* subfamily `F` of `C` (a `Finset`, with `↑F ⊆ C`) that still covers."
     },
     {
-      "lean": "example : CompactSpace Bool := inferInstance",
-      "message": "Every finite topological space, including Bool, is compact."
+      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (h : ∀ C : Set (Set α), (∀ s ∈ C, τ.IsOpen s) → (⋃₀ C) = Set.univ → ∃ F : Finset (Set α), (↑F : Set (Set α)) ⊆ C ∧ (⋃₀ (↑F : Set (Set α))) = Set.univ) : T12.MyCompact τ := h",
+      "message": "Your predicate must follow from \"every open cover has a finite subcover\"."
     },
     {
-      "lean": "example : ¬ CompactSpace Nat := not_compactSpace_iff.mpr inferInstance",
-      "message": "The usual infinite discrete topology on Nat is not compact."
-    },
-    {
-      "lean": "example : IsCompact (Set.univ : Set (CofiniteTopology Nat)) := isCompact_univ",
-      "message": "The infinite cofinite space on Nat is compact by a general theorem, not a finite check."
-    },
-    {
-      "lean": "example {α β : Type*} [TopologicalSpace α] [TopologicalSpace β] [CompactSpace α] (f : α → β) (hf : Continuous f) : IsCompact (f '' Set.univ) := isCompact_univ.image hf",
-      "message": "Continuous images of compact spaces are compact."
+      "lean": "example : ¬ T12.MyCompact (LeanCraftGame.Topology.discrete ℕ) := by\n  intro h\n  have hmem : ∀ s, s ∈ T12.singletonCover ↔ ∃ n : ℕ, s = {n} := by\n    intro s\n    simp [T12.singletonCover, eq_comm]\n  obtain ⟨F, hF, hU⟩ := h T12.singletonCover (fun _ _ => trivial) (by\n    ext n\n    simp only [Set.mem_sUnion, Set.mem_univ, iff_true]\n    exact ⟨{n}, (hmem _).2 ⟨n, rfl⟩, rfl⟩)\n  have hex : ∀ s ∈ F, ∃ n : ℕ, s = {n} := fun s hs => (hmem s).1 (hF hs)\n  choose! g hg using hex\n  have hN : F.sup g + 1 ∈ ⋃₀ (↑F : Set (Set ℕ)) := by rw [hU]; trivial\n  obtain ⟨s, hs, hNs⟩ := hN\n  have hs' : s ∈ F := hs\n  have h1 := hg s hs'\n  rw [h1] at hNs\n  have h2 : g s ≤ F.sup g := Finset.le_sup (f := g) hs'\n  simp at hNs\n  omega",
+      "message": "Under your definitions, `singletonCover` must be an open cover of the discrete space `ℕ` with no finite subcover: it consists of exactly the sets `{n}`."
     }
   ],
   "hints": [
@@ -61,8 +47,25 @@
       "hint": "Finish with `∃ F : Finset (Set α), (↑F : Set (Set α)) ⊆ C ∧ (⋃₀ (↑F : Set (Set α))) = Set.univ`."
     },
     {
-      "match": "finite covers",
-      "hint": "Reuse the same finite-subcover conclusion; the extra premises simply appear in a different order."
+      "match": "a finite subcover for every",
+      "hint": "Your definition should say exactly \"every open cover has a finite subcover\", nothing stronger (for example, not that some member of the cover is already everything)."
+    },
+    {
+      "match": "singletonCover",
+      "steps": [
+        "The one-point sets are the sets `{n}`. Which set contains all of them, and nothing else?"
+      ],
+      "hint": "`{s | ∃ n, s = {n}}`: a set is in the cover when it is `{n}` for some `n`. The empty set and sets with several points do not belong."
+    }
+  ],
+  "predict": [
+    {
+      "test": "{7} ∈ singletonCover is true",
+      "statement": "{7} ∈ singletonCover"
+    },
+    {
+      "test": "∅ ∈ singletonCover is false (a one-point set has a point)",
+      "statement": "∅ ∈ singletonCover"
     }
   ]
 }

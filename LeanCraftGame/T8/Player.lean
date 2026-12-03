@@ -1,37 +1,59 @@
 /-
 # Continuous maps
 
-A function `f : α → β` is continuous when the inverse image of every open set
-is open. For `s : Set β`, the inverse image `f ⁻¹' s` consists of the points
-`x : α` for which `f x ∈ s`.
+A function `f : α → β` between two spaces is **continuous** when the inverse
+image of every open set is open. For `s : Set β`, the inverse image
+`f ⁻¹' s = {x | f x ∈ s}` collects the points of `α` that `f` sends into `s`
+(type `\-1'`). The direct image `f '' s = {y | ∃ x ∈ s, f x = y}` goes the
+other way.
 
-This is a condition on **inverse** images. Requiring open direct images instead
-defines an open map, which is a different property.
+Two things to keep straight:
 
-The shared `MyTopology` layer converts to Mathlib's `TopologicalSpace`; after
-this lesson, `myContinuous_iff_continuous` identifies your predicate with
-Mathlib's `Continuous`.
+* **Continuity** looks at open sets of the *target* and pulls them back:
+  `τt.IsOpen s → τs.IsOpen (f ⁻¹' s)`.
+* An **open map** looks at open sets of the *source* and pushes them forward:
+  `τs.IsOpen s → τt.IsOpen (f '' s)`.
 
-Constant maps show the distinction: `false` from discrete `Bool` to Sierpiński
-space is continuous, but not open, because it sends the open singleton `{true}`
-to the non-open singleton `{false}`.
+Neither property implies the other.
+
+Here is a different object built from the same ingredients: all the
+preimages of open sets. A map is continuous exactly when every member of this
+family is open in the source.
+
+```lean
+def Pullbacks {α β : Type*} (τt : MyTopology β) (f : α → β) : Set (Set α) :=
+  {t | ∃ s, τt.IsOpen s ∧ t = f ⁻¹' s}
+```
 
 ## Your tasks
 
-Define `MyContinuous τs τt f` using inverse images of open sets. Also define
-`MyOpenMap` using direct images, and set `continuousNotOpenMap` to be constantly
-`false` on `Bool`.
+Define `MyContinuous τs τt f` and `MyOpenMap τs τt f`. Then show on `Bool`
+that the two ideas are independent, using `sierpinski` and `discrete Bool`
+(any map `Bool → Bool` can serve; `id`, `not` and constants are all candidates):
+
+* `continuousNotOpen`: continuous from `discrete Bool` to `sierpinski`, but not open;
+* `openNotContinuous`: open from `sierpinski` to `discrete Bool`, but not continuous.
 -/
 namespace T8
 
 open LeanCraftGame.Topology
 
+-- the preimages of open sets (already done)
+def Pullbacks {α β : Type*} (τt : MyTopology β) (f : α → β) : Set (Set α) :=
+  {t | ∃ s, τt.IsOpen s ∧ t = f ⁻¹' s}
+
+-- inverse images of open sets are open
 def MyContinuous {α β : Type*} (τs : MyTopology α) (τt : MyTopology β)
     (f : α → β) : Prop := sorry
 
+-- direct images of open sets are open
 def MyOpenMap {α β : Type*} (τs : MyTopology α) (τt : MyTopology β)
     (f : α → β) : Prop := sorry
 
-def continuousNotOpenMap : Bool → Bool := sorry
+-- continuous from `discrete Bool` to `sierpinski`, but not an open map
+def continuousNotOpen : Bool → Bool := sorry
+
+-- an open map from `sierpinski` to `discrete Bool`, but not continuous
+def openNotContinuous : Bool → Bool := sorry
 
 end T8

@@ -1,28 +1,33 @@
 /-
 # Compactness
 
-An open cover is a family `C : Set (Set α)` of open sets whose union is `univ`.
-Compactness says that **every** such cover has a finite-subfamily subcover.
-The finite set matters: selecting the whole infinite cover again does not solve
-the problem. Indexed covers are equivalent; the unindexed version avoids
-technology-specific universe bookkeeping.
+An **open cover** of a space is a family `C : Set (Set α)` of open sets whose union is
+everything: `⋃₀ C = Set.univ` (`⋃₀ C` is the union of all the members of `C`).
+A **finite subcover** is a *finite* subfamily that still covers: a `F : Finset (Set α)`
+with `↑F ⊆ C` and `⋃₀ ↑F = Set.univ` (the arrow `↑F` turns the finite set `F` into an
+ordinary `Set (Set α)`).
 
-Finite spaces are compact, infinite discrete spaces are not. An infinite
-cofinite space is compact: one nonempty open cover member leaves only finitely
-many points to cover. Continuous images of compact spaces are compact.
+**Worked example.** In the discrete space `Bool`, the family `{{true}, {false}, univ}` is an
+open cover. The finite set `{univ}` is a finite subcover, and so is `{{true}, {false}}`.
+(Taking the whole cover again would not help in general: it need not be finite.)
 
-The `checks` for this level use general Lean/Mathlib theorems for finite and
-infinite examples; finite enumeration is not used as a substitute for them.
+A space is **compact** when *every* open cover has a finite subcover. Finite spaces are
+compact, and so are infinite cofinite spaces; the infinite discrete space `ℕ` is not.
+To see that, you will give an open cover of `ℕ` that no finite subfamily can cover.
 
-## Your task
+## Your tasks
 
-Define `MyCompact` using arbitrary open covers and `F : Finset (Set α)`.
-Require `↑F ⊆ C` and `(⋃₀ (↑F : Set (Set α))) = Set.univ`.
+1. Define `MyCompact`: every open cover has a finite subcover.
+2. Define `singletonCover`, the cover of the discrete space `ℕ` by its one-point sets `{n}`.
 -/
 namespace T12
 
 open LeanCraftGame.Topology
 
+-- every open cover has a finite subcover
 def MyCompact {α : Type*} (τ : MyTopology α) : Prop := sorry
+
+-- the one-point sets `{n}`, for all `n : ℕ`
+def singletonCover : Set (Set ℕ) := sorry
 
 end T12

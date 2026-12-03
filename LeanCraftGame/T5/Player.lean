@@ -1,23 +1,33 @@
 /-
 # Standard examples of topologies
 
-I will reuse five examples throughout this world:
+Four ready-made recipes build the spaces that will come back again and again in this
+world. Each takes a type, or a point, and gives a `MyTopology`:
 
-* **discrete**: every set is open;
-* **indiscrete**: only `∅` and `univ` are open;
-* **Sierpiński**: the particular-point topology on `Bool` at `true`;
-* **particular point**: a set is open when empty or containing the chosen point;
-* **cofinite**: a set is open when empty or its complement is finite.
+* `discrete α`: every set is open;
+* `indiscrete α`: only `∅` and `Set.univ` are open;
+* `particularPoint p`: a set is open when it is `∅` or contains the point `p`;
+* `cofinite α`: a set is open when it is `∅` or its complement is finite.
 
-The shared module `LeanCraftGame.Topology` proves these constructions once. The
-finite module also enumerates the discrete, indiscrete and Sierpiński opens for
-finite exhaustive checks. Cofinite facts about infinite sets require proofs,
-not finite enumeration.
+For `τ : MyTopology α`, the statement `τ.IsOpen s` says that `s` is open.
+
+```lean
+-- every subset of {0, 1, 2} is open, for instance {1}
+def discreteOnFin3 : MyTopology (Fin 3) := discrete (Fin 3)
+```
+
+The **Sierpiński space** has just two points, `true` and `false`. The set `{true}` is open,
+but `{false}` is not.
 
 ## Your tasks
 
-Construct the five named spaces. `particularPointAtZero` is on `Nat` at `0`;
-`cofiniteOnNat` uses the cofinite topology on `Nat`.
+Build five spaces, choosing the recipe and its argument yourself:
+
+* `discreteOnNat`: on `ℕ`, every set is open;
+* `indiscreteOnNat`: on `ℕ`, only `∅` and `ℕ` are open;
+* `sierpinskiSpace`: on `Bool`, with `{true}` open and `{false}` not open;
+* `particularPointAtZero`: on `ℕ`, the open sets are `∅` and the sets containing `0`;
+* `cofiniteOnNat`: on `ℕ`, the open sets are `∅` and the sets with a finite complement.
 -/
 namespace T5
 

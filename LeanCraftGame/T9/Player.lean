@@ -1,31 +1,44 @@
 /-
 # Bijective need not mean homeomorphic
 
-A homeomorphism needs a bijection whose map **and inverse** are continuous.
-Bijectivity alone says nothing about open sets.
+A **homeomorphism** is a bijection whose inverse is continuous as well: the two
+spaces have the same open sets, up to renaming the points. In Lean it is
+a structure with the map `toFun`, a map `invFun` going back, the two laws that
+make them inverse to each other, and two continuity conditions.
 
-On `Bool`, use the discrete topology on the domain and the indiscrete topology
-on the codomain. The identity is continuous in this direction: an indiscrete
-open set is either `∅` or `univ`, whose inverse images are open everywhere.
-Its inverse is again the identity, but now `{true}` is open in the discrete
-codomain while its inverse image is not open in the indiscrete domain.
+* `Function.LeftInverse g f` means `∀ x, g (f x) = x` (`g` undoes `f`);
+* `Function.RightInverse g f` means `∀ y, f (g y) = y` (`f` undoes `g`).
 
-A homeomorphism also has an inverse function, two inverse laws, and continuity
-in both directions. Homeomorphism is an equivalence relation: the identity works,
-inverses swap the directions, and composition preserves all the fields. Open and
-closed sets correspond under either direction because continuity uses preimages.
+Take Sierpiński space and swap its two points with `not`. The swap is a
+bijection, and it is its own inverse. It is still not continuous, because
+`not ⁻¹' {true} = {false}`, and `{false}` is not open in Sierpiński space.
+So this swap is no homeomorphism, but it is not the example you need below,
+since you need a map that *is* continuous.
+
+A colleague claims: "a continuous bijection is a homeomorphism". Their code:
+
+```lean
+structure ColleagueHomeo {α β : Type*} (τs : MyTopology α) (τt : MyTopology β) where
+  toFun : α → β
+  bijective : Function.Bijective toFun
+  continuous : MyContinuous τs τt toFun
+```
 
 ## Your tasks
 
-First complete `MyHomeomorph`, whose data contains both maps and whose axioms
-contain both inverse laws and both continuity conditions. Then supply the two
-topologies and the map that realise the counterexample. The intended spaces are
-`discrete Bool`, `indiscrete Bool`, and `id`.
+1. Complete the four fields of `MyHomeomorph`: both inverse laws and continuity
+   in both directions.
+2. Refute the colleague. Choose two topologies on `Bool`, a map `badMap` and a
+   map `badInv` such that `badInv` undoes `badMap` (both ways) and `badMap` is
+   continuous, but `badInv` is not continuous. Then `ColleagueHomeo` accepts
+   `badMap`, while `MyHomeomorph` cannot, since its inverse would have to be
+   `badInv`. Use `discrete Bool`, `indiscrete Bool` or `sierpinski`.
 -/
 namespace T9
 
 open LeanCraftGame.Topology
 
+-- inverse laws and continuity in both directions
 structure MyHomeomorph {α β : Type*} (τs : MyTopology α) (τt : MyTopology β) where
   toFun : α → β
   invFun : β → α
@@ -34,10 +47,21 @@ structure MyHomeomorph {α β : Type*} (τs : MyTopology α) (τt : MyTopology �
   continuous_toFun : sorry
   continuous_invFun : sorry
 
-def sourceTopology : MyTopology Bool := sorry
+-- the colleague's code, to read
+structure ColleagueHomeo {α β : Type*} (τs : MyTopology α) (τt : MyTopology β) where
+  toFun : α → β
+  bijective : Function.Bijective toFun
+  continuous : MyContinuous τs τt toFun
 
-def targetTopology : MyTopology Bool := sorry
+-- the topologies of the counterexample
+def badSource : MyTopology Bool := sorry
 
-def bijection : Bool → Bool := sorry
+def badTarget : MyTopology Bool := sorry
+
+-- a continuous bijection from badSource to badTarget ...
+def badMap : Bool → Bool := sorry
+
+-- ... and its inverse, which is not continuous
+def badInv : Bool → Bool := sorry
 
 end T9

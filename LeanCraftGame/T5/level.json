@@ -1,43 +1,64 @@
 {
   "world": "Topology World",
   "title": "Standard examples of topologies",
-  "skill": "construct",
-  "public": "all",
+  "skill": "writing",
   "hintsAfter": 1,
+  "public": [],
+  "predict": [
+    {
+      "test": "{0} is open in the indiscrete topology on ℕ is false",
+      "statement": "indiscreteOnNat.IsOpen {0}"
+    },
+    {
+      "test": "{1} is open in the particular-point topology at 0 is false",
+      "statement": "particularPointAtZero.IsOpen {1}"
+    },
+    {
+      "test": "a cofinite complement is open is true",
+      "statement": "cofiniteOnNat.IsOpen {n | n ≠ 0}"
+    },
+    {
+      "test": "{true} is open in Sierpinski space is true",
+      "statement": "sierpinskiSpace.IsOpen {true}"
+    }
+  ],
   "exercises": [
     {
       "title": "Construct discrete and indiscrete spaces",
       "type": "construct",
-      "objective": "Compare the largest and smallest topologies.",
+      "objective": "The largest and the smallest topology on ℕ; do not swap them.",
       "success": [
         "discrete opens every set",
         "indiscrete opens the empty set",
-        "indiscrete opens the universal set"
+        "indiscrete opens the universal set",
+        "{0} is open in the indiscrete topology on ℕ is false"
       ]
     },
     {
-      "title": "Construct Sierpinski space",
+      "title": "Construct Sierpiński space",
       "type": "construct",
-      "objective": "Use the particular-point construction at true on Bool.",
+      "objective": "The particular-point topology at `true`, not at `false`, and neither discrete nor indiscrete.",
       "success": [
-        "the singleton true is open",
-        "the singleton false is not open"
+        "{true} is open in Sierpinski space is true",
+        "{false} is open in Sierpinski space is false"
       ]
     },
     {
       "title": "Construct a particular-point topology",
       "type": "construct",
-      "objective": "Keep exactly empty sets and sets containing zero open.",
+      "objective": "Open sets are `∅` and the sets containing the chosen point `0`.",
       "success": [
-        "a particular point set is open"
+        "{0, 1} is open in the particular-point topology at 0",
+        "{1} is open in the particular-point topology at 0 is false"
       ]
     },
     {
       "title": "Construct the cofinite topology",
       "type": "construct",
-      "objective": "Use finite complements and reserve infinite claims for general proofs.",
+      "objective": "Open sets are `∅` and the sets with finite complement; discrete would also pass the positive tests.",
       "success": [
-        "a cofinite complement is open"
+        "a cofinite complement is open is true",
+        "the empty set is open in the cofinite topology"
       ]
     }
   ],
@@ -47,18 +68,34 @@
       "message": "Keep `sierpinskiSpace : MyTopology Bool`."
     },
     {
-      "lean": "example : ¬ T5.indiscreteOnNat.IsOpen {0} := by\n  simp [T5.indiscreteOnNat, LeanCraftGame.Topology.indiscrete, Set.ext_iff]\n  exact ⟨1, Nat.one_ne_zero⟩",
-      "message": "The natural-number indiscrete space must not open singleton `{0}`."
+      "lean": "example : ¬ T5.cofiniteOnNat.IsOpen {0} := by\n  intro h\n  rcases h with h | h\n  · simp [Set.ext_iff] at h\n  · exact (Set.finite_singleton 0).infinite_compl h",
+      "message": "In the cofinite topology on ℕ the singleton `{0}` is not open: its complement is infinite."
     },
     {
-      "lean": "example : ¬ T5.particularPointAtZero.IsOpen {1} := by simp [T5.particularPointAtZero, LeanCraftGame.Topology.particularPoint]",
-      "message": "At zero, singleton `{1}` is nonempty and does not contain the particular point."
+      "lean": "example : T5.particularPointAtZero.IsOpen {0} := by simp [T5.particularPointAtZero, LeanCraftGame.Topology.particularPoint]",
+      "message": "At zero, the singleton `{0}` contains the particular point, so it is open."
+    },
+    {
+      "lean": "example : T5.sierpinskiSpace.IsOpen {true} := by\n  simp [T5.sierpinskiSpace, LeanCraftGame.Topology.sierpinski, LeanCraftGame.Topology.particularPoint]",
+      "message": "In Sierpiński space the set `{true}` must be open: the space is the particular-point topology at `true`."
     }
   ],
   "hints": [
     {
-      "match": "singleton false",
-      "hint": "Use the particular-point topology at `true`, not at `false` and not the discrete topology."
+      "match": "indiscrete",
+      "hint": "`indiscrete Nat` opens only `∅` and `Set.univ`; `discrete Nat` opens every set. Check which of the two you used."
+    },
+    {
+      "match": "Sierpinski",
+      "hint": "Use the particular-point topology at `true`: `particularPoint true`. Not at `false`, and not the discrete topology."
+    },
+    {
+      "match": "particular-point",
+      "hint": "The chosen point is `0`: `particularPoint 0`."
+    },
+    {
+      "match": "cofinite",
+      "hint": "Use `cofinite Nat`."
     }
   ]
 }

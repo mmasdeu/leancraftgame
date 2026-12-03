@@ -1,76 +1,125 @@
 {
   "world": "Topology World",
   "title": "Closed sets and closure",
-  "skill": "construct",
-  "public": "all",
-  "hintsAfter": 1,
+  "skill": "writing",
+  "hintsAfter": 2,
+  "predict": [
+    {
+      "test": "the closure of {true} in Sierpinski is everything",
+      "statement": "MyClosure sierpinski {true} = Set.univ"
+    },
+    {
+      "test": "{true} is closed in Sierpinski (it is open, not closed)",
+      "statement": "MyClosed sierpinski {true}"
+    },
+    {
+      "test": "the interior of {false} in Sierpinski is empty",
+      "statement": "MyInterior sierpinski {false} = ∅"
+    },
+    {
+      "test": "{true} is dense in the discrete topology",
+      "statement": "Dense (discrete Bool) {true}"
+    }
+  ],
   "exercises": [
     {
       "title": "Define closed sets",
       "type": "construct",
-      "objective": "Use openness of the complement.",
+      "objective": "A set is closed when its complement is open; closed is not the same as not open.",
       "success": [
-        "closed means open complement",
-        "false is closed in Sierpinski"
+        "{false} is closed in Sierpinski (its complement {true} is open)",
+        "{true} is closed in Sierpinski (it is open, not closed)",
+        "{true} is closed in the indiscrete topology",
+        "the empty set is closed in every topology"
       ]
     },
     {
-      "title": "Define interior and closure",
+      "title": "Define interior",
       "type": "construct",
-      "objective": "Use open subsets and closed supersets respectively.",
+      "objective": "The union of all open subsets (the biggest open set inside s).",
       "success": [
-        "interior contains every open subset",
-        "closure contains the original set"
+        "the interior of {true} in Sierpinski is {true}",
+        "the interior of {false} in Sierpinski is empty",
+        "the interior of {true} in the indiscrete topology is empty"
       ]
     },
     {
-      "title": "Define density and clopen sets",
+      "title": "Define closure",
       "type": "construct",
-      "objective": "Connect universal closure and simultaneous openness/closedness.",
+      "objective": "The intersection of all closed supersets (the smallest closed set around s).",
       "success": [
-        "dense means closure universal",
-        "clopen requires open and closed"
+        "the closure of {true} in Sierpinski is everything",
+        "the closure of {false} in Sierpinski is {false}",
+        "the closure of {true} in the indiscrete topology is everything",
+        "the closure of {true} in the discrete topology is {true}"
+      ]
+    },
+    {
+      "title": "Define dense and clopen sets",
+      "type": "construct",
+      "objective": "Dense: closure is the whole space. Clopen: open and closed at once.",
+      "success": [
+        "{true} is dense in Sierpinski",
+        "{false} is dense in Sierpinski",
+        "{true} is dense in the discrete topology",
+        "{true} is clopen in Sierpinski",
+        "{true} is clopen in the discrete topology"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example : T6.MyClosed LeanCraftGame.Topology.sierpinski {false} := by\n  have h : LeanCraftGame.Topology.sierpinski.IsOpen {true} := Or.inr rfl\n  unfold T6.MyClosed\n  convert h using 1 <;> ext b <;> cases b <;> simp",
-      "message": "In Sierpiński space `{false}` must be closed because its complement is `{true}`, which is open."
+      "lean": "example : ∀ {α : Type*}, LeanCraftGame.Topology.MyTopology α → Set α → Prop := fun τ s => T6.MyClosed τ s\nexample : ∀ {α : Type*}, LeanCraftGame.Topology.MyTopology α → Set α → Prop := fun τ s => T6.Dense τ s\nexample : ∀ {α : Type*}, LeanCraftGame.Topology.MyTopology α → Set α → Prop := fun τ s => T6.Clopen τ s",
+      "message": "Keep `MyClosed`, `Dense` and `Clopen` as statements about a topology `τ` and a set `s` (they return `Prop`)."
     },
     {
-      "lean": "example : T6.Dense (LeanCraftGame.Topology.indiscrete Nat) {0} := by\n  unfold T6.Dense\n  apply Set.eq_univ_of_forall\n  intro x C hC\n  rcases hC with ⟨hclosed, hsub⟩\n  change (LeanCraftGame.Topology.indiscrete Nat).IsOpen Cᶜ at hclosed\n  rcases hclosed with h | h\n  · have hc : C = Set.univ := by rw [← compl_compl C, h]; simp\n    rw [hc]\n    exact Set.mem_univ x\n  · have hc : C = ∅ := by rw [← compl_compl C, h]; simp\n    have hz : (0 : Nat) ∈ C := hsub rfl\n    rw [hc] at hz\n    exact hz.elim",
-      "message": "In an indiscrete space, every nonempty set is dense: only `univ` is a closed superset."
-    },
-    {
-      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (s : Set α) : T6.MyInterior τ s ⊆ s := by intro x hx; rcases Set.mem_sUnion.mp hx with ⟨U, hU, hxU⟩; exact hU.2 hxU",
-      "message": "The interior is a union only of open sets contained in `s`, so it must be contained in `s`."
-    },
-    {
-      "lean": "example {α : Type*} (τ : LeanCraftGame.Topology.MyTopology α) (s t : Set α) (hst : s ⊆ t) : T6.MyClosure τ s ⊆ T6.MyClosure τ t := by intro x hx C hC; exact hx C ⟨hC.1, hst.trans hC.2⟩",
-      "message": "Closure must be monotone: every closed superset of `t` is also a closed superset of `s`."
+      "lean": "example : ∀ {α : Type*}, LeanCraftGame.Topology.MyTopology α → Set α → Set α := fun τ s => T6.MyInterior τ s\nexample : ∀ {α : Type*}, LeanCraftGame.Topology.MyTopology α → Set α → Set α := fun τ s => T6.MyClosure τ s",
+      "message": "Keep `MyInterior` and `MyClosure` as functions that return a set."
     }
   ],
   "hints": [
     {
-      "match": "closed means",
-      "hint": "Use `τ.IsOpen sᶜ`."
+      "match": "is closed in",
+      "steps": [
+        "Closed is defined from open. Which set has to be open?"
+      ],
+      "hint": "`τ.IsOpen sᶜ`: it is the *complement* that must be open, not `s` itself."
     },
     {
-      "match": "interior contains",
-      "hint": "Use `⋃₀ {U | τ.IsOpen U ∧ U ⊆ s}`."
+      "match": "closed in every topology",
+      "steps": [
+        "`∅ᶜ = univ`. Is `univ` open in every topology? (It is one of the axioms.)"
+      ],
+      "hint": "With `τ.IsOpen sᶜ`, closedness of `∅` is openness of `univ`, which is an axiom."
     },
     {
-      "match": "closure contains",
-      "hint": "Use `⋂₀ {C | MyClosed τ C ∧ s ⊆ C}`, not the interior formula."
+      "match": "interior of",
+      "steps": [
+        "The interior is the *biggest* open set inside `s`. Do you take a union or an intersection of the open sets inside `s`?"
+      ],
+      "hint": "`⋃₀ {U | τ.IsOpen U ∧ U ⊆ s}`: a union of open sets is open, and this one contains every open subset of `s`."
     },
     {
-      "match": "dense means",
-      "hint": "Dense means `MyClosure τ s = Set.univ`."
+      "match": "closure of",
+      "steps": [
+        "The closure is the *smallest* closed set around `s`: which closed sets do you intersect?",
+        "Only closed sets that contain `s` count. Where does that show in your family?"
+      ],
+      "hint": "`⋂₀ {C | MyClosed τ C ∧ s ⊆ C}`. Without `s ⊆ C` you intersect all closed sets, and without `MyClosed τ C` you are not in a closed set."
+    },
+    {
+      "match": "dense",
+      "steps": [
+        "What does it mean that the closure is everything? Write it as an equation."
+      ],
+      "hint": "`MyClosure τ s = Set.univ`."
     },
     {
       "match": "clopen",
-      "hint": "Conjoin `τ.IsOpen s` and `MyClosed τ s`."
+      "steps": [
+        "Both conditions have to hold. Which connective means \"both\"?"
+      ],
+      "hint": "`τ.IsOpen s ∧ MyClosed τ s`: with `∨` every open set (and every closed set) would be clopen."
     }
   ]
 }

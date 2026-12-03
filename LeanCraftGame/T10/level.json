@@ -1,65 +1,112 @@
 {
   "world": "Topology World",
   "title": "Subspace topology",
-  "skill": "construct",
-  "public": "all",
-  "hintsAfter": 1,
+  "skill": "writing",
+  "hintsAfter": 2,
+  "predict": [
+    {
+      "test": "{1} is open in the subspace {1,2} (but not in the whole space)",
+      "statement": "SubspaceOpen threePoints {1, 2} {1}"
+    },
+    {
+      "test": "{1} is open in the subspace {0,1}",
+      "statement": "SubspaceOpen threePoints {0, 1} {1}"
+    },
+    {
+      "test": "{0,1} is open in the subspace {1,2} (it is not even a subset)",
+      "statement": "SubspaceOpen threePoints {1, 2} {0, 1}"
+    },
+    {
+      "test": "{1,2} is open in the subspace {1,2}",
+      "statement": "SubspaceOpen threePoints {1, 2} {1, 2}"
+    }
+  ],
   "exercises": [
     {
-      "title": "Construct the induced topology",
+      "title": "Define relative openness",
       "type": "construct",
-      "objective": "Use the inclusion from a subtype into the ambient space.",
+      "objective": "s is open in A when it is a trace A ∩ U of an open set U; not when it is merely open or contained in an open set.",
       "success": [
-        "subspace topology is induced"
+        "{1} is open in the subspace {1,2} (but not in the whole space)",
+        "{1,2} is open in the subspace {1,2}",
+        "{0} is open in the subspace {0,1}",
+        "{1} is open in the subspace {0,1}",
+        "{0,1} is open in the subspace {1,2} (it is not even a subset)"
       ]
     },
     {
-      "title": "Characterise subspace opens",
+      "title": "The induced topology",
       "type": "construct",
-      "objective": "Express every relative open as an ambient open preimage.",
+      "objective": "The subspace topology on the subtype is induced by Subtype.val.",
       "success": [
-        "subspace opens are ambient open preimages"
+        "the subspace topology is the topology induced by the inclusion"
       ]
     },
     {
-      "title": "Exhibit open but not closed",
-      "type": "classify",
-      "objective": "Use singleton true and its non-open Boolean complement in Sierpiński space.",
+      "title": "Open in A but not in X",
+      "type": "refute",
+      "objective": "Find a subspace and a set that is open in it but not in the whole space.",
       "success": [
-        "open not closed example is singleton true"
+        "openInA is a subset of subsetA",
+        "openInA is open in the subspace subsetA",
+        "openInA is open in the whole space"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example {α : Type*} (τ : TopologicalSpace α) (A : Set α) (s : Set A) (h : T10.SubspaceOpen τ A s) : ∃ U : Set α, @IsOpen α τ U ∧ s = (fun x : A => x.1) ⁻¹' U := h",
-      "message": "A predicate for relative opens must return an ambient open preimage, not merely say the direct image is open."
-    },
-    {
       "lean": "example {α : Type*} (τ : TopologicalSpace α) (A : Set α) : @Continuous A α (T10.subspaceTopology τ A) τ (fun x : A => x.1) := continuous_induced_dom",
-      "message": "The subtype inclusion must be continuous for the topology you constructed."
-    },
-    {
-      "lean": "example : LeanCraftGame.Topology.sierpinski.IsOpen T10.openNotClosedSet := by simpa [T10.openNotClosedSet, LeanCraftGame.Topology.sierpinski, LeanCraftGame.Topology.particularPoint]",
-      "message": "`openNotClosedSet` must actually be open in Sierpiński space."
-    },
-    {
-      "lean": "example : ¬ LeanCraftGame.Topology.sierpinski.IsOpen T10.openNotClosedSetᶜ := by\n  have ht : T10.openNotClosedSet = {true} := by ext b; simp [T10.openNotClosedSet]\n  rw [ht]\n  have hc : ({true} : Set Bool)ᶜ = {false} := by ext b; cases b <;> simp\n  rw [hc]\n  simp [LeanCraftGame.Topology.sierpinski, LeanCraftGame.Topology.particularPoint]",
-      "message": "The example's complement must not be open; singleton true is open but not closed."
+      "message": "The inclusion `Subtype.val : ↥A → α` must be continuous for the topology you construct."
     }
   ],
   "hints": [
     {
+      "match": "not even a subset",
+      "hint": "A set that is open in `A` is a subset of `A`: `s = A ∩ U` forces `s ⊆ A`. Comparing only `A ∩ s` with `A ∩ U` is not enough."
+    },
+    {
+      "match": "is open in the subspace {1,2} (but",
+      "steps": [
+        "In the subspace `{1,2}`, which open set `U` of `Fin 3` has trace `{1,2} ∩ U = {1}`?"
+      ],
+      "hint": "`∃ U, τ.IsOpen U ∧ s = A ∩ U`. Here `U = {0,1}` is open (it contains `0`) and `{1,2} ∩ {0,1} = {1}`. Asking `τ.IsOpen s` would reject it."
+    },
+    {
+      "match": "open in the subspace {1,2}",
+      "hint": "Take `U = univ`: `{1,2} ∩ univ = {1,2}`. Every `A` is open in itself."
+    },
+    {
+      "match": "{0} is open in the subspace",
+      "hint": "`{0}` is open in `Fin 3`, and `{0,1} ∩ {0} = {0}`."
+    },
+    {
+      "match": "{1} is open in the subspace {0,1}",
+      "steps": [
+        "Every nonempty open set of `Fin 3` contains `0`. Which points does `{0,1} ∩ U` then contain?"
+      ],
+      "hint": "If `U` is open and `1 ∈ U`, then `0 ∈ U`, so `{0,1} ∩ U` contains `0`: it is never `{1}`. You need `s = A ∩ U`, not just `s ⊆ U`."
+    },
+    {
       "match": "induced",
-      "hint": "Use `TopologicalSpace.induced (fun x : A => x.1) τ`."
+      "hint": "`TopologicalSpace.induced (fun x : A => x.1) τ`, or `pullbackTopology Subtype.val τ` with the helper above."
     },
     {
-      "match": "ambient open preimages",
-      "hint": "Return `∃ U : Set α, @IsOpen α τ U ∧ s = (fun x : A => x.1) ⁻¹' U`."
+      "match": "subset of subsetA",
+      "hint": "Choose `openInA` among the subsets of `subsetA`."
     },
     {
-      "match": "singleton true",
-      "hint": "Both concrete sets should be `{true}`."
+      "match": "open in the subspace subsetA",
+      "steps": [
+        "`s = A ∩ U` for an open `U`: if `s = A`, take `U = univ`."
+      ],
+      "hint": "The simplest answer is `subsetA = {1}` and `openInA = {1}`: `A` is always open in itself."
+    },
+    {
+      "match": "whole space",
+      "steps": [
+        "Which sets are open in `threePoints`? What must every nonempty open set contain?"
+      ],
+      "hint": "Nonempty open sets of `threePoints` contain `0`. So choose a nonempty `openInA` without `0` (hence `0 ∉ subsetA`)."
     }
   ]
 }

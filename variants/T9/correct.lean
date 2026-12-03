@@ -8,8 +8,10 @@ structure MyHomeomorph {α β : Type*} (τs : MyTopology α) (τt : MyTopology �
   continuous_toFun : MyContinuous τs τt toFun
   continuous_invFun : MyContinuous τt τs invFun
 
-def sourceTopology : MyTopology Bool := discrete Bool
+def badSource : MyTopology Bool := discrete Bool
 
-def targetTopology : MyTopology Bool := indiscrete Bool
+def badTarget : MyTopology Bool := indiscrete Bool
 
-def bijection : Bool → Bool := id
+def badMap : Bool → Bool := id
+
+def badInv : Bool → Bool := id

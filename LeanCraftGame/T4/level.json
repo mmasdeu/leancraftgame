@@ -1,58 +1,50 @@
 {
   "world": "Topology World",
   "title": "The definition of a topology",
-  "skill": "construct",
+  "skill": "writing",
+  "hintsAfter": 1,
   "public": [
-    "discrete topology is accepted",
+    "the discrete topology on ℕ is accepted",
     "candidate with only the empty set is rejected"
   ],
-  "hintsAfter": 1,
+  "predict": [
+    {
+      "test": "{∅, univ} on Bool is accepted",
+      "statement": "the family {∅, univ} is a topology on Bool"
+    },
+    {
+      "test": "{∅, {true}, univ} on Bool is accepted",
+      "statement": "the family {∅, {true}, univ} is a topology on Bool"
+    },
+    {
+      "test": "{{true}, {false}} on Bool is rejected",
+      "statement": "the family {{true}, {false}} is a topology on Bool"
+    },
+    {
+      "test": "candidate with only the empty set is rejected",
+      "statement": "the family {∅} is a topology on Bool"
+    }
+  ],
   "exercises": [
     {
       "title": "Complete the topology structure",
       "type": "construct",
-      "objective": "State universal, arbitrary-union, and binary-intersection axioms.",
+      "objective": "State the axioms for the whole space, for arbitrary unions and for binary intersections; the empty set needs no axiom of its own.",
       "success": [
-        "discrete topology is accepted"
+        "the discrete topology on ℕ is accepted",
+        "{∅, univ} on Bool is accepted",
+        "{∅, {true}, univ} on Bool is accepted"
       ]
     },
     {
-      "title": "Derive the empty set",
-      "type": "connect",
-      "objective": "Use the empty subfamily instead of assuming a redundant axiom.",
-      "success": [
-        "discrete topology is accepted"
-      ]
-    },
-    {
-      "title": "Diagnose bad candidates",
+      "title": "Reject non-topologies",
       "type": "referee",
-      "objective": "Identify concrete topologies and axiom violations.",
+      "objective": "The axioms must rule out families without the whole space, and families whose intersection of two open sets (here `∅`) is missing.",
       "success": [
+        "{{true}, {false}} on Bool is rejected",
         "candidate with only the empty set is rejected",
         "the empty family of opens is rejected"
       ]
-    }
-  ],
-  "hints": [
-    {
-      "match": "universal set",
-      "hint": "The first field is `IsOpen Set.univ`."
-    },
-    {
-      "match": "empty set follows",
-      "steps": [
-        "Which subfamily has union `∅`?"
-      ],
-      "hint": "Use `(∀ s ∈ C, IsOpen s) → IsOpen (⋃₀ C)`; when `C = ∅`, this derives openness of `∅`."
-    },
-    {
-      "match": "arbitrary unions",
-      "hint": "The second field is `(C : Set (Set α)) → (∀ s ∈ C, IsOpen s) → IsOpen (⋃₀ C)`."
-    },
-    {
-      "match": "binary intersections",
-      "hint": "The third field is `∀ s t, IsOpen s → IsOpen t → IsOpen (s ∩ t)`."
     }
   ],
   "checks": [
@@ -62,15 +54,32 @@
     },
     {
       "lean": "example {α : Type*} (τ : T4.MyTopology α) (C : Set (Set α)) (h : ∀ s ∈ C, τ.IsOpen s) : τ.IsOpen (⋃₀ C) := τ.isOpen_sUnion C h",
-      "message": "`isOpen_sUnion` must accept every family of open sets."
+      "message": "`isOpen_sUnion` must accept every family of open sets, not just two of them."
     },
     {
       "lean": "example {α : Type*} (τ : T4.MyTopology α) (s t : Set α) (hs : τ.IsOpen s) (ht : τ.IsOpen t) : τ.IsOpen (s ∩ t) := τ.isOpen_inter s t hs ht",
-      "message": "`isOpen_inter` must conclude openness of the intersection, not the union."
+      "message": "`isOpen_inter` must conclude openness of the intersection of two open sets, not the union."
     },
     {
       "lean": "example {α : Type*} (τ : T4.MyTopology α) : τ.IsOpen ∅ := by simpa using τ.isOpen_sUnion ∅ (by simp)",
-      "message": "Openness of the empty set should follow from the empty union."
+      "message": "Openness of the empty set should follow from the empty union: the second axiom, applied to the empty family."
+    }
+  ],
+  "hints": [
+    {
+      "match": "is accepted",
+      "hint": "Your axioms are too strong: a real topology is rejected. Check that the union axiom has the hypothesis `∀ s ∈ C, IsOpen s`, and that the intersection axiom is about two sets."
+    },
+    {
+      "match": "empty set",
+      "hint": "Your axioms must demand that `Set.univ` is open. The family `{∅}` is closed under unions and intersections, but `univ` is missing."
+    },
+    {
+      "match": "is rejected",
+      "steps": [
+        "Which axiom does this family break? Look at the whole space first."
+      ],
+      "hint": "The first field is `IsOpen Set.univ`. The second is `∀ C, (∀ s ∈ C, IsOpen s) → IsOpen (⋃₀ C)`, and the third `∀ s t, IsOpen s → IsOpen t → IsOpen (s ∩ t)`."
     }
   ]
 }
