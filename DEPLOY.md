@@ -136,8 +136,21 @@ players see the tests start one after another. Raise it when B has the cores.
 
 ## Updating
 
-1. `git pull` here, `deploy/sync.sh lcg@B`, `python3 deploy/build_static.py`, upload `dist/hosted/`
-   (keep `api/config.php`: upload everything except that file).
+`deploy/deploy.sh` does every step, for any pair of ssh hosts (it asks before each step; `--yes` does
+not, `--dry-run` only prints the commands):
+
+```
+git pull
+deploy/deploy.sh SERVER_A SERVER_B                       # defaults: ~/www/leancraft on A, ~/leancraftgame on B
+deploy/deploy.sh math antz4 --a-dir www-source/static/leancraft \
+    --after-a 'cd www-source && zola build' --url https://example.org/leancraft
+```
+
+The steps: (1) B: rsync the game files and `lake build` (`deploy/sync.sh`); (2) B: `leancraft-run warm`,
+which refreshes the local-disk copy of the compiled files; (3) here: `deploy/build_static.py`; (4) A: rsync
+`dist/hosted/` (never touching `api/config.php`); (5) A: the `--after-a` command, for a generated site;
+(6) a check that `api/levels.json` answers. `--skip-b` and `--skip-a` do one side only. By hand, the same is:
+`deploy/sync.sh lcg@B`, `python3 deploy/build_static.py`, upload `dist/hosted/` except `api/config.php`.
 
 ## Checking the setup
 
