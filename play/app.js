@@ -20,9 +20,15 @@ const REPO = "mmasdeu/leancraftgame";          // where "Report a problem" opens
 /* A small Markdown subset for the level text: headings, bullet and numbered lists, quotes,
    fenced code, `code`, **bold**, *italic*. */
 function inline(s) {
-  return s.split("`").map((part, i) => i % 2
-    ? `<code>${esc(part)}</code>`
-    : esc(part).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(\S.*?)\*/g, "<i>$1</i>")).join("");
+  // Code spans are set aside first, so that **bold** and *italic* can wrap them: **an `if` here**.
+  const codes = [];
+  const text = s.split("`").map((part, i) => {
+    if (!(i % 2)) return esc(part);
+    codes.push(`<code>${esc(part)}</code>`);
+    return `\u0000${codes.length - 1}\u0000`;
+  }).join("");
+  return text.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(\S.*?)\*/g, "<i>$1</i>")
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => codes[i]);
 }
 function markdown(text) {
   const out = [];
