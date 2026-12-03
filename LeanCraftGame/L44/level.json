@@ -10,16 +10,16 @@
       "message": "`Rectangle` needs two natural-number fields, `width` and `height`, in this order."
     },
     {
-      "lean": "example : ℕ → ℕ → L44.Card := L44.Card.mk",
-      "message": "`Card` needs two natural-number fields, `rank` and `suit`, in this order."
+      "lean": "example : ℕ → ℕ → L44.Fraction := L44.Fraction.mk",
+      "message": "`Fraction` needs two natural-number fields, `num` and `den`, in this order."
     },
     {
       "lean": "example : L44.Point := L44.origin\nexample : L44.Point := L44.p34",
       "message": "Keep `origin` and `p34` as values of type `Point`."
     },
     {
-      "lean": "example : L44.Rectangle := L44.wide\nexample : L44.Card := L44.queenOfHearts",
-      "message": "Keep `wide : Rectangle` and `queenOfHearts : Card`."
+      "lean": "example : L44.Rectangle := L44.wide\nexample : L44.Fraction := L44.threeQuarters",
+      "message": "Keep `wide : Rectangle` and `threeQuarters : Fraction`."
     },
     {
       "lean": "example : L44.Rectangle → ℕ := L44.perimeter\nexample : L44.Point → L44.Point := L44.swapPoint",
@@ -36,12 +36,12 @@
       "hint": "Declare `height : ℕ` on the line after `width : ℕ`."
     },
     {
-      "match": "first field of a Card",
-      "hint": "Declare `rank : ℕ` first and `suit : ℕ` second, one per line."
+      "match": "first field of a Fraction",
+      "hint": "Declare `num : ℕ` first and `den : ℕ` second, one per line."
     },
     {
-      "match": "second field of a Card",
-      "hint": "Declare `suit : ℕ` on the line after `rank : ℕ`."
+      "match": "second field of a Fraction",
+      "hint": "Declare `den : ℕ` on the line after `num : ℕ`."
     },
     {
       "match": "origin",
@@ -59,11 +59,11 @@
       "hint": "Width 7 and height 2: `⟨7, 2⟩`, or `{ width := 7, height := 2 }`, which cannot mix them up."
     },
     {
-      "match": "queenOfHearts",
+      "match": "threeQuarters",
       "steps": [
-        "Which field comes first in your `Card`: the rank or the suit?"
+        "Which field comes first in your `Fraction`: the numerator or the denominator?"
       ],
-      "hint": "Rank 12, suit 2: `⟨12, 2⟩`, or `{ rank := 12, suit := 2 }`."
+      "hint": "Numerator 3, denominator 4: `⟨3, 4⟩`, or `{ num := 3, den := 4 }`."
     },
     {
       "match": "perimeter",

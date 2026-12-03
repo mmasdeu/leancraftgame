@@ -12,8 +12,8 @@
       "statement": "StrictlyIncreasing (fun n => (n : ℤ) / 2)"
     },
     {
-      "test": "NonDecreasing (0, 1, 2, 0, 0, …) is false (up at first, then it falls back)",
-      "statement": "NonDecreasing (fun n => if n < 3 then (n : ℤ) else 0)"
+      "test": "NonDecreasing (n / 2) is true (0, 0, 1, 1, 2, …)",
+      "statement": "NonDecreasing (fun n => (n : ℤ) / 2)"
     }
   ],
   "checks": [

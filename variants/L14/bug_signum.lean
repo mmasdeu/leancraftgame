@@ -1,4 +1,4 @@
-def absDiff (a b : ℕ) : ℕ := if a ≤ b then b - a else a - b
+def subMod (n a b : ℕ) : ℕ := (((a : ℤ) - b) % n).toNat
 
 def signum (x : ℤ) : ℤ := if x < 0 then -1 else 1
 

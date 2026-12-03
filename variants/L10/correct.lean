@@ -1,4 +1,4 @@
-def LeapYear (y : Nat) : Prop := (y % 4 = 0 ∧ y % 100 ≠ 0) ∨ y % 400 = 0
+def Between (a b c : Nat) : Prop := (a ≤ b ∧ b ≤ c) ∨ (c ≤ b ∧ b ≤ a)
 
 def IsTriangle (a b c : Nat) : Prop := a < b + c ∧ b < a + c ∧ c < a + b
 

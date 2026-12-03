@@ -4,29 +4,29 @@ import LeanCraftGame.L9.Player
 
 open L9
 
-#no_sorry FreeTicket
-#no_sorry PaysFull
+#no_sorry Outside
+#no_sorry Inside
 #no_sorry NotTiny
 #level_start "Or and not"
 
-#expect_true "FreeTicket 3 is true" unfolding FreeTicket :
-  FreeTicket 3
-#expect_true "FreeTicket 70 is true" unfolding FreeTicket :
-  FreeTicket 70
-#expect_true "FreeTicket 65 is true" unfolding FreeTicket :
-  FreeTicket 65
-#expect_false "FreeTicket 30 is false" unfolding FreeTicket :
-  FreeTicket 30
-#expect_false "FreeTicket 5 is false" unfolding FreeTicket :
-  FreeTicket 5
-#expect_true "PaysFull 30 is true" unfolding PaysFull FreeTicket :
-  PaysFull 30
-#expect_true "PaysFull 5 is true" unfolding PaysFull FreeTicket :
-  PaysFull 5
-#expect_false "PaysFull 3 is false" unfolding PaysFull FreeTicket :
-  PaysFull 3
-#expect_false "PaysFull 65 is false" unfolding PaysFull FreeTicket :
-  PaysFull 65
+#expect_true "Outside 10 20 5 is true" unfolding Outside :
+  Outside 10 20 5
+#expect_true "Outside 10 20 30 is true" unfolding Outside :
+  Outside 10 20 30
+#expect_false "Outside 10 20 15 is false" unfolding Outside :
+  Outside 10 20 15
+#expect_false "Outside 10 20 10 is false (the ends are not outside)" unfolding Outside :
+  Outside 10 20 10
+#expect_false "Outside 10 20 20 is false (the ends are not outside)" unfolding Outside :
+  Outside 10 20 20
+#expect_true "Inside 10 20 15 is true" unfolding Inside Outside :
+  Inside 10 20 15
+#expect_true "Inside 10 20 10 is true" unfolding Inside Outside :
+  Inside 10 20 10
+#expect_false "Inside 10 20 5 is false" unfolding Inside Outside :
+  Inside 10 20 5
+#expect_false "Inside 10 20 30 is false" unfolding Inside Outside :
+  Inside 10 20 30
 #expect_true "NotTiny 5 is true" unfolding NotTiny :
   NotTiny 5
 #expect_true "NotTiny 2 is true" unfolding NotTiny :

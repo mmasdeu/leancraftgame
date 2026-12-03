@@ -1,7 +1,7 @@
-def IsTeen (n : Nat) : Prop := 13 ≤ n ∨ n ≤ 19
-def IsWeekend (d : Nat) : Prop := d = 6 ∧ d = 7
+def IsTwoDigit (n : Nat) : Prop := 10 ≤ n ∨ n ≤ 99
+def IsBit (n : Nat) : Prop := n = 0 ∧ n = 1
 def BothOdd (a b : Nat) : Prop := ¬ a % 2 = 0 ∧ b % 2 = 0
-def teen : Nat := 5
-def weekendDay : Nat := 7
+def notTwoDigit : Nat := 5
+def bit : Nat := 1
 def oddA : Nat := 1
 def oddB : Nat := 3

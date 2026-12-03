@@ -9,8 +9,8 @@
       "message": "Keep `ma`, `mb` and `mc` as three natural numbers (`Nat`)."
     },
     {
-      "lean": "example : Nat := L6.year",
-      "message": "Keep `year : Nat`."
+      "lean": "example : Nat := L6.lo\nexample : Nat := L6.hi",
+      "message": "Keep `lo` and `hi` as natural numbers (`Nat`)."
     }
   ],
   "hints": [
@@ -23,12 +23,12 @@
       "hint": "`middle 2 3 1` is 1, but the median of 2, 3 and 1 is 2. So `ma = 2`, `mb = 3`, `mc = 1` works."
     },
     {
-      "match": "daysInYear",
+      "match": "countBetween",
       "steps": [
-        "The specification has *two* exceptions. Does the code handle both?",
-        "The code handles \"except the centuries\". What about \"except every fourth century\"?"
+        "The code works whenever `lo ≤ hi`. What does the specification say when there is no number at all in the interval?",
+        "Try `lo` larger than `hi`. What is `hi - lo` in `Nat` then?"
       ],
-      "hint": "2000 is divisible by 400, so it had 366 days, but `daysInYear 2000` is 365, not 366."
+      "hint": "`countBetween 5 3` is `3 - 5 + 1 = 0 + 1 = 1`, but no number is both at least 5 and at most 3. So `lo = 5`, `hi = 3` works."
     }
   ]
 }

@@ -6,16 +6,16 @@
   "hintsAfter": 1,
   "checks": [
     {
-      "lean": "example : Nat → Nat := L2.double",
-      "message": "Keep `double : Nat → Nat`."
-    },
-    {
       "lean": "example : Nat → Nat := L2.squared",
       "message": "Keep `squared : Nat → Nat`."
     },
     {
-      "lean": "example : Nat → Nat := L2.addTen",
-      "message": "Keep `addTen : Nat → Nat`."
+      "lean": "example : Nat → Nat := L2.half",
+      "message": "Keep `half : Nat → Nat`."
+    },
+    {
+      "lean": "example : Nat → Nat := L2.lastDigit",
+      "message": "Keep `lastDigit : Nat → Nat`."
     },
     {
       "lean": "example : Nat → Nat := L2.minusOne",
@@ -24,16 +24,20 @@
   ],
   "hints": [
     {
-      "match": "double 7",
-      "hint": "`double n` should be twice `n`: `2 * n` or `n + n`."
-    },
-    {
       "match": "squared",
       "hint": "The square of `n` is `n` times `n`: write `n * n`."
     },
     {
-      "match": "addTen",
-      "hint": "Ten more than `n` is `n + 10`."
+      "match": "half 7",
+      "hint": "Division on natural numbers drops the remainder, so `7 / 2` is already 3: write `n / 2`."
+    },
+    {
+      "match": "half",
+      "hint": "Half of `n` is `n / 2`."
+    },
+    {
+      "match": "lastDigit",
+      "hint": "The last digit is the remainder when dividing by 10: `n % 10`."
     },
     {
       "match": "minusOne 0",

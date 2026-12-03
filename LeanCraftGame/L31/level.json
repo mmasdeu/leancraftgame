@@ -78,7 +78,7 @@
     },
     {
       "match": "IsGcd 6 0 6",
-      "hint": "Both clauses should hold for `d = 5`: 5 divides 0 and 5, and every common divisor of 0 and 5 divides 5."
+      "hint": "Both clauses should hold for `d = 6`: 6 divides 6 and 0, and every common divisor of 6 and 0 divides 6."
     },
     {
       "match": "IsGcd",

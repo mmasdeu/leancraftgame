@@ -1,14 +1,13 @@
 /-
-# Challenge: calendars and triangles
+# Challenge: combining conditions
 
-Three definitions from everyday life, each with a trap or two. Combine what
+Three definitions, each with a trap or two. Combine what
 you know: `∧`, `∨`, `¬`, `=`, `≠`, `<`, `≤`, `%`, and parentheses wherever
 you are unsure (remember: `∧` binds tighter than `∨`).
 
-* **Leap years** (Gregorian calendar): a year is a leap year if it is
-  divisible by 4, *except* that years divisible by 100 are not, *except*
-  that years divisible by 400 are. So 2024 and 2000 are leap years; 1900
-  and 2023 are not.
+* **Between**: `Between a b c` says that `b` lies between `a` and `c`, ends
+  included, whichever of `a` and `c` is the larger. So `Between 1 2 3` is true
+  and `Between 1 5 3` is false. Think: how many orders are there?
 * **Triangles**: three lengths `a b c` (natural numbers) are the sides of a
   triangle when each side is **strictly** shorter than the other two put
   together. A "flat triangle" with sides 1, 2, 3 does not count. Do not use
@@ -20,8 +19,8 @@ The tests are hidden: think about the edge cases before you run.
 -/
 namespace L10
 
--- the Gregorian rule                (LeapYear 2024 is true, LeapYear 1900 is false)
-def LeapYear (y : Nat) : Prop := sorry
+-- b lies between a and c, in either order      (Between 1 2 3 is true, Between 1 5 3 is false)
+def Between (a b c : Nat) : Prop := sorry
 
 -- a, b, c are the sides of a (non-flat) triangle      (IsTriangle 3 4 5 is true)
 def IsTriangle (a b c : Nat) : Prop := sorry

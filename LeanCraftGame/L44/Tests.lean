@@ -7,7 +7,7 @@ open L44
 #no_sorry origin
 #no_sorry p34
 #no_sorry wide
-#no_sorry queenOfHearts
+#no_sorry threeQuarters
 #no_sorry perimeter
 #no_sorry swapPoint
 #level_start "Declaring a structure"
@@ -20,10 +20,10 @@ open L44
   (Rectangle.mk 7 2).width = 7
 #expect_true "the second field of a Rectangle is its height" :
   (Rectangle.mk 7 2).height = 2
-#expect_true "the first field of a Card is its rank" :
-  (Card.mk 12 2).rank = 12
-#expect_true "the second field of a Card is its suit" :
-  (Card.mk 12 2).suit = 2
+#expect_true "the first field of a Fraction is its numerator" :
+  (Fraction.mk 3 4).num = 3
+#expect_true "the second field of a Fraction is its denominator" :
+  (Fraction.mk 3 4).den = 4
 -- the values
 #expect_true "origin has x = 0" :
   origin.x = 0
@@ -37,10 +37,10 @@ open L44
   wide.width = 7
 #expect_true "wide has height 2" :
   wide.height = 2
-#expect_true "queenOfHearts has rank 12" :
-  queenOfHearts.rank = 12
-#expect_true "queenOfHearts has suit 2" :
-  queenOfHearts.suit = 2
+#expect_true "threeQuarters has numerator 3" :
+  threeQuarters.num = 3
+#expect_true "threeQuarters has denominator 4" :
+  threeQuarters.den = 4
 -- the functions
 #expect_true "perimeter of a 7 by 2 rectangle is 18" :
   perimeter ⟨7, 2⟩ = 18

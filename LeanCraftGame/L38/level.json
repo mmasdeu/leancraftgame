@@ -5,8 +5,8 @@
   "public": "all",
   "checks": [
     {
-      "lean": "example : ℕ := L38.tn\nexample : ℕ := L38.dn\nexample : ℕ := L38.pn\nexample : ℕ := L38.en",
-      "message": "Keep `tn`, `dn`, `pn` and `en` as natural numbers (`ℕ`). Small numbers make the referee's job easy."
+      "lean": "example : ℕ := L38.tn\nexample : ℕ := L38.dn\nexample : ℕ := L38.mn\nexample : ℕ := L38.en",
+      "message": "Keep `tn`, `dn`, `mn` and `en` as natural numbers (`ℕ`). Small numbers make the referee's job easy."
     }
   ],
   "hints": [
@@ -17,13 +17,13 @@
     },
     {
       "match": "numDivisors",
-      "steps": ["`Finset.Ico 1 n` leaves out its right end. Which divisor of `n` is always missing?"],
-      "hint": "`n` divides itself but is not in `Finset.Ico 1 n`. Take `dn := 6`: the colleague counts 1, 2, 3 (three), the right answer is four. (`dn := 0` does not work: both counts are 0.)"
+      "steps": ["The colleague's candidates are `0, 1, …, n`. Which of them could divide `n` although they should not be counted? What does `0 ∣ 0` say?"],
+      "hint": "`0 ∣ 0` is true, so for `n = 0` the colleague counts the candidate `0` and gets 1, while `0` has no positive divisor. Take `dn := 0`. (For `n > 0` nothing goes wrong: `0` does not divide `n`.)"
     },
     {
-      "match": "primesUpTo",
-      "steps": ["\"At most `n`\" includes `n`. Does `Finset.range n` include `n`? For which `n` does this matter?"],
-      "hint": "It matters when `n` itself is prime. Take `pn := 2`: `Finset.range 2` is `{0, 1}`: no prime, but 2 is prime."
+      "match": "meanBelow",
+      "steps": ["Where does the division take place, in `ℕ` or in `ℚ`? Try `mn := 2`: the numbers are 0 and 1, and their mean is `1/2`."],
+      "hint": "The colleague divides in `ℕ` (rounding down) and casts afterwards. Take `mn := 2`: `1 / 2 = 0` in `ℕ`, but the mean is `1/2`."
     },
     {
       "match": "evenSquares",

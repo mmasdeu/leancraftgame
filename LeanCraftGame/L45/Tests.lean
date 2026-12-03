@@ -6,7 +6,7 @@ open L45
 
 #no_sorry Point.add
 #no_sorry Point.dist2
-#no_sorry Rectangle.area
+#no_sorry Point.midpoint
 #no_sorry Rectangle.grow
 #no_sorry Rectangle.topRight
 #level_start "Functions on structures"
@@ -35,13 +35,15 @@ open L45
   Point.dist2 ⟨2, 2⟩ ⟨2, 2⟩ = 0
 #expect_true "dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50" :
   Point.dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50
--- Rectangle.area
-#expect_true "area of a 7 by 2 rectangle is 14" :
-  Rectangle.area ⟨7, 2⟩ = 14
-#expect_true "area of a 3 by 0 rectangle is 0" :
-  Rectangle.area ⟨3, 0⟩ = 0
-#expect_true "area of a 4 by 4 rectangle is 16" :
-  Rectangle.area ⟨4, 4⟩ = 16
+-- Point.midpoint
+#expect_true "midpoint ⟨0, 0⟩ ⟨3, 5⟩ is ⟨1, 2⟩" :
+  (Point.midpoint ⟨0, 0⟩ ⟨3, 5⟩).x = 1 ∧ (Point.midpoint ⟨0, 0⟩ ⟨3, 5⟩).y = 2
+#expect_true "midpoint ⟨2, 8⟩ ⟨6, 4⟩ is ⟨4, 6⟩" :
+  (Point.midpoint ⟨2, 8⟩ ⟨6, 4⟩).x = 4 ∧ (Point.midpoint ⟨2, 8⟩ ⟨6, 4⟩).y = 6
+#expect_true "midpoint ⟨1, 1⟩ ⟨1, 1⟩ is ⟨1, 1⟩" :
+  (Point.midpoint ⟨1, 1⟩ ⟨1, 1⟩).x = 1 ∧ (Point.midpoint ⟨1, 1⟩ ⟨1, 1⟩).y = 1
+#expect_true "midpoint ⟨3, 9⟩ ⟨5, 0⟩ is ⟨4, 4⟩" :
+  (Point.midpoint ⟨3, 9⟩ ⟨5, 0⟩).x = 4 ∧ (Point.midpoint ⟨3, 9⟩ ⟨5, 0⟩).y = 4
 -- Rectangle.grow
 #expect_true "grow ⟨7, 2⟩ 1 has width 9" :
   (Rectangle.grow ⟨7, 2⟩ 1).width = 9

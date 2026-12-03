@@ -2,59 +2,61 @@
 # Challenge: structures
 
 No new syntax here: put together everything from the three previous levels.
-You build a small calendar. To keep it simple, the Lean calendar has **12
-months of exactly 30 days** each, so the day of the month is between 1 and 30
-and the month between 1 and 12.
+You build a small machine that produces the **Fibonacci numbers** `0, 1, 1, 2,
+3, 5, 8, …` (each one is the sum of the two before it).
 
-A date is a structure `Date` with the fields `year`, `month` and `day`, in
-this order. A *moment* is a date together with a time of day; the time of day
-`Time` (declared for you) has an `hour` from 0 to 23 and a `minute` from 0 to
-59. A `Moment` *extends* `Date` with one more field called `time`.
+A `FibPair` stores two consecutive Fibonacci numbers: the current one, `cur`,
+and the next one, `nxt`. To go one step further, the new current number is the
+old next one, and the new next number is the sum of the two. Starting from the
+pair `⟨0, 1⟩`:
 
-Think about what the functions must do at the edges:
+```lean
+⟨0, 1⟩  →  ⟨1, 1⟩  →  ⟨1, 2⟩  →  ⟨2, 3⟩  →  ⟨3, 5⟩  →  …
+```
 
-* the day after the 30th of a month is the 1st of the next month;
-* after the 12th month comes the 1st month of the next year;
-* 23:59 plus one minute is 0:00 of the next day, and the date must follow;
-* a minute count may be huge: a whole day is 1440 minutes.
+Think about what the functions must do:
 
-Remember how a structure is built, in the order of its fields, and how `with`
-copies the fields you do not mention.
+* the *new* pair is built from the *old* one: both new fields are computed from
+  the old fields;
+* the fields come in the order they are declared, and the fields you leave out
+  take their default value;
+* a function may name some inputs before the colon and take the last one apart
+  by cases after it, as in
+  `def FibPair.iter (p : FibPair) : ℕ → FibPair | 0 => … | n + 1 => …`;
+* `Run` *extends* `FibPair`: the parent comes first in the constructor, and
+  `{ r with steps := … }` copies the fields you do not mention.
 
 ## Your task
 
-Declare `Date` (with defaults, see the comment) and `Moment`, then write the
+Declare `FibPair` (with defaults, see the comment) and `Run`, then write the
 functions. Each comment has an example.
 -/
 namespace L47
 
-structure Time where
-  hour : ℕ
-  minute : ℕ
-
--- fields `year`, `month`, `day`, in this order, natural numbers;
--- the month and the day have the default value 1
-structure Date where
+-- fields `cur` and `nxt`, in this order, natural numbers;
+-- the default of `cur` is 0 and the default of `nxt` is 1
+structure FibPair where
   -- your fields here
 
--- January the 1st of the given year     (use the defaults)
-def newYear (y : ℕ) : Date := sorry
+-- the Lucas numbers `2, 1, 3, 4, 7, 11, …` start from the pair ⟨2, 1⟩
+-- (change only what differs from the defaults)
+def lucas : FibPair := sorry
 
--- the following day      (nextDay ⟨2024, 3, 30⟩ is ⟨2024, 4, 1⟩, nextDay ⟨2024, 12, 30⟩ is ⟨2025, 1, 1⟩)
-def Date.nextDay (d : Date) : Date := sorry
+-- one step further      (advance ⟨0, 1⟩ is ⟨1, 1⟩, advance ⟨1, 2⟩ is ⟨2, 3⟩)
+def FibPair.advance (p : FibPair) : FibPair := sorry
 
--- the date `n` days later   (addDays ⟨2024, 3, 28⟩ 5 is ⟨2024, 4, 3⟩)
--- Use the cases `0` and `n + 1` and the function `nextDay`.
-def Date.addDays (d : Date) : ℕ → Date
+-- `n` steps further     (iter ⟨0, 1⟩ 10 is ⟨55, 89⟩)
+-- Use the cases `0` and `n + 1` and the function `advance`.
+def FibPair.iter (p : FibPair) : ℕ → FibPair
   | 0 => sorry
   | n + 1 => sorry
 
--- a date together with a time, in this order
-structure Moment extends Date where
+-- a pair together with the number of steps taken so far, in this order
+structure Run extends FibPair where
   -- your field here
 
--- the moment `k` minutes later; the date moves on when midnight is passed
---   (23:30 on 2024-3-14, plus 45 minutes, is 0:15 on 2024-3-15)
-def Moment.addMinutes (m : Moment) (k : ℕ) : Moment := sorry
+-- the run `k` steps later: the pair moves `k` steps and the count grows by `k`
+--   (advanceBy ⟨⟨0, 1⟩, 3⟩ 10 has cur 55 and steps 13)
+def Run.advanceBy (r : Run) (k : ℕ) : Run := sorry
 
 end L47

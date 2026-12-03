@@ -9,8 +9,12 @@ Quantifiers are read from left to right, and **the order matters**.
   This is much stronger. For `f n = n` the first is true and the second false.
 
 ```lean
-def EveryValueIsHit (f : Nat → Nat) : Prop := ∀ m, ∃ n, f n = m
+-- no term is the largest: every term is beaten by some term
+def NoLargest (u : Nat → Nat) : Prop := ∀ n, ∃ m, u n < u m
 ```
+
+Here `m` is chosen after `n`, so it may depend on it. (Swapping gives
+`∃ m, ∀ n, u n < u m`, which is false even for `u 0 < u 0`.)
 
 ## Your task
 

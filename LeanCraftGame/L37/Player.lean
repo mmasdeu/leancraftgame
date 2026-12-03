@@ -13,6 +13,7 @@ Things that have caught people before:
   *inside* the formula of a sum.
 * Where the formula of `∑ i ∈ s, …` stops: it reaches over `*`, but not over `+` or `-`.
 * A rational number built from natural numbers must be cast *before* dividing.
+* Negative numbers need `ℤ`: cast `i` to `ℤ`, and mind how `-` and `^` combine.
 
 ## Your task
 
@@ -28,9 +29,9 @@ def telescope (n : ℕ) : ℚ := sorry
 -- the sum of (i + 1) for i below n: 1 + 2 + … + n      (sumOfSucc 4 is 1+2+3+4 = 10)
 def sumOfSucc (n : ℕ) : ℕ := sorry
 
--- a + (a + 1) + … + b, both ends included; nothing to add when b < a
--- (rangeSum 3 5 is 12)
-def rangeSum (a b : ℕ) : ℕ := sorry
+-- the alternating sum 0 - 1 + 2 - 3 + … ± (n - 1), as an integer: the term
+-- for i is i when i is even and -i when i is odd     (altSum 4 is 0 - 1 + 2 - 3 = -2)
+def altSum (n : ℕ) : ℤ := sorry
 
 -- how much the sequence a moves in total over its first n steps, up or down:
 -- the sum of the distances between a i and a (i + 1), for i < n

@@ -4,20 +4,24 @@ import LeanCraftGame.L14.Player
 
 open L14
 
-#no_sorry absDiff
+#no_sorry subMod
 #no_sorry signum
 #no_sorry ratio
 #no_sorry percent
 #level_start "Challenge: truncated arithmetic"
 
-#expect_true "absDiff 5 3 = 2" unfolding absDiff :
-  absDiff 5 3 = 2
-#expect_true "absDiff 3 5 = 2 (the smaller number comes first)" unfolding absDiff :
-  absDiff 3 5 = 2
-#expect_true "absDiff 4 4 = 0" unfolding absDiff :
-  absDiff 4 4 = 0
-#expect_true "absDiff 0 7 = 7" unfolding absDiff :
-  absDiff 0 7 = 7
+#expect_true "subMod 7 5 2 = 3" unfolding subMod :
+  subMod 7 5 2 = 3
+#expect_true "subMod 7 2 5 = 4 (2 - 5 is -3, and -3 + 7 = 4)" unfolding subMod :
+  subMod 7 2 5 = 4
+#expect_true "subMod 7 3 3 = 0" unfolding subMod :
+  subMod 7 3 3 = 0
+#expect_true "subMod 10 0 7 = 3" unfolding subMod :
+  subMod 10 0 7 = 3
+#expect_true "subMod 7 2 12 = 4 (b larger than n)" unfolding subMod :
+  subMod 7 2 12 = 4
+#expect_true "subMod 12 3 20 = 7 (b larger than n)" unfolding subMod :
+  subMod 12 3 20 = 7
 #expect_true "signum 4 = 1" unfolding signum :
   signum 4 = 1
 #expect_true "signum (-7) = -1" unfolding signum :

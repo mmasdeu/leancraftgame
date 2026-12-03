@@ -1,4 +1,4 @@
-def absDiff (a b : ℕ) : ℕ := (a - b) + (b - a)
+def subMod (n a b : ℕ) : ℕ := (a + n - b % n) % n
 
 def signum (x : ℤ) : ℤ := if 0 < x then 1 else if x < 0 then -1 else 0
 

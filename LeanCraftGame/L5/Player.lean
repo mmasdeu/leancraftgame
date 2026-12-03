@@ -7,7 +7,7 @@ but you must decide the base cases yourself, and the tests are hidden.
 * **Several inputs.** A function may match on two inputs at once:
 
 ```lean
-def both : Nat → Nat → Nat
+def both : Nat → Nat → Nat       -- both 0 k is 1, both 2 5 is 11
   | 0, _ => 1
   | n + 1, k => both n k + k
 ```
@@ -26,18 +26,25 @@ def both : Nat → Nat → Nat
   `n - 1`) or it is not (pick `k` of the other `n - 1`). `choose 4 2` is 6.
 * `countEven n`: how many even numbers are there among 0, 1, …, n?
 
+Each template below has a single catch-all line (`| n => sorry`, or `| n, k => sorry`
+for two inputs): replace it by your own cases, one line per shape of the input,
+as in the example above.
+
 Think about the smallest inputs first: what does the story say about 0 steps,
 about picking 0 objects, about picking more objects than there are?
 -/
 namespace L5
 
 -- the number of ways to climb n steps, 1 or 2 at a time   (stairs 3 is 3)
-def stairs (n : Nat) : Nat := sorry
+def stairs : Nat → Nat
+  | n => sorry
 
 -- the number of ways to choose k objects out of n          (choose 4 2 is 6)
-def choose (n k : Nat) : Nat := sorry
+def choose : Nat → Nat → Nat
+  | n, k => sorry
 
 -- how many even numbers lie among 0, 1, …, n               (countEven 4 is 3)
-def countEven (n : Nat) : Nat := sorry
+def countEven : Nat → Nat
+  | n => sorry
 
 end L5

@@ -21,17 +21,17 @@ When in doubt, add parentheses. They never hurt.
 
 ## Your task
 
-A cinema gives free tickets to children under 5 and to people aged 65 or
-more. Define `FreeTicket`, then `PaysFull` using `FreeTicket`. Then define
-`NotTiny`: a number that is neither 0 nor 1.
+Define `Outside`: the number `n` lies strictly outside the interval from `lo`
+to `hi` (below `lo`, or above `hi`). Then define `Inside` using `Outside`: it is
+the opposite. Finally define `NotTiny`: a number that is neither 0 nor 1.
 -/
 namespace L9
 
--- under 5 or at least 65          (FreeTicket 3 is true, FreeTicket 30 is false)
-def FreeTicket (age : Nat) : Prop := sorry
+-- n is below lo or above hi        (Outside 10 20 5 is true, Outside 10 20 15 is false)
+def Outside (lo hi n : Nat) : Prop := sorry
 
--- everybody else pays full price: the opposite of FreeTicket
-def PaysFull (age : Nat) : Prop := sorry
+-- n is not outside: the opposite of Outside      (Inside 10 20 15 is true)
+def Inside (lo hi n : Nat) : Prop := sorry
 
 -- n is neither 0 nor 1            (NotTiny 5 is true, NotTiny 1 is false)
 def NotTiny (n : Nat) : Prop := sorry

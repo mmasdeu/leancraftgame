@@ -4,12 +4,12 @@
   "skill": "syntax",
   "predict": [
     {
-      "test": "FreeTicket 65 is true",
-      "statement": "FreeTicket 65"
+      "test": "Outside 10 20 20 is false (the ends are not outside)",
+      "statement": "Outside 10 20 20"
     },
     {
-      "test": "FreeTicket 5 is false",
-      "statement": "FreeTicket 5"
+      "test": "Inside 10 20 10 is true",
+      "statement": "Inside 10 20 10"
     },
     {
       "test": "NotTiny 1 is false",
@@ -18,12 +18,12 @@
   ],
   "checks": [
     {
-      "lean": "example : Nat → Prop := L9.FreeTicket",
-      "message": "Keep `FreeTicket : Nat → Prop`."
+      "lean": "example : Nat → Nat → Nat → Prop := L9.Outside",
+      "message": "Keep `Outside : Nat → Nat → Nat → Prop`."
     },
     {
-      "lean": "example : Nat → Prop := L9.PaysFull",
-      "message": "Keep `PaysFull : Nat → Prop`."
+      "lean": "example : Nat → Nat → Nat → Prop := L9.Inside",
+      "message": "Keep `Inside : Nat → Nat → Nat → Prop`."
     },
     {
       "lean": "example : Nat → Prop := L9.NotTiny",
@@ -32,38 +32,34 @@
   ],
   "hints": [
     {
-      "match": "FreeTicket 30",
-      "hint": "30 pays. Check that you used `∨` and not `∧`, and that the bounds are right."
+      "match": "Outside 10 20 5",
+      "hint": "5 is below 10, so it is outside: the first part should be `n < lo`."
     },
     {
-      "match": "FreeTicket 3",
-      "hint": "A child of 3 is under 5: the first part should be `age < 5`."
+      "match": "Outside 10 20 30",
+      "hint": "30 is above 20, so it is outside: the second part should be `hi < n`."
     },
     {
-      "match": "FreeTicket 70",
-      "hint": "70 is at least 65: the second part should be `65 ≤ age`."
+      "match": "Outside 10 20 15",
+      "hint": "15 is inside. Check that you used `∨` and not `∧`, and that you compare with the right ends."
     },
     {
-      "match": "FreeTicket 65",
-      "hint": "65 gets a free ticket: use `≤`, not `<`."
+      "match": "are not outside",
+      "hint": "10 and 20 themselves are not outside: use `<`, not `≤`."
     },
     {
-      "match": "FreeTicket 5",
-      "hint": "5 is not under 5, so it pays: use `<`, not `≤`."
-    },
-    {
-      "match": "FreeTicket",
+      "match": "Outside",
       "steps": [
-        "Who gets a free ticket: children, *or* seniors? Which connective is that?"
+        "Outside means: below `lo`, *or* above `hi`. Which connective is that?"
       ],
-      "hint": "`age < 5 ∨ 65 ≤ age`."
+      "hint": "`n < lo ∨ hi < n`."
     },
     {
-      "match": "PaysFull",
+      "match": "Inside",
       "steps": [
-        "Paying full is the opposite of a free ticket. Can you reuse `FreeTicket`?"
+        "`Inside` is the opposite of `Outside`. Can you reuse it?"
       ],
-      "hint": "`¬ FreeTicket age`."
+      "hint": "`¬ Outside lo hi n`."
     },
     {
       "match": "NotTiny",

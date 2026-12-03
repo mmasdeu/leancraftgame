@@ -1,30 +1,32 @@
-/- Hidden test battery for Level Challenge: calendars and triangles. -/
+/- Hidden test battery for Level Challenge: combining conditions. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L10.Player
 
 open L10
 
-#no_sorry LeapYear
+#no_sorry Between
 #no_sorry IsTriangle
 #no_sorry ExactlyOneEven
-#level_start "Challenge: calendars and triangles"
+#level_start "Challenge: combining conditions"
 
-#expect_true "LeapYear 2024 is true" unfolding LeapYear :
-  LeapYear 2024
-#expect_false "LeapYear 2023 is false" unfolding LeapYear :
-  LeapYear 2023
-#expect_false "LeapYear 1900 is false (century year, not divisible by 400)" unfolding LeapYear :
-  LeapYear 1900
-#expect_true "LeapYear 2000 is true (divisible by 400)" unfolding LeapYear :
-  LeapYear 2000
-#expect_false "LeapYear 2100 is false (century year)" unfolding LeapYear :
-  LeapYear 2100
-#expect_true "LeapYear 1996 is true" unfolding LeapYear :
-  LeapYear 1996
-#expect_false "LeapYear 2022 is false (2 mod 4)" unfolding LeapYear :
-  LeapYear 2022
-#expect_true "LeapYear 400 is true" unfolding LeapYear :
-  LeapYear 400
+#expect_true "Between 1 2 3 is true" unfolding Between :
+  Between 1 2 3
+#expect_true "Between 3 2 1 is true (the ends may come in either order)" unfolding Between :
+  Between 3 2 1
+#expect_true "Between 2 2 5 is true (b may equal an end)" unfolding Between :
+  Between 2 2 5
+#expect_true "Between 5 2 2 is true (b may equal an end)" unfolding Between :
+  Between 5 2 2
+#expect_true "Between 4 4 4 is true" unfolding Between :
+  Between 4 4 4
+#expect_false "Between 1 5 3 is false (b above both)" unfolding Between :
+  Between 1 5 3
+#expect_false "Between 3 5 1 is false (b above both)" unfolding Between :
+  Between 3 5 1
+#expect_false "Between 5 1 3 is false (b below both)" unfolding Between :
+  Between 5 1 3
+#expect_false "Between 3 1 5 is false (b below both)" unfolding Between :
+  Between 3 1 5
 #expect_true "IsTriangle 3 4 5 is true" unfolding IsTriangle :
   IsTriangle 3 4 5
 #expect_true "IsTriangle 2 2 2 is true" unfolding IsTriangle :

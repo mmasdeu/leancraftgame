@@ -20,15 +20,15 @@ Typing `∀` and friends: click **Symbols** at the top right of the page. It lis
 
 ## Your task
 
-`InRange` is done. Define `IsTeen` (13 to 19 inclusive) and `EvenInRange`.
+`InRange` is done. Define `CommonDivisor` and `EvenInRange`.
 -/
 namespace L8
 
 -- lo ≤ n ≤ hi (already done)
 def InRange (lo hi n : Nat) : Prop := lo ≤ n ∧ n ≤ hi
 
--- n is between 13 and 19, both included      (IsTeen 19 is true, IsTeen 20 is false)
-def IsTeen (n : Nat) : Prop := sorry
+-- d divides both a and b (a "common divisor")    (CommonDivisor 12 18 6 is true, CommonDivisor 12 18 4 is false)
+def CommonDivisor (a b d : Nat) : Prop := sorry
 
 -- n is even and lies between lo and hi        (EvenInRange 1 10 4 is true, EvenInRange 1 10 5 is false)
 def EvenInRange (lo hi n : Nat) : Prop := sorry

@@ -53,7 +53,8 @@ Two inputs, two patterns, separated by a comma. Both styles are equally good.
 ## Take care
 
 * The fields of the *output* `⟨_, _⟩` must come in the declared order.
-* Natural numbers still stop at zero: `3 - 5` is `0`.
+* Natural numbers still stop at zero: `3 - 5` is `0`, and division rounds
+  down: `7 / 2` is `3`.
 
 ## Your task
 
@@ -81,12 +82,13 @@ def add (p q : Point) : Point := sorry
 --   (dist2 ⟨0, 0⟩ ⟨3, 4⟩ is 25, and so is dist2 ⟨3, 4⟩ ⟨0, 0⟩)
 def dist2 (p q : Point) : ℕ := sorry
 
+-- the point halfway between two points: each coordinate is the average of the
+-- two, rounded down     (midpoint ⟨0, 0⟩ ⟨3, 5⟩ is ⟨1, 2⟩, midpoint ⟨1, 1⟩ ⟨1, 1⟩ is ⟨1, 1⟩)
+def midpoint (p q : Point) : Point := sorry
+
 end Point
 
 namespace Rectangle
-
--- width times height
-def area (r : Rectangle) : ℕ := sorry
 
 -- the rectangle with a margin of `k` added on every side: both the width and
 -- the height grow by 2 * k     (grow ⟨7, 2⟩ 1 is ⟨9, 4⟩)

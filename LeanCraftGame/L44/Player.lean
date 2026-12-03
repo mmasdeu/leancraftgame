@@ -50,8 +50,9 @@ Every field is a function: `Point.x : Point → ℕ`. And `(Point.mk 3 4).y` is 
 ## Your task
 
 `Point` is declared for you. Declare a `Rectangle` with a `width` and then a
-`height`, and a `Card` with a `rank` and then a `suit`, all natural numbers
-(the suit is a number: 0 clubs, 1 diamonds, 2 hearts, 3 spades). Then build
+`height`, and a `Fraction` with a numerator `num` and then a denominator `den`,
+all natural numbers (`Fraction.mk 3 4` is the fraction 3/4; `Fraction.mk 4 3` is
+a different one). Then build
 the values described in the comments, and read fields to write the two
 functions at the end.
 -/
@@ -65,8 +66,8 @@ structure Point where
 structure Rectangle where
   -- your fields here
 
--- fields `rank` and `suit`, in this order, natural numbers
-structure Card where
+-- fields `num` and `den`, in this order, natural numbers
+structure Fraction where
   -- your fields here
 
 -- the point with x = 0 and y = 0
@@ -78,8 +79,8 @@ def p34 : Point := sorry
 -- the rectangle with width 7 and height 2
 def wide : Rectangle := sorry
 
--- the queen (rank 12) of hearts (suit 2)
-def queenOfHearts : Card := sorry
+-- the fraction three quarters (numerator 3, denominator 4)
+def threeQuarters : Fraction := sorry
 
 -- the perimeter of a rectangle: twice (width + height)
 def perimeter (r : Rectangle) : ℕ := sorry

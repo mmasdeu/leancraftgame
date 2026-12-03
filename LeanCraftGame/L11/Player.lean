@@ -5,11 +5,11 @@ A colleague defined three predicates. Each comes with a comment saying what
 it should mean, and each says something else.
 
 ```lean
--- n is a teenager: from 13 to 19
-def IsTeen (n : Nat) : Prop := 13 ≤ n ∨ n ≤ 19
+-- n is a two-digit number: from 10 to 99
+def IsTwoDigit (n : Nat) : Prop := 10 ≤ n ∨ n ≤ 99
 
--- day d is a weekend day (days are numbered 1 to 7, Saturday is 6, Sunday is 7)
-def IsWeekend (d : Nat) : Prop := d = 6 ∧ d = 7
+-- n is a binary digit: 0 or 1
+def IsBit (n : Nat) : Prop := n = 0 ∧ n = 1
 
 -- a and b are both odd
 def BothOdd (a b : Nat) : Prop := ¬ a % 2 = 0 ∧ b % 2 = 0
@@ -30,23 +30,23 @@ which binds tighter than `∨`.
 
 ## Your task
 
-* `teen`: a number that `IsTeen` accepts, although it is not from 13 to 19.
-* `weekendDay`: a weekend day (6 or 7) that `IsWeekend` rejects.
+* `notTwoDigit`: a number that `IsTwoDigit` accepts, although it is not from 10 to 99.
+* `bit`: a binary digit (0 or 1) that `IsBit` rejects.
 * `oddA` and `oddB`: two numbers that `BothOdd` accepts, although they are not
   both odd.
 -/
 namespace L11
 
 -- The colleague's code, to read (the referee uses its own copy).
-def IsTeen (n : Nat) : Prop := 13 ≤ n ∨ n ≤ 19
-def IsWeekend (d : Nat) : Prop := d = 6 ∧ d = 7
+def IsTwoDigit (n : Nat) : Prop := 10 ≤ n ∨ n ≤ 99
+def IsBit (n : Nat) : Prop := n = 0 ∧ n = 1
 def BothOdd (a b : Nat) : Prop := ¬ a % 2 = 0 ∧ b % 2 = 0
 
--- accepted by IsTeen, but not a teenager
-def teen : Nat := sorry
+-- accepted by IsTwoDigit, but without two digits
+def notTwoDigit : Nat := sorry
 
--- a weekend day, but rejected by IsWeekend
-def weekendDay : Nat := sorry
+-- a binary digit, but rejected by IsBit
+def bit : Nat := sorry
 
 -- accepted by BothOdd, but not both odd
 def oddA : Nat := sorry

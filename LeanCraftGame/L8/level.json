@@ -8,8 +8,8 @@
       "statement": "InRange 10 20 10"
     },
     {
-      "test": "IsTeen 19 is true",
-      "statement": "IsTeen 19"
+      "test": "CommonDivisor 12 18 4 is false",
+      "statement": "CommonDivisor 12 18 4"
     },
     {
       "test": "EvenInRange 1 10 12 is false",
@@ -18,8 +18,8 @@
   ],
   "checks": [
     {
-      "lean": "example : Nat → Prop := L8.IsTeen",
-      "message": "Keep `IsTeen : Nat → Prop`."
+      "lean": "example : Nat → Nat → Nat → Prop := L8.CommonDivisor",
+      "message": "Keep `CommonDivisor : Nat → Nat → Nat → Prop`."
     },
     {
       "lean": "example : Nat → Nat → Nat → Prop := L8.EvenInRange",
@@ -28,19 +28,23 @@
   ],
   "hints": [
     {
-      "match": "IsTeen 12",
-      "hint": "12 is not a teenager: the lower bound must be 13."
+      "match": "CommonDivisor 12 18 4",
+      "hint": "4 divides 12 but not 18. You need *both* conditions: join them with `∧`."
     },
     {
-      "match": "IsTeen 20",
-      "hint": "20 is not a teenager: the upper bound must be 19."
+      "match": "CommonDivisor 12 18 9",
+      "hint": "9 divides 18 but not 12. You need *both* conditions: join them with `∧`."
     },
     {
-      "match": "IsTeen",
+      "match": "CommonDivisor 12 18 5",
+      "hint": "5 divides neither number. Check each condition: `a % d = 0` and `b % d = 0`."
+    },
+    {
+      "match": "CommonDivisor",
       "steps": [
-        "Check both ends: is 13 a teenager? Is 19?"
+        "Two conditions must hold at once: `d` divides `a`, and `d` divides `b`. Which connective says that? How do you say \"`d` divides `a`\"?"
       ],
-      "hint": "You can write `13 ≤ n ∧ n ≤ 19`, or reuse the definition above: `InRange 13 19 n`."
+      "hint": "`a % d = 0 ∧ b % d = 0`."
     },
     {
       "match": "EvenInRange 1 10 5",

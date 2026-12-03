@@ -4,12 +4,12 @@
   "skill": "syntax",
   "predict": [
     {
-      "test": "diff 3 5 = -2",
-      "statement": "diff 3 5 = -2"
+      "test": "distance (-4) 3 = 7",
+      "statement": "distance (-4) 3 = 7"
     },
     {
-      "test": "IsNegative 0 is false",
-      "statement": "IsNegative 0"
+      "test": "belowZero (-3) = 0 is false",
+      "statement": "belowZero (-3) = 0"
     }
   ],
   "checks": [
@@ -22,8 +22,8 @@
       "message": "Keep `distance : ℤ → ℤ → ℕ`."
     },
     {
-      "lean": "example : ℤ → Prop := L12.IsNegative",
-      "message": "Keep `IsNegative : ℤ → Prop`."
+      "lean": "example : ℤ → ℕ := L12.belowZero",
+      "message": "Keep `belowZero : ℤ → ℕ`."
     }
   ],
   "hints": [
@@ -50,15 +50,18 @@
       "hint": "`(a - b).natAbs`."
     },
     {
-      "match": "IsNegative 0",
-      "hint": "0 is not negative: use `<`, not `≤`."
+      "match": "belowZero 5",
+      "steps": [
+        "Which of `natAbs` and `toNat` throws the sign away? Which one turns negative numbers into 0?"
+      ],
+      "hint": "`x.natAbs` gives 5 for 5. You want 0 for positive numbers: negate first, then use `toNat`: `(-x).toNat`."
     },
     {
-      "match": "IsNegative",
+      "match": "belowZero",
       "steps": [
-        "Is 0 negative?"
+        "For a negative `x`, the number `-x` is positive. What does `toNat` do to a negative number?"
       ],
-      "hint": "`x < 0`."
+      "hint": "`(-x).toNat`: here the junk value 0 of `toNat` is exactly what we want."
     },
     {
       "match": "",

@@ -1,26 +1,17 @@
-structure Time where
-  hour : ℕ
-  minute : ℕ
+structure FibPair where
+  cur : ℕ := 0
+  nxt : ℕ := 1
 
-structure Date where
-  year : ℕ
-  month : ℕ := 1
-  day : ℕ := 1
+def lucas : FibPair := { cur := 2 }
 
-def newYear (y : ℕ) : Date := { year := y }
+def FibPair.advance (p : FibPair) : FibPair := ⟨p.nxt, p.cur + p.nxt⟩
 
-def Date.nextDay (d : Date) : Date :=
-  if d.day < 30 then { d with day := d.day + 1 }
-  else if d.month < 12 then { d with month := d.month + 1, day := 1 }
-  else { year := d.year + 1, month := 1, day := 1 }
+def FibPair.iter (p : FibPair) : ℕ → FibPair
+  | 0 => p
+  | n + 1 => (FibPair.iter p n).advance
 
-def Date.addDays (d : Date) : ℕ → Date
-  | 0 => d
-  | n + 1 => (Date.addDays d n).nextDay
+structure Run extends FibPair where
+  steps : ℕ
 
-structure Moment extends Date where
-  time : Time
-
-def Moment.addMinutes (m : Moment) (k : ℕ) : Moment :=
-  let total := 60 * m.time.hour + m.time.minute + k
-  { toDate := m.toDate.addDays (total / 1440), time := ⟨(total / 60) % 24, total % 60⟩ }
+def Run.advanceBy (r : Run) (k : ℕ) : Run :=
+  { r with toFibPair := r.toFibPair.iter k, steps := r.steps + k }

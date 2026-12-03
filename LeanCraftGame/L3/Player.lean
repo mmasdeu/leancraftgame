@@ -36,7 +36,8 @@ languages: it is a statement, "is equal to".
 ## Your task
 
 `biggest` is already written, so you can read it. Define the other three
-functions in the same style.
+functions in the same style. `clamp` needs an `if` inside an `else`: write
+`if … then … else if … then … else …`.
 -/
 namespace L3
 
@@ -44,13 +45,15 @@ namespace L3
 def biggest (a b : Nat) : Nat :=
   if a ≤ b then b else a
 
--- the smaller of two numbers           (smallest 3 8 is 3)
-def smallest (a b : Nat) : Nat := sorry
+-- force x into the interval from lo to hi: too small becomes lo, too large becomes hi
+--                                      (clamp 3 8 1 is 3, clamp 3 8 5 is 5, clamp 3 8 20 is 8)
+def clamp (lo hi x : Nat) : Nat := sorry
 
--- the distance between two numbers, whichever is larger   (gap 10 4 is 6, gap 4 10 is 6)
-def gap (a b : Nat) : Nat := sorry
+-- the absolute value of the difference, |a - b|      (absDiff 10 4 is 6, absDiff 4 10 is 6)
+def absDiff (a b : Nat) : Nat := sorry
 
--- 0 for the input 0, and 1 for any other input   (zeroOrOne 0 is 0, zeroOrOne 9 is 1)
-def zeroOrOne (n : Nat) : Nat := sorry
+-- one step of the Collatz sequence: halve an even number, otherwise take 3n + 1
+--                                      (collatz 6 is 3, collatz 7 is 22)
+def collatz (n : Nat) : Nat := sorry
 
 end L3

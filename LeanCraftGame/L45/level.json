@@ -4,12 +4,12 @@
   "skill": "writing",
   "predict": [
     {
-      "test": "dist2 ⟨1, 1⟩ ⟨4, 5⟩ = 25",
-      "statement": "Point.dist2 ⟨1, 1⟩ ⟨4, 5⟩ = 25  (a 3-4-5 triangle, the squared distance is 25)"
+      "test": "dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50",
+      "statement": "Point.dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50"
     },
     {
-      "test": "grow ⟨7, 2⟩ 1 has width 9",
-      "statement": "(Rectangle.grow ⟨7, 2⟩ 1).width = 9"
+      "test": "midpoint ⟨3, 9⟩ ⟨5, 0⟩ is ⟨4, 4⟩",
+      "statement": "(Point.midpoint ⟨3, 9⟩ ⟨5, 0⟩).y = 4"
     }
   ],
   "checks": [
@@ -22,8 +22,8 @@
       "message": "Keep `Point.dist2 : Point → Point → ℕ`."
     },
     {
-      "lean": "example : L45.Rectangle → ℕ := L45.Rectangle.area",
-      "message": "Keep `Rectangle.area : Rectangle → ℕ`."
+      "lean": "example : L45.Point → L45.Point → L45.Point := L45.Point.midpoint",
+      "message": "Keep `Point.midpoint : Point → Point → Point`."
     },
     {
       "lean": "example : L45.Rectangle → ℕ → L45.Rectangle := L45.Rectangle.grow",
@@ -58,8 +58,15 @@
       "hint": "For each coordinate, subtract the smaller from the bigger: `(p.x - q.x)^2 + (q.x - p.x)^2` does it for `x` (one term is 0), and the same for `y`."
     },
     {
-      "match": "area",
-      "hint": "`r.width * r.height`."
+      "match": "midpoint ⟨1, 1⟩",
+      "steps": [
+        "Try your function by hand on `⟨1, 1⟩` and `⟨1, 1⟩`. Where is the rounding done: before or after adding?"
+      ],
+      "hint": "Add first, then halve: `(p.x + q.x) / 2`. Halving each one first, `p.x / 2 + q.x / 2`, rounds twice and gives `⟨0, 0⟩` here."
+    },
+    {
+      "match": "midpoint",
+      "hint": "`⟨(p.x + q.x) / 2, (p.y + q.y) / 2⟩`: the average of each coordinate, rounded down by `/`."
     },
     {
       "match": "grow",

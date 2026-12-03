@@ -4,8 +4,8 @@
   "skill": "writing",
   "predict": [
     {
-      "test": "IsHalf 6 3 is true",
-      "statement": "IsHalf 6 3"
+      "test": "HasSlope 1 1 3 0 (-1 / 2) is true",
+      "statement": "HasSlope 1 1 3 0 (-1 / 2)"
     },
     {
       "test": "IsReciprocal 0 0 is false (0 has no reciprocal)",

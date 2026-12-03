@@ -5,35 +5,35 @@
   "public": "all",
   "checks": [
     {
-      "lean": "example : Nat := L11.teen\nexample : Nat := L11.weekendDay\nexample : Nat := L11.oddA\nexample : Nat := L11.oddB",
-      "message": "Keep `teen`, `weekendDay`, `oddA` and `oddB` as natural numbers (`Nat`)."
+      "lean": "example : Nat := L11.notTwoDigit\nexample : Nat := L11.bit\nexample : Nat := L11.oddA\nexample : Nat := L11.oddB",
+      "message": "Keep `notTwoDigit`, `bit`, `oddA` and `oddB` as natural numbers (`Nat`)."
     }
   ],
   "hints": [
     {
-      "match": "IsTeen accepts",
+      "match": "IsTwoDigit accepts",
       "steps": [
-        "Read `13 ≤ n ∨ n ≤ 19` aloud. Which numbers satisfy at least one of the two sides?"
+        "Read `10 ≤ n ∨ n ≤ 99` aloud. Which numbers satisfy at least one of the two sides?"
       ],
-      "hint": "Every number is either at least 13 or at most 19, so `IsTeen` accepts everything. Take `teen := 5`."
+      "hint": "Every number is either at least 10 or at most 99, so `IsTwoDigit` accepts everything. Take `notTwoDigit := 5`."
     },
     {
-      "match": "from 13 to 19",
+      "match": "does not have two digits",
       "steps": [
-        "Your number is a genuine teenager. You need one that `IsTeen` accepts *and* that is outside 13 to 19."
+        "Your number really has two digits. You need one that `IsTwoDigit` accepts *and* that is outside 10 to 99."
       ],
-      "hint": "Take a child, such as `5`, or an adult, such as `40`."
+      "hint": "Take a single digit, such as `5`, or a big number, such as `1000`."
     },
     {
-      "match": "weekend day (6 or 7)",
-      "hint": "The weekend days are 6 and 7: `weekendDay` must be one of them."
+      "match": "binary digit",
+      "hint": "The binary digits are 0 and 1: `bit` must be one of them."
     },
     {
-      "match": "IsWeekend rejects",
+      "match": "IsBit rejects",
       "steps": [
-        "Can a day be equal to 6 *and* to 7?"
+        "Can a number be equal to 0 *and* to 1?"
       ],
-      "hint": "`d = 6 ∧ d = 7` is false for every `d`, so `IsWeekend` rejects every day. Both 6 and 7 work."
+      "hint": "`n = 0 ∧ n = 1` is false for every `n`, so `IsBit` rejects everything. Both 0 and 1 work."
     },
     {
       "match": "BothOdd accepts",

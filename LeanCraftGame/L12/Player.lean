@@ -33,7 +33,7 @@ and casts `a` and `b` first.
 
 ## Your task
 
-Define `diff`, `distance` and `IsNegative`.
+Define `diff`, `distance` and `belowZero`. (`-x` is the negation of an integer `x`.)
 -/
 namespace L12
 
@@ -43,7 +43,7 @@ def diff (a b : ℕ) : ℤ := sorry
 -- the distance between two integers, as a natural number   (distance 3 (-4) is 7)
 def distance (a b : ℤ) : ℕ := sorry
 
--- x is negative
-def IsNegative (x : ℤ) : Prop := sorry
+-- how far below zero x is, as a natural number; 0 if x is not negative   (belowZero (-3) is 3, belowZero 5 is 0)
+def belowZero (x : ℤ) : ℕ := sorry
 
 end L12

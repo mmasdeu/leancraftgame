@@ -75,7 +75,7 @@ directories in that order. Inserting a level means renumbering the ones after it
 | 7 | L7 | Statements | True or false? | syntax |
 | 8 | L8 | Statements | And | syntax |
 | 9 | L9 | Statements | Or and not | syntax |
-| 10 | L10 | Statements | Challenge: calendars and triangles | writing |
+| 10 | L10 | Statements | Challenge: combining conditions | writing |
 | 11 | L11 | Statements | Spot the bug: connectives | reading |
 | 12 | L12 | Numbers | Integers and casts | syntax |
 | 13 | L13 | Numbers | Division by zero | writing |
@@ -153,9 +153,10 @@ of them with the keys to type them, and has a typing drill.
 * **Teaches:** parameters `(n : Nat)`; the output type; applying a function with
   `f x` (no brackets or commas; brackets only group); `+ - * / %`; division
   drops the remainder; natural-number subtraction stops at 0.
-* **Task:** `double`, `squared`, `addTen`, `minusOne` (one less, but 0 stays 0).
-* **Tests catch:** `n + n` for the square, and `minusOne 0`, the truncated
-  subtraction case.
+* **Task:** `squared`, `half` (rounded down), `lastDigit` (base ten, `n % 10`),
+  `minusOne` (one less, but 0 stays 0).
+* **Tests catch:** `n + n` for the square, rounding up in `half 7`, `n / 10` for the
+  last digit, and `minusOne 0`, the truncated subtraction case.
 
 ### 3. Making choices (L3) · syntax
 
@@ -163,9 +164,11 @@ of them with the keys to type them, and has a typing drill.
   branches, same type); the comparisons `= ≠ < ≤ > ≥`; that `=` is a
   statement and not an assignment. First use of `≤` and `\le`.
 * **Worked example:** `biggest`.
-* **Task:** `smallest`, `gap` (distance between two numbers, either order),
-  `zeroOrOne`.
-* **Tests catch:** `a - b` for the gap, which is 0 when `a < b`.
+* **Task:** `clamp lo hi x` (needs an `if` inside an `else`: `if … then … else if …
+  then … else …`), `absDiff` (distance between two numbers, either order), `collatz`
+  (one Collatz step: halve an even number, otherwise `3n + 1`).
+* **Tests catch:** `a - b` for `absDiff`, which is 0 when `a < b`; a `clamp` with
+  the lower or the upper case missing, or the two swapped; the wrong branch in `collatz`.
 
 ### 4. Recursion (L4) · syntax
 
@@ -181,7 +184,7 @@ of them with the keys to type them, and has a typing drill.
 ### 5. Challenge: counting (L5) · writing
 
 * **Teaches:** turning a word problem into base cases and recursion: two-input pattern matching, several recursive calls, `if` inside a case.
-* **Task:** define `stairs n` (ways to climb n steps, 1 or 2 at a time), `choose n k` (Pascal's rule) and `countEven n` (even numbers among 0..n). Predictions: `stairs 0 = 1`, `choose 3 5 = 0`, `countEven 0 = 1`.
+* **Task:** define `stairs n` (ways to climb n steps, 1 or 2 at a time), `choose n k` (Pascal's rule) and `countEven n` (even numbers among 0..n). The templates give only the type, in the format `def stairs : Nat → Nat | n => sorry`, so the player writes the cases. Predictions: `stairs 0 = 1`, `choose 3 5 = 0`, `countEven 0 = 1`.
 * **Tests catch:** `stairs 0 = 0`, wrong recurrence, `choose` base cases in the wrong order or missing (`choose 0 k = 1`), the extra `+ 1`, `countEven` forgetting that 0 is even.
 
 ### 6. Spot the bug (L6) · reading
@@ -190,10 +193,12 @@ of them with the keys to type them, and has a typing drill.
   hunting systematically (every branch of an `if`, every "except" in the
   specification).
 * **Task:** the colleague's `middle` (a median that is wrong when the largest
-  number comes first or second) and `daysInYear` (which forgot the 400-year rule). Give
-  three numbers and a year on which they are wrong.
+  number comes first or second) and `countBetween lo hi` (`hi - lo + 1`, which
+  forgets that the interval is empty when `hi < lo`). Give three numbers (`ma mb mc`)
+  and two numbers (`lo hi`) on which they are wrong.
 * **Tests catch:** an input in sorted order (`1 2 3`), on which `middle` happens to
-  be right, and the year 1900, on which `daysInYear` happens to be right.
+  be right, and a proper interval (`3 7`) or one with equal ends (`4 4`), on which
+  `countBetween` happens to be right.
 
 ---
 
@@ -213,33 +218,35 @@ of them with the keys to type them, and has a typing drill.
 * **Teaches:** `∧` (`\and`, or `/\`); there is no `lo ≤ n ≤ hi`, write two
   comparisons; a definition may use earlier ones.
 * **Worked example:** `InRange lo hi n`.
-* **Task:** `IsTeen` (13 to 19), `EvenInRange` (reusing `InRange`).
-* **Tests catch:** `∨` instead of `∧`, strict bounds, a missing condition.
+* **Task:** `CommonDivisor a b d` (d divides both a and b), `EvenInRange` (reusing `InRange`).
+* **Tests catch:** `∨` instead of `∧` (`CommonDivisor 12 18 4`), swapped divisibility,
+  strict bounds, a missing condition.
 
 ### 9. Or and not (L9) · syntax
 
 * **Teaches:** `∨` (`\or`, or `\/`); `¬` (`\not`, or `Not p`); binding strength
   `¬`, then `∧`, then `∨`, then `→`; parentheses.
-* **Task:** `FreeTicket` (under 5 or at least 65), `PaysFull` (the opposite,
-  using `FreeTicket`), `NotTiny` (neither 0 nor 1).
-* **Tests catch:** `∧` for `∨`, boundary values 5 and 65, and
-  `n ≠ 0 ∨ n ≠ 1`, which is always true.
+* **Task:** `Outside lo hi n` (below `lo` or above `hi`), `Inside` (the opposite,
+  using `Outside`), `NotTiny` (neither 0 nor 1).
+* **Tests catch:** `∧` for `∨`, the boundary values `lo` and `hi` (the ends are not
+  outside), the De Morgan slip in `Inside`, and `n ≠ 0 ∨ n ≠ 1`, which is always true.
 
-### 10. Challenge: calendars and triangles (L10) · writing
+### 10. Challenge: combining conditions (L10) · writing
 
 * **Teaches:** combining `∧ ∨ ¬ ≠ < ≤ %` with care for precedence and "exactly one".
-* **Task:** define `LeapYear` (Gregorian), `IsTriangle a b c` (three strict inequalities, no subtraction), `ExactlyOneEven a b c`. Predictions: `LeapYear 1900`, `IsTriangle 1 2 3`, `ExactlyOneEven 2 4 6`.
-* **Tests catch:** missing century rule or 400 exception, `≤` instead of `<` (flat triangles), one missing inequality (each of the three long-side cases tested), "at least one even", zero-length side.
+* **Task:** define `Between a b c` (b lies between a and c, in either order), `IsTriangle a b c` (three strict inequalities, no subtraction), `ExactlyOneEven a b c`. Predictions: `Between 3 2 1`, `IsTriangle 1 2 3`, `ExactlyOneEven 2 4 6`.
+* **Tests catch:** `Between` for one order only, with `∨` for `∧`, or with strict bounds (b may equal an end); `≤` instead of `<` (flat triangles), one missing inequality (each of the three long-side cases tested), "at least one even", zero-length side.
 
 ### 11. Spot the bug: connectives (L11) · reading
 
 * **Teaches:** that a predicate can be wrong in two directions, too weak (accepts
   too much) or too strong (rejects too much); binding strengths again.
-* **Task:** the colleague's `IsTeen` (`∨` for `∧`: accepts everything),
-  `IsWeekend` (`∧` for `∨`: rejects everything) and `BothOdd`
+* **Task:** the colleague's `IsTwoDigit` (`10 ≤ n ∨ n ≤ 99`, `∨` for `∧`: accepts
+  everything), `IsBit` (`n = 0 ∧ n = 1`, `∧` for `∨`: rejects everything) and `BothOdd`
   (`¬ a % 2 = 0 ∧ b % 2 = 0`, where `¬` only covers the left side). Give an input
   on the wrong side of each.
-* **Tests catch:** a genuine teenager, a weekday, two odd numbers.
+* **Tests catch:** a genuine two-digit number for `IsTwoDigit`, a number that is
+  in fact a bit, two odd numbers.
 
 ---
 
@@ -252,9 +259,11 @@ of them with the keys to type them, and has a typing drill.
   `((a - b : ℕ) : ℤ)` subtracts in ℕ first; `(a - b : ℤ)` casts the leaves;
   dot notation `x.natAbs` for `Int.natAbs x`; the junk value
   `(-3 : ℤ).toNat = 0`.
-* **Task:** `diff (a b : ℕ) : ℤ`, `distance (a b : ℤ) : ℕ`, `IsNegative`.
+* **Task:** `diff (a b : ℕ) : ℤ`, `distance (a b : ℤ) : ℕ`, `belowZero (x : ℤ) : ℕ`
+  (how far below zero, 0 if not negative).
 * **Tests catch:** the late cast (`diff 3 5 = 0`), `.toNat` instead of
-  `.natAbs` (`distance (-4) 3 = 0`), `x ≤ 0` for negative.
+  `.natAbs` (`distance (-4) 3 = 0`), `belowZero` returning the absolute value or the
+  wrong sign (`belowZero 5`, `belowZero (-3) = 0`).
 
 ### 13. Division by zero (L13) · writing
 
@@ -264,7 +273,9 @@ of them with the keys to type them, and has a typing drill.
   dividing, or with the hypothesis that rules out zero; `a + b / 2` is
   `a + (b / 2)`.
 * **Worked example:** `IsHalf x y := 2 * y = x`.
-* **Task:** `average`, `IsReciprocal x y`, `HasSlope x₁ y₁ x₂ y₂ m`.
+* **Task:** `average`, `IsReciprocal x y`, `HasSlope x₁ y₁ x₂ y₂ m`. Predictions:
+  `HasSlope 1 1 3 0 (-1 / 2)` is true, `IsReciprocal 0 0` is false, `HasSlope 1 2 1 2 0`
+  is false.
 * **Tests catch:** `y = 1 / x` (makes 0 its own reciprocal), the slope as a
   quotient (gives a vertical line slope 0), the multiplied form without
   `x₁ ≠ x₂` (accepts any slope through a single point), and the missing
@@ -273,17 +284,19 @@ of them with the keys to type them, and has a typing drill.
 ### 14. Challenge: truncated arithmetic (L14) · writing
 
 * **Teaches:** truncated `ℕ` subtraction, rounding-down division, cast placement, division by zero.
-* **Task:** define `absDiff` (ℕ), `signum` (ℤ), `ratio a b : ℚ` (0 if b = 0), `percent a b` (rounded to nearest, halves up, in ℕ). Predictions: `absDiff 3 5 = 2`, `ratio 1 2 = 1 / 2`, `percent 1 8 = 13`.
-* **Tests catch:** `a - b` alone, ℕ division then cast, `100 * a / b` rounding down, halves rounded down, missing sign case, junk value at b = 0.
+* **Task:** define `subMod n a b` ((a - b) modulo n, in 0 … n - 1, ℕ), `signum` (ℤ), `ratio a b : ℚ` (0 if b = 0), `percent a b` (rounded to nearest, halves up, in ℕ). Predictions: `subMod 7 2 12 = 4`, `ratio 1 2 = 1 / 2`, `percent 1 8 = 13`.
+* **Tests catch:** `a - b` alone (truncated), the cast placed too late, `b` larger than `n`, ℕ division then cast, `100 * a / b` rounding down, halves rounded down, missing sign case, junk value at b = 0.
 
 ### 15. Spot the bug: numbers (L15) · reading
 
 * **Teaches:** that junk-value bugs agree with the intended meaning on most inputs,
   so random checks miss them; asking "where is the junk value?".
-* **Task:** the colleague's `diff` (late cast), `IsReciprocal` (`y = 1 / x`) and
-  `average` (`a + b / 2`). Give inputs on which each is wrong.
-* **Tests catch:** `a ≥ b` for `diff`, a genuine reciprocal pair, and `a = 0` for
-  `average`, where `a + b / 2` happens to equal `(a + b) / 2`.
+* **Task:** the colleague's `IsPredecessor` (`a = b - 1`, truncated subtraction),
+  `OnLine` (`y = (x * x - 1) / (x - 1)`, meant to be the line `y = x + 1`) and `half`
+  (`n / 2` in ℕ, then cast). Give inputs on which each is wrong.
+* **Tests catch:** two numbers that really are consecutive for `IsPredecessor`, a point
+  on the line (or a point rejected) for `OnLine`, and an even `n` for `half`, where the
+  ℕ division happens to be exact. The junk values are at `b = 0` and `x = 1`.
 
 ---
 
@@ -320,6 +333,7 @@ of them with the keys to type them, and has a typing drill.
 
 * **Teaches:** quantifiers are read left to right and the order matters;
   `∀ m, ∃ n, …` lets `n` depend on `m`, `∃ n, ∀ m, …` does not.
+* **Worked example:** `NoLargest u := ∀ n, ∃ m, u n < u m`.
 * **Task:** `HitsEverything f` (every number is a value of `f`), `Unbounded u`.
 * **Tests catch:** the swapped order (rejects the identity sequence), and
   `∃ M, ∀ n, M ≤ u n` for `Unbounded` (it means "bounded below", so it accepts
@@ -374,7 +388,7 @@ of them with the keys to type them, and has a typing drill.
 ### 24. Bounded and monotone (L24) · writing
 
 * **Teaches:** Properties of integer sequences `u : ℕ → ℤ` that mix quantifier order and inequalities: `∃ M, ∀ n` (bounded) versus `∀ n, ∃ M` (empty), one-sided versus two-sided bounds (absolute value on `ℤ`), `≤` versus `<`, and monotone over *all* pairs `m ≤ n` (or equivalently consecutive terms) rather than a prefix.
-* **Task:** Define `BoundedAbove u`, `Bounded u` (with `|u n| ≤ M`, `M : ℕ`), `NonDecreasing u` and `StrictlyIncreasing u`.
+* **Task:** Define `BoundedAbove u`, `Bounded u` (with `|u n| ≤ M`, `M : ℕ`), `NonDecreasing u` and `StrictlyIncreasing u`. Predictions: `Bounded (-n)` is false, `StrictlyIncreasing (n / 2)` is false, `NonDecreasing (n / 2)` is true.
 * **Tests catch:** `∀ n, ∃ M` (accepts `n`); a one-sided `Bounded` (accepts `-n`); `m ≤ n → u m < u n` for strictness (fails on `n`); `m < n → u m ≤ u n` for strictness (accepts `n / 2`); a missing hypothesis `m ≤ n`; reversed inequality; monotone only from some point on (`0, 1, 2, 0, 0, …`); both the all-pairs and the consecutive-terms formulation are accepted (tests are concrete sequences plus lemmas valid for both).
 
 ### 25. Injective and surjective (L25) · writing
@@ -492,14 +506,14 @@ of them with the keys to type them, and has a typing drill.
 ### 37. Challenge: finite sums (L37) · writing
 
 * **Teaches:** nothing new: write out the terms by hand.
-* **Task:** `telescope` (ℚ, 1/(i(i+1)) over 1..n), `sumOfSucc` (sum of i + 1: brackets needed, since a sum stops at `+`), `rangeSum a b` (empty if b < a), `totalChange` of a sequence (distances with truncated subtraction), `floorSum` (n / i in ℕ).
-* **Tests catch:** ℕ division then cast, `range` instead of `Icc 1 n`, `∑ …, i + 1` meaning (∑ i) + 1, `Ico` for an inclusive range, subtraction of sums, only-up or only-down differences, an extra step `range (n+1)`, `range n` dropping the term n / n.
+* **Task:** `telescope` (ℚ, 1/(i(i+1)) over 1..n), `sumOfSucc` (sum of i + 1: brackets needed, since a sum stops at `+`), `altSum` (alternating sum 0 - 1 + 2 - 3 + … in ℤ), `totalChange` of a sequence (distances with truncated subtraction), `floorSum` (n / i in ℕ). Predictions: `sumOfSucc 4 = 10`, `altSum 4 = -2`, `telescope 1 = 1/2`.
+* **Tests catch:** ℕ division then cast, `range` instead of `Icc 1 n`, `∑ …, i + 1` meaning (∑ i) + 1, `-1 ^ i` (a minus sign on every term), the sign flipped or the sum shifted to `Icc 1 n` in `altSum`, only-up or only-down differences, an extra step `range (n+1)`, `range n` dropping the term n / n.
 
 ### 38. Spot the bug: sums (L38) · reading
 
-* **Teaches:** auditing sums by writing out the set and testing small inputs; both ends of a range; a bug (squaring the sum instead of the terms) that needs two nonzero terms to show.
-* **Task:** give `tn`, `dn`, `pn`, `en` on which the colleague's `triangle` (range vs Icc), `numDivisors` (Ico drops n), `primesUpTo` (range drops n) and `evenSquares` (square outside the sum) are wrong.
-* **Tests catch:** inputs on which the colleague's code still agrees with the right one (`tn = 0`, `dn = 0`, composite `pn`, small `en`).
+* **Teaches:** auditing sums by writing out the set and testing small inputs; both ends of a range; a bug that shows only at one input (the junk value `0 ∣ 0`); casts placed after an ℕ division; a bug (squaring the sum instead of the terms) that needs two nonzero terms to show.
+* **Task:** give `tn`, `dn`, `mn`, `en` on which the colleague's `triangle` (range vs Icc), `numDivisors` (`range (n + 1)` counts 0, wrong only at 0), `meanBelow` (ℕ division, then cast) and `evenSquares` (square outside the sum) are wrong.
+* **Tests catch:** inputs on which the colleague's code still agrees with the right one (`tn = 0`, `dn ≥ 1`, an `mn` for which the division is exact, small `en`).
 
 ---
 
@@ -553,14 +567,14 @@ of them with the keys to type them, and has a typing drill.
 ### 44. Declaring a structure (L44) · syntax
 
 * **Teaches:** `structure P where` with fields `name : type`; the three ways to build a value (`P.mk a b`, `⟨a, b⟩`, `{ x := a, y := b }`); reading fields with `p.x` and `Point.x p`; the order of fields.
-* **Task:** `Point` is given; declare `Rectangle` (`width`, `height`) and `Card` (`rank`, `suit`); build `origin`, `p34`, `wide`, `queenOfHearts`; write `perimeter` and `swapPoint` by reading fields.
-* **Tests catch:** fields declared in the wrong order (`Rectangle.mk 7 2` has width 7), values built in the wrong order, `2 * w + h` instead of `2 * (w + h)`, `swapPoint` that does not swap.
+* **Task:** `Point` is given; declare `Rectangle` (`width`, `height`) and `Fraction` (`num`, `den`); build `origin`, `p34`, `wide`, `threeQuarters`; write `perimeter` and `swapPoint` by reading fields.
+* **Tests catch:** fields declared in the wrong order (`Rectangle.mk 7 2` has width 7; `Fraction` likewise), values built in the wrong order, `2 * w + h` instead of `2 * (w + h)`, `swapPoint` that does not swap.
 
 ### 45. Functions on structures (L45) · writing
 
 * **Teaches:** `def Point.add (p q : Point) : Point`, dot notation `p.add q`, `namespace Point … end Point`, pattern matching on `⟨a, b⟩`, structures as results.
-* **Task:** `Point.add`, `Point.dist2` (squared distance in ℕ), `Rectangle.area`, `Rectangle.grow`, `Rectangle.topRight`.
-* **Tests catch:** truncated subtraction in `dist2` (⟨1,1⟩ ⟨4,5⟩, mixed signs ⟨4,1⟩ ⟨1,5⟩, one coordinate fixed only), swapped coordinates in `add`/`topRight`, `area` as a sum, `grow` by `k` instead of `2k` or with width/height swapped.
+* **Task:** `Point.add`, `Point.dist2` (squared distance in ℕ), `Point.midpoint` (each coordinate the average, rounded down), `Rectangle.grow`, `Rectangle.topRight`. Predictions: `dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50`, `midpoint ⟨3, 9⟩ ⟨5, 0⟩` has `y = 4`.
+* **Tests catch:** truncated subtraction in `dist2` (⟨1,1⟩ ⟨4,5⟩, mixed signs ⟨4,1⟩ ⟨1,5⟩, one coordinate fixed only), swapped coordinates in `add`/`topRight`, `midpoint` halving each point before adding (wrong when both coordinates are odd) or subtracting (truncated), `grow` by `k` instead of `2k` or with width/height swapped.
 
 ### 46. Extending and updating (L46) · syntax
 
@@ -570,9 +584,9 @@ of them with the keys to type them, and has a typing drill.
 
 ### 47. Challenge: structures (L47) · writing
 
-* **Teaches:** combining everything: defaults, `with`, `extends`, recursion on a structure-valued function. A calendar with 12 months of 30 days.
-* **Task:** declare `Date` (defaults month = day = 1) and `Moment extends Date` with a `time : Time`; write `newYear`, `Date.nextDay`, `Date.addDays` (recursion), `Moment.addMinutes` (carries minutes, hours and days).
-* **Tests catch:** wrong default (day 0), fields out of order, the 30th mapped to day 31, day not reset at month change, missing year carry, year increased in all of December, `addDays` that only adds one day, `addMinutes` that forgets the date, forgets `% 24`, swaps hour/minute, or ignores the minutes.
+* **Teaches:** combining everything: defaults, `with`, `extends`, recursion on a structure-valued function. Fibonacci-style pairs: one step maps ⟨cur, nxt⟩ to ⟨nxt, cur + nxt⟩.
+* **Task:** declare `FibPair` (fields `cur`, `nxt`, defaults 0 and 1) and `Run extends FibPair` with a step count; write `lucas` (change only what differs from the defaults), `FibPair.advance`, `FibPair.iter` (recursion on `0` and `n + 1`), `Run.advanceBy` (moves the pair `k` steps and adds `k` to the count). Predictions: `advance ⟨4, 0⟩ = ⟨0, 4⟩`, `advanceBy` 10 from count 3 has `steps = 13`, `iter lucas 5 = ⟨11, 18⟩`.
+* **Tests catch:** wrong defaults, fields out of order, `lucas` built from the wrong defaults, `advance` that copies a field or sums before shifting (`⟨4, 0⟩`), `iter` with the wrong base case or only one step, `advanceBy` that forgets the pair, forgets the count, or resets the count.
 
 ### 48. Spot the bug: structures (L48) · reading
 

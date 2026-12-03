@@ -5,43 +5,49 @@
   "public": "all",
   "checks": [
     {
-      "lean": "example : ℕ := L15.diffA\nexample : ℕ := L15.diffB",
-      "message": "Keep `diffA` and `diffB` as natural numbers (`ℕ`)."
+      "lean": "example : ℕ := L15.predA\nexample : ℕ := L15.predB\nexample : ℕ := L15.hn",
+      "message": "Keep `predA`, `predB` and `hn` as natural numbers (`ℕ`)."
     },
     {
-      "lean": "example : ℚ := L15.recX\nexample : ℚ := L15.recY\nexample : ℚ := L15.avgA\nexample : ℚ := L15.avgB",
-      "message": "Keep `recX`, `recY`, `avgA` and `avgB` as rationals (`ℚ`)."
+      "lean": "example : ℚ := L15.px\nexample : ℚ := L15.py",
+      "message": "Keep `px` and `py` as rationals (`ℚ`)."
     }
   ],
   "hints": [
     {
-      "match": "diff gets",
+      "match": "IsPredecessor accepts",
       "steps": [
-        "The subtraction inside happens in `ℕ`, before the cast. When does a subtraction in `ℕ` give a junk value?"
+        "Which subtraction can give a junk value? When is `b - 1` equal to `b`?"
       ],
-      "hint": "When `a < b`, `a - b` is 0 in `ℕ`. Take `diffA := 3`, `diffB := 5`: `diff 3 5` is 0, not -2."
+      "hint": "`0 - 1 = 0` in `ℕ`, so `IsPredecessor 0 0` holds. Take `predA := 0`, `predB := 0`."
     },
     {
-      "match": "IsReciprocal accepts",
+      "match": "not consecutive",
       "steps": [
-        "Which `x` makes `1 / x` a junk value?"
+        "Your pair really is consecutive. Look for a pair that `IsPredecessor` accepts *wrongly*: where does the subtraction go below zero?"
       ],
-      "hint": "`1 / 0 = 0` in Lean, so `IsReciprocal 0 0` holds. Take `recX := 0`, `recY := 0`."
+      "hint": "Take `predA := 0` and `predB := 0`: `0 + 1` is not 0."
     },
     {
-      "match": "multiply to 1",
+      "match": "OnLine accepts",
       "steps": [
-        "Your pair is a genuine reciprocal pair. Look for a pair that `IsReciprocal` accepts *wrongly*: where is the division by zero?"
+        "Which `x` makes the denominator `x - 1` zero? What is a quotient by zero in Lean?"
       ],
-      "hint": "Take `recX := 0` and `recY := 0`: `0 * 0` is not 1."
+      "hint": "For `x = 1` the quotient is `0 / 0 = 0` in Lean, so `OnLine 1 0` holds. Take `px := 1`, `py := 0`."
     },
     {
-      "match": "average gets",
+      "match": "not on the line",
       "steps": [
-        "Put in the parentheses that Lean puts in: `/` binds tighter than `+`.",
-        "`a + b / 2` is `a + (b / 2)`. For which `a` does that happen to equal `(a + b) / 2`? Avoid those."
+        "Your point is on the line `y = x + 1`, so it does not show the bug. The colleague's quotient is only right when `x ≠ 1`."
       ],
-      "hint": "Any `a ≠ 0` works: `average 2 0` is 2, but the average of 2 and 0 is 1."
+      "hint": "Take `px := 1` and `py := 0`: `0` is not `1 + 1`."
+    },
+    {
+      "match": "half gets",
+      "steps": [
+        "The division happens in `ℕ`, before the cast. When does `n / 2` in `ℕ` lose something?"
+      ],
+      "hint": "For odd `n` the remainder is dropped. Take `hn := 3`: `half 3` is 1, but `3 / 2` is 3/2."
     }
   ]
 }

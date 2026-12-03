@@ -9,8 +9,8 @@
       "statement": "sumOfSucc 4 = 10"
     },
     {
-      "test": "rangeSum 5 3 = 0 (b < a: nothing to add)",
-      "statement": "rangeSum 5 3 = 0"
+      "test": "altSum 4 = -2",
+      "statement": "altSum 4 = -2"
     },
     {
       "test": "telescope 1 = 1/2",
@@ -27,8 +27,8 @@
       "message": "Keep `sumOfSucc : ℕ → ℕ`."
     },
     {
-      "lean": "example : ℕ → ℕ → ℕ := L37.rangeSum",
-      "message": "Keep `rangeSum : ℕ → ℕ → ℕ` (two inputs)."
+      "lean": "example : ℕ → ℤ := L37.altSum",
+      "message": "Keep `altSum : ℕ → ℤ`."
     },
     {
       "lean": "example : (ℕ → ℕ) → ℕ → ℕ := L37.totalChange",
@@ -62,18 +62,18 @@
       "hint": "The formula after the comma stops at `+`, so `∑ i ∈ Finset.range n, i + 1` is `(∑ i ∈ Finset.range n, i) + 1`: one `1` at the end, not one per term. Use brackets: `∑ i ∈ Finset.range n, (i + 1)`."
     },
     {
-      "match": "rangeSum 5 3",
+      "match": "altSum 3",
       "steps": [
-        "How did you handle the case where `b` is smaller than `a`? Check what your set (or your formula) gives there."
+        "Is the sign of the term for `i = 1` really `-`? Write `-1 ^ 1` and `(-1) ^ 1` and compare: `-1 ^ i` is read as `-(1 ^ i)`."
       ],
-      "hint": "`∑ i ∈ Finset.Icc a b, i`: the set `Finset.Icc 5 3` is empty by itself, so the sum is `0` with no special case."
+      "hint": "Brackets: `(-1) ^ i * (i : ℤ)`. Without them the `-` applies after the power, and every term gets a minus sign."
     },
     {
-      "match": "rangeSum",
+      "match": "altSum",
       "steps": [
-        "Both ends are added. Which of `Icc` and `Ico` includes both?"
+        "The sum is in `ℤ`: cast `i` with `(i : ℤ)`. Which sign does the term for `i = 0` have, and for `i = 1`?"
       ],
-      "hint": "`∑ i ∈ Finset.Icc a b, i`."
+      "hint": "`∑ i ∈ Finset.range n, (-1) ^ i * (i : ℤ)`, or `if i % 2 = 0 then (i : ℤ) else -(i : ℤ)`."
     },
     {
       "match": "totalChange (fun i => 10 - i) 4",

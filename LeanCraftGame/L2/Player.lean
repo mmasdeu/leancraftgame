@@ -33,14 +33,14 @@ Define the four functions below. The comment above each one gives examples.
 -/
 namespace L2
 
--- twice the input        (double 4 is 8)
-def double (n : Nat) : Nat := sorry
-
 -- the input times itself  (squared 5 is 25)
 def squared (n : Nat) : Nat := sorry
 
--- ten more than the input (addTen 1 is 11)
-def addTen (n : Nat) : Nat := sorry
+-- half the input, rounded down   (half 8 is 4, half 7 is 3)
+def half (n : Nat) : Nat := sorry
+
+-- the last digit of the input, in base ten   (lastDigit 427 is 7)
+def lastDigit (n : Nat) : Nat := sorry
 
 -- one less than the input, but 0 stays 0   (minusOne 5 is 4, minusOne 0 is 0)
 def minusOne (n : Nat) : Nat := sorry
