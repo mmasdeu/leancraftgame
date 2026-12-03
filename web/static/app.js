@@ -457,21 +457,115 @@ function isLocked(name) {
 }
 const shortName = (n) => n.replace(/ World$/, "");
 
-/* Column of a world = length of the longest chain of prerequisites below it. */
-function worldLayers() {
+/* Layout of the map (layered, like a subway map). A world sits in the column given by the longest
+   chain of prerequisites below it. An arrow that skips columns gets a lane in each column it
+   crosses, between the worlds of that column, so that no arrow ever runs under a label. The order
+   inside the columns is the best of many random tries (fewest crossings); each world then settles
+   near the average height of its neighbours. Returns the position of every world and the route
+   of every arrow, as a list of points that are joined with smooth curves. */
+function layoutMap(W, H, GX, GY, PAD) {
+  const need = {};
+  for (const w of worlds) need[w.name] = w.needs;
   const depth = {};
-  const of = (n, seen = []) => depth[n] ??= seen.includes(n) ? 0
-    : 1 + Math.max(-1, ...worlds.find((w) => w.name === n).needs.map((m) => of(m, [...seen, n])));
+  const of = (n, seen = []) => depth[n] ??= seen.includes(n) ? 0 : 1 + Math.max(-1, ...need[n].map((m) => of(m, [...seen, n])));
   for (const w of worlds) of(w.name);
-  const cols = [];
-  for (const w of worlds) (cols[depth[w.name]] ??= []).push(w.name);
-  const layers = cols.filter(Boolean), row = {};
-  layers.forEach((names, c) => {            // order each column by the rows of its prerequisites (fewer crossings)
-    const key = (n) => { const rs = worlds.find((w) => w.name === n).needs.map((m) => row[m]); return rs.length ? rs.reduce((a, b) => a + b) / rs.length : 0; };
-    names.sort((a, b) => key(a) - key(b));
-    names.forEach((n, r) => { row[n] = r + (layers.reduce((m, l) => Math.max(m, l.length), 0) - names.length) / 2; });
+  const ncol = Math.max(...Object.values(depth)) + 1;
+  // items: real worlds and lane markers; a chain is the list of items of one arrow
+  const items = {}, chains = [];
+  for (const w of worlds) items[w.name] = { id: w.name, col: depth[w.name], h: H, real: true };
+  for (const w of worlds) for (const m of need[w.name]) {
+    const chain = [items[m]];
+    for (let c = depth[m] + 1; c < depth[w.name]; c++) chain.push({ id: `${m}>${w.name}@${c}`, col: c, h: 10 });
+    chain.push(items[w.name]);
+    chains.push({ from: m, to: w.name, chain });
+  }
+  const all = [...Object.values(items), ...chains.flatMap((c) => c.chain.slice(1, -1))];
+  const up = new Map(all.map((i) => [i, []])), down = new Map(all.map((i) => [i, []]));
+  for (const { chain } of chains) for (let k = 0; k + 1 < chain.length; k++) { down.get(chain[k]).push(chain[k + 1]); up.get(chain[k + 1]).push(chain[k]); }
+  const cols = Array.from({ length: ncol }, (_, c) => all.filter((i) => i.col === c));
+  const crossings = () => {
+    let n = 0;
+    for (let c = 0; c + 1 < ncol; c++) {
+      const es = [];
+      cols[c].forEach((a, ia) => down.get(a).forEach((b) => es.push([ia, cols[c + 1].indexOf(b)])));
+      for (const [a1, b1] of es) for (const [a2, b2] of es) if (a1 < a2 && b1 > b2) n++;
+    }
+    return n;
+  };
+  const sweep = (rounds) => {
+    for (let r = 0; r < rounds; r++) {
+      const order = r % 2 ? [...cols.keys()].reverse() : [...cols.keys()];
+      for (const c of order) {
+        const nb = r % 2 ? down : up, adj = r % 2 ? c + 1 : c - 1;
+        if (adj < 0 || adj >= ncol) continue;
+        const key = (i) => { const ns = nb.get(i).map((j) => cols[adj].indexOf(j)); return ns.length ? ns.reduce((x, y) => x + y) / ns.length : cols[c].indexOf(i); };
+        const k = new Map(cols[c].map((i) => [i, key(i)]));
+        cols[c].sort((x, y) => k.get(x) - k.get(y));
+      }
+    }
+  };
+  let best = null, bestScore = Infinity;
+  const rng = (() => { let s = 12345; return () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648; })();
+  for (let t = 0; t < 300; t++) {
+    for (const col of cols) for (let i = col.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [col[i], col[j]] = [col[j], col[i]]; }
+    sweep(6);
+    const score = crossings() * 1000 + chains.reduce((s, { chain }) =>
+      s + chain.slice(0, -1).reduce((m, i, k) => m + Math.abs(cols[i.col].indexOf(i) / cols[i.col].length - cols[chain[k + 1].col].indexOf(chain[k + 1]) / cols[chain[k + 1].col].length), 0), 0);
+    if (score < bestScore) { bestScore = score; best = cols.map((c) => [...c]); }
+  }
+  best.forEach((c, i) => { cols[i] = c; });
+  // heights: start stacked and centred, then settle towards the neighbours' average
+  const y = new Map();
+  const total = (col) => col.reduce((s, i) => s + i.h, 0) + (col.length - 1) * GY;
+  const tallest = Math.max(...cols.map(total));
+  for (const col of cols) { let cy = (tallest - total(col)) / 2; for (const i of col) { y.set(i, cy); cy += i.h + GY; } }
+  for (let pass = 0; pass < 60; pass++) for (const col of cols) {
+    const want = col.map((i) => { const ns = [...up.get(i), ...down.get(i)]; return ns.length ? ns.reduce((s, j) => s + y.get(j) + j.h / 2, 0) / ns.length - i.h / 2 : y.get(i); });
+    // closest positions to `want` that keep the worlds of the column apart and in order (pool adjacent violators)
+    const off = [0];
+    col.forEach((i, k) => { if (k) off.push(off[k - 1] + col[k - 1].h + GY); });
+    const blocks = [];
+    col.forEach((i, k) => {
+      blocks.push({ sum: want[k] - off[k], n: 1 });
+      while (blocks.length > 1 && blocks.at(-2).sum / blocks.at(-2).n > blocks.at(-1).sum / blocks.at(-1).n) {
+        const last = blocks.pop(); blocks.at(-1).sum += last.sum; blocks.at(-1).n += last.n;
+      }
+    });
+    const ys = [];
+    for (const bl of blocks) for (let q = 0; q < bl.n; q++) ys.push(bl.sum / bl.n + off[ys.length]);
+    col.forEach((i, k) => y.set(i, ys[k]));
+  }
+  const top = Math.min(...all.map((i) => y.get(i)));       // the settling may drift: start at the top
+  for (const i of all) y.set(i, y.get(i) - top);
+  const height = Math.max(...all.map((i) => y.get(i) + i.h)) + 2 * PAD;
+  const X = (c) => PAD + c * (W + GX);
+  const pos = {};
+  for (const w of worlds) pos[w.name] = { x: X(depth[w.name]), y: y.get(items[w.name]) + PAD };
+  // ports: where each arrow leaves or enters a world, spread along its side in the order of the other end
+  const port = new Map();
+  for (const w of worlds) {
+    const outs = chains.filter((c) => c.from === w.name).sort((a, b) => y.get(a.chain[1]) - y.get(b.chain[1]));
+    const ins = chains.filter((c) => c.to === w.name).sort((a, b) => y.get(a.chain.at(-2)) - y.get(b.chain.at(-2)));
+    ins.forEach((c, k) => port.set(`in:${c.from}>${c.to}`, pos[w.name].y + (H * (k + 1)) / (ins.length + 1)));
+    outs.forEach((c, k) => port.set(`out:${c.from}>${c.to}`, pos[w.name].y + (H * (k + 1)) / (outs.length + 1)));
+  }
+  const routes = chains.map(({ from, to, chain }) => {
+    const pts = [[X(depth[from]) + W, port.get(`out:${from}>${to}`)]];
+    for (const i of chain.slice(1, -1)) { const ly = y.get(i) + PAD + i.h / 2; pts.push([X(i.col), ly], [X(i.col) + W, ly]); }
+    pts.push([X(depth[to]), port.get(`in:${from}>${to}`)]);
+    return { from, to, pts };
   });
-  return layers;
+  return { pos, routes, width: PAD * 2 + ncol * W + (ncol - 1) * GX, height };
+}
+
+/* Points joined by curves that leave and arrive horizontally. */
+function curve(pts) {
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let k = 1; k < pts.length; k++) {
+    const [x1, y1] = pts[k - 1], [x2, y2] = pts[k], mx = (x1 + x2) / 2;
+    d += y1 === y2 ? ` L${x2},${y2}` : ` C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+  }
+  return d;
 }
 
 let homeSelected = null;
@@ -491,24 +585,14 @@ async function openHome(select = null) {
 }
 
 function renderHome() {
-  const W = 146, H = 58, GX = 42, GY = 16, PAD = 8;
-  const cols = worldLayers();
-  const rows = Math.max(...cols.map((c) => c.length));
-  const pos = {};
-  cols.forEach((names, c) => names.forEach((n, r) => {
-    pos[n] = { x: PAD + c * (W + GX), y: PAD + (r + (rows - names.length) / 2) * (H + GY) };
-  }));
-  const width = PAD * 2 + cols.length * W + (cols.length - 1) * GX, height = PAD * 2 + rows * H + (rows - 1) * GY;
+  const W = 146, H = 58, GX = 52, GY = 16, PAD = 8;
+  const { pos, routes, width, height } = layoutMap(W, H, GX, GY, PAD);
   const cleared = store.get("cleared", []);
   const state = (n) => (worldDone(n) ? "done" : isLocked(n) ? "locked" : "open");
-  let edges = "";
-  for (const w of worlds) for (const n of w.needs) {
-    const a = pos[n], b = pos[w.name];
-    if (!a || !b) continue;
-    const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
-    edges += `<path class="edge ${worldDone(n) ? "met" : ""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 4},${y2}"
-      marker-end="url(#arrow)"/>`;
-  }
+  const edges = routes.map(({ from, to, pts }) => {
+    pts[pts.length - 1][0] -= 4;                            // leave room for the arrowhead
+    return `<path class="edge ${worldDone(from) ? "met" : ""}" d="${curve(pts)}" marker-end="url(#arrow)"/>`;
+  }).join("");
   const nodes = worlds.map((w) => {
     const ls = worldLevels(w.name), done = ls.filter((l) => cleared.includes(l.id)).length, p = pos[w.name];
     const needs = w.needs.filter((n) => !worldDone(n));
