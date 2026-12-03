@@ -70,7 +70,7 @@ restrict,command="LEANCRAFT_DIR=/home/lcg/leancraftgame LEANCRAFT_MAX_LEAN=4 /ho
 
 Settings go before the path (see the top of [deploy/leancraft-run](deploy/leancraft-run)):
 `LEANCRAFT_DIR` (where step 3 puts the game), `LEANCRAFT_MAX_LEAN` (Lean processes at once, over all
-players: size it to B's cores and memory), `LEANCRAFT_JOBS` (tests of one level in parallel, default 2),
+players: size it to B's cores and memory), `LEANCRAFT_JOBS` (tests of one level in parallel, default `LEANCRAFT_MAX_LEAN`),
 `LEANCRAFT_BWRAP` (the program, if it is not in `~/bin`).
 
 Hosts that run PHP in a jail (no `ssh` binary, `proc_open` in `disable_functions`) cannot do this: ask the
@@ -106,10 +106,27 @@ Build and upload again after every change to the levels (the levels are files). 
 (`config.php`), and a check ends after `max_seconds`. If a player closes the page, A stops the ssh
 connection and B stops Lean at once.
 
-**Streaming:** the page streams each test's verdict as it arrives. Some hosts buffer PHP output (FastCGI,
-a proxy): the checks still work, but all verdicts then appear together at the end. `.htaccess` turns off
-compression and buffering where Apache lets it; with nginx in front, `proxy_buffering off` /
-`fastcgi_buffering off` for that file.
+**Streaming:** the page streams each test's verdict as it arrives. Some hosts hold PHP's output in a buffer
+until it fills (found on a `mod_fcgid` setup with an 8 KB buffer: nothing arrived until the whole check
+was over). `run.php` therefore follows each batch of events with `stream_padding` bytes of an SSE
+comment (default 9000, about 270 KB per level), which the browser ignores and which pushes the batch
+out. To test your host, put a small page that echoes numbers with `sleep(1)` and `flush()` on it and compare `?pad=0` with `?pad=16384` using `curl -N`.
+With nginx in front, `proxy_buffering off` / `fastcgi_buffering off` for that file; then
+`'stream_padding' => 0` is enough.
+
+## A local copy of the compiled files on B
+
+If B's home folder is on a network disk, every Lean start reads Mathlib over the network (about 10 s each).
+`leancraft-run` therefore keeps a copy of the compiled files on a local disk (`LEANCRAFT_FAST_DIR`, default
+`/tmp/leancraftgame-<uid>`, about 8 GB) and uses it while it matches the current build. It fills the copy in
+the background when it is missing or out of date (after `deploy/sync.sh`, a Mathlib update or a cleaned
+`/tmp`), and uses the network files meanwhile. To fill it by hand, once:
+
+```bash
+ssh B 'LEANCRAFT_DIR=$HOME/leancraftgame SSH_ORIGINAL_COMMAND=warm ~/leancraftgame/deploy/leancraft-run'
+```
+
+On the setup this was written for (home on NFS), a 13-test level went from 62 s to 8 s with the copy.
 
 ## What a player's check costs
 

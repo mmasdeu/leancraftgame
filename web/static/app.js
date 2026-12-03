@@ -852,7 +852,7 @@ async function runTests(ids = null) {
       }
     }
   } catch (err) {
-    if (err.name !== "AbortError") outcome = ONLINE ? `Could not check your code: ${esc(err.message || String(err))}`
+    if (err.name !== "AbortError") outcome = ONLINE || STATIC_API ? `Could not check your code: ${esc(err.message || String(err))}. Try again in a moment.`
       : `Lost contact with the server (${esc(String(err))}). Is <code>web/server.py</code> still running?`;
   }
   if (controller !== ctl) return;           // superseded or stopped

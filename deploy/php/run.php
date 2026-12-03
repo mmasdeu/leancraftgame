@@ -49,10 +49,35 @@ header('Cache-Control: no-store');
 header('X-Accel-Buffering: no');
 while (ob_get_level() > 0) ob_end_flush();
 function send(string $s): void { echo $s; flush(); }
+/* Some web servers (mod_fcgid: an 8 KB output buffer) hold PHP's output until the buffer fills, so
+ * the verdicts would arrive together at the end. A comment line of this many bytes, which the browser
+ * ignores, after each batch of events pushes them out at once. 0 switches it off. */
+$padding = $cfg['stream_padding'] ?? 9000;
+function padding(): string { global $padding; return $padding > 0 ? ':' . str_repeat(' ', $padding) . "\n\n" : ''; }
 
-$cmd = array_merge([$cfg['ssh']], ['-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
-    '-o', 'ServerAliveInterval=15', '-o', 'StrictHostKeyChecking=yes'], $cfg['ssh_options'],
-    [$cfg['remote'], $cfg['remote_command'] . 'level']);
+/* ssh: the key and the known hosts may be given as text in config.php (when the web server's
+ * account cannot read any file of yours): they are written to private temporary files. */
+function private_file(string $text, string $suffix): string {
+    $path = sys_get_temp_dir() . '/lcg-' . sha1($text) . $suffix;
+    if (!is_file($path) || file_get_contents($path) !== $text) {
+        $tmp = tempnam(sys_get_temp_dir(), 'lcg');
+        chmod($tmp, 0600);
+        file_put_contents($tmp, $text);
+        rename($tmp, $path);
+    }
+    return $path;
+}
+$opts = ['-F', '/dev/null', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
+         '-o', 'ServerAliveInterval=15', '-o', 'StrictHostKeyChecking=yes', '-o', 'IdentitiesOnly=yes'];
+if (!empty($cfg['key_text'])) { $opts[] = '-i'; $opts[] = private_file($cfg['key_text'], '.key'); }
+if (!empty($cfg['known_hosts_text'])) { $opts[] = '-o'; $opts[] = 'UserKnownHostsFile=' . private_file($cfg['known_hosts_text'], '.hosts'); }
+$opts = array_merge($opts, $cfg['ssh_options']);
+if (!empty($cfg['jump'])) {      // B is reached through this machine (same key and known hosts)
+    $hop = array_merge([$cfg['ssh']], $opts, ['-W', '%h:%p', $cfg['jump']]);
+    $opts[] = '-o';
+    $opts[] = 'ProxyCommand=' . implode(' ', array_map('escapeshellarg', $hop));
+}
+$cmd = array_merge([$cfg['ssh']], $opts, [$cfg['remote'], $cfg['remote_command'] . 'level']);
 $p = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
 if (!is_resource($p)) {
     send("event: fatal\ndata: " . json_encode(['message' => 'The checking server could not be started.']) . "\n\n");
@@ -70,7 +95,7 @@ while (true) {
     foreach ($r as $s) {
         $data = fread($s, 8192);
         if ($data === false || $data === '') continue;
-        if ($s === $pipes[1]) { $got = true; send($data); } else { $err .= $data; }
+        if ($s === $pipes[1]) { $got = true; send($data . padding()); } else { $err .= $data; }
     }
     if (feof($pipes[1])) break;
     if ($n === 0) { send(": ping\n\n"); }

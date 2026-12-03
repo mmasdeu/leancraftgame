@@ -7,6 +7,7 @@
     leancraft-run run          one Lean file, for `web/server.py --remote`: reads "<n>\\n" and n bytes
                                of Lean source and prints `lean --json`'s output
     leancraft-run fingerprint  a hash of the game files on B (A compares it with its own)
+    leancraft-run warm         copy Mathlib's and the game's compiled files to a local disk (see below)
 
 A keeps stdin open while it waits. When A hangs up (the player left, or a time limit) stdin ends and
 everything started here is killed at once. The player's code is untrusted (`#eval` can run anything),
@@ -20,9 +21,12 @@ Settings (environment; for a forced ssh command, put them before the path in aut
   LEANCRAFT_DIR       the game checkout on B, built with `lake build LeanCraftGame`  (default ~/leancraftgame)
   LEANCRAFT_BWRAP     the bubblewrap program (default: `bwrap` on PATH, ~/bin, ~/.local/bin)
   LEANCRAFT_MAX_LEAN  Lean processes at once, over all players (default 4; level mode)
-  LEANCRAFT_JOBS      tests of one level checked in parallel (default 2; level mode)
+  LEANCRAFT_JOBS      tests of one level checked in parallel (default: LEANCRAFT_MAX_LEAN; level mode)
   LEANCRAFT_MEM_MB    address-space limit of one Lean process, in MB (default 40000, 0 = none)
   LEANCRAFT_MAX_KB    largest input accepted, in KB (default 200)
+  LEANCRAFT_FAST_DIR  a local-disk folder for the copy of the compiled files (default /tmp/leancraftgame-<uid>).
+                      A home folder on a network disk makes every Lean start 2-3 times slower; `warm` (also
+                      started in the background, once, when the copy is missing or out of date) fills it.
 """
 import fcntl
 import hashlib
@@ -109,7 +113,7 @@ def on_hangup(stdin, action):
 def run_file():
     stdin = sys.stdin.buffer
     src = read_input(stdin)
-    env = lean_env()
+    env = fast_env(lean_env())
     with tempfile.TemporaryDirectory(prefix="lcg-") as tmp:
         (Path(tmp) / "Check.lean").write_bytes(src)
         os.chmod(tmp, 0o755)
@@ -152,11 +156,102 @@ class FileSlots:
         self.mine.f.close()        # closing releases the lock
 
 
+FAST_KEEP = ("*.olean", "*.olean.*", "*.ir", "*.ir.*")
+
+
+def fast_dir():
+    return Path(os.environ.get("LEANCRAFT_FAST_DIR") or f"/tmp/leancraftgame-{os.getuid()}")
+
+
+def mirror_key(env):
+    """What the copy must match: Lean's search path, the toolchain and every compiled file of the game."""
+    h = hashlib.sha256(env.get("LEAN_PATH", "").encode())
+    for f in ("lean-toolchain", "lake-manifest.json"):
+        h.update((DIR / f).read_bytes())
+    for f in sorted((DIR / ".lake" / "build" / "lib" / "lean").rglob("*.olean")):
+        st = f.stat()
+        h.update(f"{f}:{st.st_size}:{int(st.st_mtime)}".encode())
+    return h.hexdigest()
+
+
+def fast_env(env):
+    """env with LEAN_PATH pointing at the local copy, when there is one that matches this build."""
+    fast = fast_dir()
+    try:
+        ready = json.loads((fast / "ready.json").read_text())
+    except (OSError, ValueError):
+        ready = None
+    if ready and ready.get("key") == mirror_key(env):
+        paths = [p for p in env.get("LEAN_PATH", "").split(":") if p]
+        return {**env, "LEAN_PATH": ":".join(str(fast / str(i)) for i in range(len(paths)))}
+    # missing or stale: fill it in the background, once, and use the network paths meanwhile
+    try:
+        subprocess.Popen([sys.executable, __file__, "warm"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True,
+                         env={**os.environ, "SSH_ORIGINAL_COMMAND": ""})
+    except OSError:
+        pass
+    return env
+
+
+def warm(background=False):
+    """Copy the compiled files of every folder on Lean's search path to the local disk."""
+    env = lean_env()
+    fast = fast_dir()
+    fast.mkdir(parents=True, exist_ok=True)
+    lock = open(fast / "warm.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("another warm is running")
+        return
+    key = mirror_key(env)
+    try:
+        if json.loads((fast / "ready.json").read_text()).get("key") == key:
+            print("already up to date")
+            return
+    except (OSError, ValueError):
+        pass
+    (fast / "ready.json").unlink(missing_ok=True)       # not usable while it is being rewritten
+    paths = [p for p in env.get("LEAN_PATH", "").split(":") if p]
+    for i, src in enumerate(paths):
+        if not Path(src).is_dir():                       # a package that was never built
+            continue
+        cmd = ["rsync", "-a", "--delete", "--include=*/"] + [f"--include={k}" for k in FAST_KEEP] + ["--exclude=*",
+               src.rstrip("/") + "/", str(fast / str(i)) + "/"]
+        subprocess.run(cmd, check=True)
+    tmp = fast / "ready.tmp"
+    tmp.write_text(json.dumps({"key": key, "paths": paths}))
+    tmp.replace(fast / "ready.json")
+    print(f"copied {len(paths)} folders to {fast}")
+
+
+def cached_lean_env(work):
+    """lean_env(), remembered between requests: `lake env` takes seconds on a network disk. The
+    memory is dropped when the toolchain, the manifest or the checkout changes."""
+    h = hashlib.sha256(str(DIR).encode())
+    for f in ("lean-toolchain", "lake-manifest.json"):
+        h.update((DIR / f).read_bytes())
+    path, key = work / "lean_env.json", h.hexdigest()
+    try:
+        saved = json.loads(path.read_text())
+        if saved.get("key") == key and Path(saved["env"].get("LEAN", "/")).exists():
+            return saved["env"]
+    except (OSError, ValueError, KeyError):
+        pass
+    env = lean_env()
+    work.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"lean_env.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"key": key, "env": env}))
+    tmp.replace(path)
+    return env
+
+
 def run_level():
     stdin = sys.stdin.buffer
     req = json.loads(read_input(stdin))
-    env = lean_env()
     work = Path(os.environ.get("LEANCRAFT_WORK") or HOME / ".cache" / "leancraftgame")
+    env = fast_env(cached_lean_env(work))
     os.environ["LEANCRAFT_ROOT"], os.environ["LEANCRAFT_WORK"] = str(DIR), str(work)
     sys.path.insert(0, str(DIR / "web"))
     import server
@@ -175,7 +270,7 @@ def run_level():
     run, events = server.Run(), queue.Queue()
     on_hangup(stdin, run.cancel)
     threading.Thread(target=server.run_level, daemon=True,
-                     args=(run, n, req["code"], events, int(os.environ.get("LEANCRAFT_JOBS", "2")),
+                     args=(run, n, req["code"], events, int(os.environ.get("LEANCRAFT_JOBS") or os.environ.get("LEANCRAFT_MAX_LEAN", "4")),
                            getattr(server, "BASE_TIMEOUT", 60), server.Cache(), tests and set(tests), bool(req.get("stopOnFail")))).start()
     out = sys.stdout
     while (ev := events.get()) is not None:
@@ -194,8 +289,10 @@ def main():
         run_file()
     elif what == "level":
         run_level()
+    elif what == "warm":
+        warm()
     else:
-        sys.exit("usage: leancraft-run level | run | fingerprint")
+        sys.exit("usage: leancraft-run level | run | fingerprint | warm")
 
 
 if __name__ == "__main__":
