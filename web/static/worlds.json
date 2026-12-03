@@ -1,0 +1,30 @@
+{
+  "worlds": [
+    {"name": "Basics World", "needs": [],
+     "blurb": "Names, functions, choices and recursion: the first definitions you write."},
+    {"name": "Statements World", "needs": ["Basics World"],
+     "blurb": "Prop, and, or, not: writing statements instead of computing values."},
+    {"name": "Numbers World", "needs": ["Statements World"],
+     "blurb": "Types of numbers and their traps: casts, truncated subtraction, division by zero."},
+    {"name": "Quantifiers World", "needs": ["Statements World"],
+     "blurb": "∀, ∃ and → about sequences: the order of quantifiers and bounded quantifiers."},
+    {"name": "Predicate World", "needs": ["Quantifiers World"],
+     "blurb": "The first real definitions: going to infinity, injective, bounded, monotone. Then write the tests."},
+    {"name": "Library World", "needs": ["Quantifiers World", "Numbers World"],
+     "blurb": "Speaking Mathlib: sets, library names, generality, divisibility and relations."},
+    {"name": "Finite Sums World", "needs": ["Library World"],
+     "blurb": "∑ and Finset: sums, filters and counting, closed forms."},
+    {"name": "Analysis World", "needs": ["Numbers World", "Predicate World"],
+     "blurb": "ε-δ in the reals: limits, continuity, Cauchy sequences, cluster values."},
+    {"name": "Structure Syntax World", "needs": ["Numbers World"],
+     "blurb": "Declaring, building, updating and extending structures."},
+    {"name": "Structure World", "needs": ["Structure Syntax World", "Quantifiers World"],
+     "blurb": "Structures with axioms: orders, metric spaces, someone else's groups."},
+    {"name": "Classes World", "needs": ["Structure World", "Library World"],
+     "blurb": "One notation, many types: classes, instances and instances that depend on instances."},
+    {"name": "Faithfulness World", "needs": ["Predicate World", "Library World"],
+     "blurb": "Audit a formal statement: the AI proved a famous theorem. Did it?"},
+    {"name": "Topology World", "needs": ["Library World", "Structure World"],
+     "blurb": "A first course in topology: open sets, continuity, compactness, connectedness, convergence."}
+  ]
+}

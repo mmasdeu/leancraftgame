@@ -140,7 +140,7 @@ const ABBREV = {
   "ne": "≠", "neq": "≠", "le": "≤", "<=": "≤", "leq": "≤", "ge": "≥", ">=": "≥", "geq": "≥",
   "N": "ℕ", "nat": "ℕ", "Z": "ℤ", "Q": "ℚ", "R": "ℝ", "C": "ℂ",
   "fun": "λ", "lam": "λ", "x": "×", "times": "×", "circ": "∘", "comp": "∘", "o": "∘",
-  "in": "∈", "notin": "∉", "sub": "⊆", "subset": "⊂", "cap": "∩", "cup": "∪", "empty": "∅",
+  "in": "∈", "notin": "∉", "sub": "⊆", "subset": "⊂", "cap": "∩", "cup": "∪", "bigcup": "⋃", "bigcap": "⋂", "^c": "ᶜ", "empty": "∅",
   "inv": "⁻¹", "-1": "⁻¹", "<": "⟨", ">": "⟩", ".": "·", "cdot": "·", "|": "∣", "mid": "∣",
   "mapsto": "↦", "|->": "↦", "top": "⊤", "bot": "⊥", "sum": "∑", "prod": "∏", "infty": "∞",
   "a": "α", "alpha": "α", "b": "β", "beta": "β", "g": "γ", "gamma": "γ", "d": "δ", "delta": "δ",
@@ -378,6 +378,7 @@ function track(event, id) {
 let hosted = null;                     // online: { levels: every level with its tests, prelude }
 
 let levels = [], level = null;
+let worlds = [];                       // [{name, needs, blurb}]: the map of worlds (worlds.json)
 
 async function loadLevels() {
   if (ONLINE) {
@@ -386,47 +387,171 @@ async function loadLevels() {
     hosted = { levels: all, prelude };
     levels = all.map(({ id, num, world, title, skill }) => ({ id, num, world, title, skill }));
   } else levels = await (await fetch(apiUrl("levels"))).json();
+  await loadWorlds();
   // the Welcome page for a first visit; otherwise where the player was (a link wins)
   const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "intro");
   if (want === "intro") return openIntro();
+  if (want === "home") return openHome();
   const id = /^\d+$/.test(want) ? Number(want) : want;
   await openLevel(levels.some((l) => l.id === id) ? id : levels[0].id);
 }
 
-/* The level menu shows every world, and the levels of the open worlds only. By default that
-   is the world of the current level; a click on a world opens or closes it (until the player
-   moves to another level). */
-let worldToggled = {};                 // world -> true/false, set by clicking on it
+/* The level menu shows the levels of the world being played; other worlds are reached through
+   Home (the map of worlds). On the Welcome page and on Home there are no levels in the menu. */
 const levelLabel = (l) => typeof l.id === "string" ? l.id : String(l.num);
 
 function renderTabs() {
   const cleared = store.get("cleared", []);
-  const current = level ? level.world : null;
-  let html = `<button class="level-tab welcome${level ? "" : " active"}" data-id="intro"
+  const atHome = document.body.classList.contains("home-mode");
+  let html = `<button class="level-tab home${atHome ? " active" : ""}" data-id="home"
+    title="The map of worlds"><span class="ttl">⌂ Home</span></button>
+    <button class="level-tab welcome${level || atHome ? "" : " active"}" data-id="intro"
     title="What Lean is, and how this game works"><span class="ttl">Welcome</span></button>`;
-  for (const world of [...new Set(levels.map((l) => l.world))]) {
-    const inWorld = levels.filter((l) => l.world === world);
-    const open = worldToggled[world] ?? world === current;
+  if (level) {
+    const inWorld = levels.filter((l) => l.world === level.world);
     const done = inWorld.filter((l) => cleared.includes(l.id)).length;
-    html += `<span class="world${open ? " open" : ""}"><button class="world-toggle" data-world="${esc(world)}"
-      aria-expanded="${open}" title="${open ? "Hide" : "Show"} the levels of this world"><span class="caret">${open ? "▾" : "▸"}</span>
-      ${esc(world)} <span class="count">${done}/${inWorld.length}</span></button>`;
-    if (open) for (const l of inWorld)
-      html += `<button class="level-tab${level && l.id === level.id ? " active" : ""}" data-id="${l.id}"
+    html += `<span class="world open"><span class="world-name">${esc(level.world)} <span class="count">${done}/${inWorld.length}</span></span>`;
+    for (const l of inWorld)
+      html += `<button class="level-tab${l.id === level.id ? " active" : ""}" data-id="${l.id}"
         title="Level ${levelLabel(l)} · ${esc(l.title)} (${esc(l.skill)})"><span class="num">${levelLabel(l)}</span>
         <span class="ttl">${esc(l.title)}</span>${cleared.includes(l.id) ? doneMark(l.id) : ""}</button>`;
     html += "</span>";
   }
   $("levels").innerHTML = html;
   for (const b of $("levels").querySelectorAll("button")) {
-    if (b.dataset.world) b.onclick = () => {
-      worldToggled[b.dataset.world] = b.getAttribute("aria-expanded") !== "true";
-      renderTabs();
-      $("levels").querySelector(`.world-toggle[data-world="${CSS.escape(b.dataset.world)}"]`)?.focus();
-    };
-    else b.onclick = () => (b.dataset.id === "intro" ? openIntro()
+    b.onclick = () => (b.dataset.id === "intro" ? openIntro() : b.dataset.id === "home" ? openHome(level ? level.world : null)
       : openLevel(/^\d+$/.test(b.dataset.id) ? Number(b.dataset.id) : b.dataset.id));
   }
+}
+
+/* ------------------------------------------------------------ Home: the map of worlds */
+
+/* Worlds depend on each other (worlds.json: `needs`). A world is open once every world it
+   needs is complete (all its levels cleared), or when the player already cleared a level in
+   it (progress made before the map existed), or when "Unlock every world" is ticked. Inside a
+   world the levels can be played in any order. A link to a level (?level=…) always works. */
+async function loadWorlds() {
+  const names = [...new Set(levels.map((l) => l.world))];
+  try {
+    const r = await fetch("worlds.json");
+    if (!r.ok) throw new Error(r.status);
+    worlds = (await r.json()).worlds.filter((w) => names.includes(w.name));
+    for (const w of worlds) w.needs = w.needs.filter((n) => names.includes(n));
+  } catch { worlds = []; }
+  for (const [i, n] of names.entries())             // a world missing from the file: after the previous one
+    if (!worlds.some((w) => w.name === n)) worlds.push({ name: n, needs: i ? [names[i - 1]] : [], blurb: "" });
+}
+const worldLevels = (name) => levels.filter((l) => l.world === name);
+const worldDone = (name) => { const c = store.get("cleared", []); return worldLevels(name).every((l) => c.includes(l.id)); };
+const worldStarted = (name) => { const c = store.get("cleared", []); return worldLevels(name).some((l) => c.includes(l.id)); };
+function isLocked(name) {
+  if (store.get("unlockAll", false) || worldStarted(name)) return false;
+  const w = worlds.find((x) => x.name === name);
+  return Boolean(w) && w.needs.some((n) => !worldDone(n));
+}
+const shortName = (n) => n.replace(/ World$/, "");
+
+/* Column of a world = length of the longest chain of prerequisites below it. */
+function worldLayers() {
+  const depth = {};
+  const of = (n, seen = []) => depth[n] ??= seen.includes(n) ? 0
+    : 1 + Math.max(-1, ...worlds.find((w) => w.name === n).needs.map((m) => of(m, [...seen, n])));
+  for (const w of worlds) of(w.name);
+  const cols = [];
+  for (const w of worlds) (cols[depth[w.name]] ??= []).push(w.name);
+  const layers = cols.filter(Boolean), row = {};
+  layers.forEach((names, c) => {            // order each column by the rows of its prerequisites (fewer crossings)
+    const key = (n) => { const rs = worlds.find((w) => w.name === n).needs.map((m) => row[m]); return rs.length ? rs.reduce((a, b) => a + b) / rs.length : 0; };
+    names.sort((a, b) => key(a) - key(b));
+    names.forEach((n, r) => { row[n] = r + (layers.reduce((m, l) => Math.max(m, l.length), 0) - names.length) / 2; });
+  });
+  return layers;
+}
+
+let homeSelected = null;
+async function openHome(select = null) {
+  stopRun();
+  level = null;
+  store.set("level", "home");
+  history.replaceState(null, "", "?level=home");
+  document.title = "Lean Craft Game · Home";
+  document.body.classList.add("intro-mode", "home-mode");
+  const open = worlds.filter((w) => !isLocked(w.name) && !worldDone(w.name));
+  homeSelected = select ?? (homeSelected && worlds.some((w) => w.name === homeSelected) ? homeSelected
+    : (open[0] ?? worlds[0]).name);
+  renderTabs();
+  renderHome();
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  const W = 146, H = 58, GX = 42, GY = 16, PAD = 8;
+  const cols = worldLayers();
+  const rows = Math.max(...cols.map((c) => c.length));
+  const pos = {};
+  cols.forEach((names, c) => names.forEach((n, r) => {
+    pos[n] = { x: PAD + c * (W + GX), y: PAD + (r + (rows - names.length) / 2) * (H + GY) };
+  }));
+  const width = PAD * 2 + cols.length * W + (cols.length - 1) * GX, height = PAD * 2 + rows * H + (rows - 1) * GY;
+  const cleared = store.get("cleared", []);
+  const state = (n) => (worldDone(n) ? "done" : isLocked(n) ? "locked" : "open");
+  let edges = "";
+  for (const w of worlds) for (const n of w.needs) {
+    const a = pos[n], b = pos[w.name];
+    if (!a || !b) continue;
+    const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2, mx = (x1 + x2) / 2;
+    edges += `<path class="edge ${worldDone(n) ? "met" : ""}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2 - 4},${y2}"
+      marker-end="url(#arrow)"/>`;
+  }
+  const nodes = worlds.map((w) => {
+    const ls = worldLevels(w.name), done = ls.filter((l) => cleared.includes(l.id)).length, p = pos[w.name];
+    const needs = w.needs.filter((n) => !worldDone(n));
+    return `<button class="node ${state(w.name)}${w.name === homeSelected ? " selected" : ""}" data-world="${esc(w.name)}"
+      style="left:${p.x}px;top:${p.y}px;width:${W}px;height:${H}px"
+      title="${esc(w.blurb)}${isLocked(w.name) ? ` (first: ${esc(needs.map(shortName).join(", "))})` : ""}">
+      <span class="nname">${state(w.name) === "locked" ? "🔒 " : state(w.name) === "done" ? "✓ " : ""}${esc(shortName(w.name))}</span>
+      <span class="nbar"><span style="width:${(100 * done) / ls.length}%"></span></span>
+      <span class="ncount">${done}/${ls.length} levels</span></button>`;
+  }).join("");
+  $("intro").innerHTML = `<h1>Home</h1>
+    <p>The worlds of the game and what each one needs. A world opens when the worlds that lead to it are
+    complete; inside a world, play the levels in any order. Click a world to see its levels.</p>
+    <div class="mapwrap"><div class="map" style="width:${width}px;height:${height}px">
+      <svg width="${width}" height="${height}" aria-hidden="true"><defs>
+        <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" class="arrowhead"/></marker></defs>${edges}</svg>${nodes}</div></div>
+    <p class="map-key muted"><span class="k open"></span> open <span class="k done"></span> complete
+      <span class="k locked"></span> locked (finish the worlds that lead to it)
+      · <label><input type="checkbox" id="unlock-all"${store.get("unlockAll", false) ? " checked" : ""}> Unlock every world</label></p>
+    <div id="world-panel"></div>`;
+  for (const b of $("intro").querySelectorAll(".node")) b.onclick = () => { homeSelected = b.dataset.world; renderHome(); };
+  $("unlock-all").onchange = (ev) => { store.set("unlockAll", ev.target.checked); renderTabs(); renderHome(); };
+  renderWorldPanel();
+}
+
+function renderWorldPanel() {
+  const w = worlds.find((x) => x.name === homeSelected);
+  if (!w) return;
+  const cleared = store.get("cleared", []), ls = worldLevels(w.name);
+  const missing = w.needs.filter((n) => !worldDone(n));
+  const next = ls.find((l) => !cleared.includes(l.id));
+  const needs = w.needs.length
+    ? `<p class="needs">Needs: ${w.needs.map((n) => `<button class="chip ${worldDone(n) ? "ok" : ""}" data-goto="${esc(n)}">${
+        worldDone(n) ? "✓" : "○"} ${esc(shortName(n))}</button>`).join(" ")}</p>` : "";
+  const locked = isLocked(w.name);
+  $("world-panel").innerHTML = `<section class="wpanel"><h2>${esc(w.name)}</h2><p>${esc(w.blurb)}</p>${needs}
+    ${locked ? `<p class="muted">🔒 Locked until ${esc(missing.map(shortName).join(" and "))} ${missing.length > 1 ? "are" : "is"} complete.
+      Levels are still reachable from a link, or tick <b>Unlock every world</b>.</p>` : ""}
+    <div class="cards">${ls.map((l) => `<button class="card${cleared.includes(l.id) ? " cleared" : ""}" data-id="${l.id}"
+      ${locked ? "disabled" : ""} title="${esc(l.title)} (${esc(l.skill)})"><span class="num">${levelLabel(l)}</span>
+      <span class="ttl">${esc(l.title)}</span><span class="skill">${esc(l.skill)}</span>${cleared.includes(l.id) ? doneMark(l.id) : ""}</button>`).join("")}</div>
+    ${!locked && next ? `<p><button class="primary" id="continue">${ls.some((l) => cleared.includes(l.id)) ? "Continue" : "Start"}
+      with ${levelLabel(next)}: ${esc(next.title)} →</button></p>` : ""}</section>`;
+  for (const b of $("world-panel").querySelectorAll(".card")) b.onclick = () => {
+    openLevel(/^\d+$/.test(b.dataset.id) ? Number(b.dataset.id) : b.dataset.id);
+  };
+  for (const b of $("world-panel").querySelectorAll(".chip")) b.onclick = () => { homeSelected = b.dataset.goto; renderHome(); };
+  if ($("continue")) $("continue").onclick = () => openLevel(next.id);
 }
 
 /* The Welcome page: the introduction replaces the editor and the report. */
@@ -439,11 +564,13 @@ async function openIntro() {
   history.replaceState(null, "", "?level=intro");
   document.title = "Lean Craft Game · Welcome";
   document.body.classList.add("intro-mode");
-  worldToggled = {};
+  document.body.classList.remove("home-mode");
   renderTabs();
   $("intro").innerHTML = markdown(text) + `<p class="start"><button class="primary" id="start">
-    Start with level 1: ${esc(levels[0].title)} →</button></p>`;
+    Start with level 1: ${esc(levels[0].title)} →</button>
+    <button id="to-map">Or open the map of worlds</button></p>`;
   $("start").onclick = () => openLevel(levels[0].id);
+  $("to-map").onclick = () => openHome();
   if (GOATCOUNTER) {
     $("start").parentElement.insertAdjacentHTML("beforebegin", `<p class="counting"><label>
       <input type="checkbox" id="analytics"${countingOn() ? " checked" : ""}>
@@ -455,7 +582,7 @@ async function openIntro() {
 
 async function openLevel(id) {
   stopRun();
-  document.body.classList.remove("intro-mode");
+  document.body.classList.remove("intro-mode", "home-mode");
   if (ONLINE) {
     const full = hosted.levels.find((l) => l.id === id);
     level = { ...full, tests: full.tests.map((t, i) => ({ id: i, name: t.name, kind: t.kind })) };
@@ -463,7 +590,6 @@ async function openLevel(id) {
   store.set("level", id);
   history.replaceState(null, "", `?level=${id}`);
   document.title = `Lean Craft Game · ${level.title}`;
-  worldToggled = {};
   renderTabs();
   $("intro").innerHTML = markdown(level.intro);
   src.value = store.get(`draft.${id}`, level.template);
@@ -748,8 +874,10 @@ function updateSummary(note = "") {
     if (wasHidden) renderTests();          // a cleared level shows every test
     const next = levels[levels.findIndex((l) => l.id === level.id) + 1];
     setSummary("cleared", `🏆 <b>Level cleared!</b> Every test passed on this code.${line}${starsLine()}` +
-      (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "You have cleared the last level."));
+      (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "You have cleared the last level.") +
+      ` <button id="to-home">${worldDone(level.world) ? `🎉 ${esc(level.world)} complete: back to the map` : "Back to the map"}</button>`);
     if (next) $("next").onclick = () => openLevel(next.id);
+    $("to-home").onclick = () => openHome(level.world);
   } else if (failed) {
     setSummary("failed", `${pre}🔁 <b>Not yet.</b> Read the ❌ test below: it tells you what your
       definition gets wrong.${line}`);

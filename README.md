@@ -84,6 +84,8 @@ set in `level.json`.
   extending), axioms and models, and `class` and `instance`.
 * **Predicate, Faithfulness:** writing definitions about sequences and functions, and
   auditing a formal statement (the three original levels are described below).
+* **Home:** the map of worlds and what each needs (`web/static/worlds.json`); worlds open as their
+  prerequisites are completed, levels inside a world in any order.
 * **Topology:** T1–T15 form a coherent course from sets and topology axioms through
   examples, continuity, homeomorphisms, subspaces, products, compactness, connectedness,
   separation and neighbourhood-filter convergence. The detailed curriculum is in

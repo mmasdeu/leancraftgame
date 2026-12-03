@@ -20,6 +20,23 @@ produce the function that exposes it. The Predicate world goes one step further:
 "Be the referee" the player writes the test suite, and hidden *mutants* (wrong
 definitions) must each fail one of the player's tests.
 
+## The map of worlds (Home)
+
+The **Home** tab shows the worlds as a graph (`web/static/worlds.json`: for each world its
+`name`, `blurb` and `needs`, the worlds that lead to it). A world opens once every world it
+needs is complete (all its levels cleared); inside a world the levels can be played in any
+order. A world in which the player already cleared a level stays open (progress made before the
+map existed), "Unlock every world" on the page opens everything, and a link `?level=…` always
+works. `check_levels.py --static` checks that every world is listed once, that every
+prerequisite exists and that the graph has no cycle.
+
+```
+Basics → Statements → Numbers ──────────→ Structure Syntax → Structure ─┬→ Classes
+                    └→ Quantifiers → Predicate ─→ Analysis (also Numbers) │   (also Library)
+                                  └→ Library (also Numbers) → Finite Sums
+Faithfulness needs Predicate + Library;  Topology needs Library + Structure
+```
+
 ## How a level is played
 
 Three mechanics keep the player reasoning about meaning, instead of turning a list of
@@ -126,6 +143,21 @@ directories in that order. Inserting a level means renumbering the ones after it
 | 58 | L58 | Faithfulness | The AI proved the infinitude of primes! | auditing |
 | 59 | L59 | Faithfulness | The AI proved the Collatz conjecture! | auditing |
 | 60 | L60 | Faithfulness | The AI proved Goldbach! | auditing |
+| T1 | T1 | Topology | Sets and operations | writing |
+| T2 | T2 | Topology | Families of sets | writing |
+| T3 | T3 | Topology | Relations and partitions | writing |
+| T4 | T4 | Topology | The definition of a topology | writing |
+| T5 | T5 | Topology | Standard examples of topologies | writing |
+| T6 | T6 | Topology | Closed sets and closure | writing |
+| T7 | T7 | Topology | Bases and generated topologies | writing |
+| T8 | T8 | Topology | Continuous maps | writing |
+| T9 | T9 | Topology | Bijective need not mean homeomorphic | reading |
+| T10 | T10 | Topology | Subspace topology | writing |
+| T11 | T11 | Topology | Product topology | writing |
+| T12 | T12 | Topology | Compactness | writing |
+| T13 | T13 | Topology | Connectedness | writing |
+| T14 | T14 | Topology | Separation axioms | writing |
+| T15 | T15 | Topology | Neighbourhoods, filters and convergence | writing |
 
 Symbols are introduced when they are first needed, each with its plain-ASCII
 spelling where Lean has one. The **∀ Symbols** drawer in the browser lists all
@@ -719,6 +751,117 @@ of them with the keys to type them, and has a typing drill.
   | only 2 is prime | false | the AI's precedence bug |
   | real primes | open | "proved an open problem: probably vacuous" |
 
+---
+
+## Topology World: a first course in topology (T1–T15)
+
+A second course that reuses the habits of the first. It starts from sets and the
+`∀`, `∃`, `→`, `∧` of the Quantifiers world, builds a topology from its three axioms,
+and ends with compactness, connectedness and convergence. Every level is a *writing*
+level in which the traps are mathematical: a definition that compiles and is false for
+a topology on two points, a continuous bijection that is not a homeomorphism, a basis
+that is not closed under intersection. T9 ("Bijective need not mean homeomorphic") is the
+*reading* level of the world: the player refutes a colleague's claim with witnesses.
+
+Because the referee cannot invent a set to witness a claim, the hard facts about a
+definition (a family that is not closed under unions, `{0}` is not open in the
+cofinite topology) are *signature checks*: Lean proofs that accept the right definition
+and reject the wrong ones with a message. The hidden tests carry the concrete claims that do
+settle, on small spaces (`Bool`, `Fin 3`, the discrete, indiscrete and Sierpiński
+topologies), and the predictions. The prefixed IDs `T1`–`T15` are the directory names,
+the URL segments and the players' saved-progress keys; the levels come after L60.
+`docs/topology-curriculum.md` is the contract for the exercises.
+
+### T1. Sets and operations (T1) · writing
+* **Teaches:** `x ∈ s`, `∩`, `∪`, `∅`, `{0, 1}`; images `f '' s` and preimages `f ⁻¹' t` (`\-1` then `'`); `{α : Type*}` as "any type"; a family of sets is a `Set (Set α)`; bounded `∀ x ∈ s` from the Sets level reused for covers.
+* **Worked example:** `IsInvariant f s := ∀ x ∈ s, f x ∈ s` ("f never leaves s", equivalently `f '' s ⊆ s`).
+* **Task:** `MyDisjoint s t`, `IsCover s C` (every point of `s` lies in some member of `C`), `PreimagesPreserveOperations f` (union and intersection, both for all sets); then a spot-the-bug style task: a colleague's `DirectImagesPreserveIntersections` is given and the player supplies `counterexampleMap : Bool → Bool` and two sets `counterexampleS`, `counterexampleT` that break it.
+* **Tests catch:** `∃ x, x ∈ s ∧ x ∈ t` for disjointness (a set is disjoint from its complement; `∅` from every set), `s ≠ t` for "disjoint" (`{0,1}` and `{1}` differ and overlap); in covers: one member containing everything (`{0,1}` by `{{0},{1}}`), `⋃₀ C = s` (covers may stick out; `∅` is covered by `{{0}}`), `∃ x ∈ s` instead of `∀ x ∈ s` (`{0,1,2}` by `{{0,1},{1}}`); preimage conjunct missing (rejected by the signature checks) and a `False`-like definition (`n / 2`); in the counterexample: the identity map and equal sets (the image of the intersection equals the intersection of the images). Any non-injective map with two disjoint sets mapped together is accepted (`fun _ => true` or `fun _ => false`, either order).
+
+### T2. Families of sets (T2) · writing
+* **Teaches:** `Set (Set α)` as a family; subfamily `D ⊆ C`; `⋃₀ D` and `⋂₀ D` (`\bigcup`/`\bigcap` then `\_0`); the conventions `⋃₀ ∅ = ∅` and `⋂₀ ∅ = univ`; a finite family as a `List (Finset (Fin 3))` with `Finset.univ`; "closed under an operation".
+* **Worked example:** `ClosedUnderSubsets C := ∀ s ∈ C, ∀ t, t ⊆ s → t ∈ C`.
+* **Task:** `ClosedUnderUnions C` and `ClosedUnderIntersections C` (all subfamilies), `ClosedUnderBinaryIntersections C` (two members); then two families on `Fin 3` containing `∅` and `univ`: `interOnly` (closed under pairwise intersections, not under unions) and `unionOnly` (closed under unions, not under intersections).
+* **Tests catch:** binary unions or nonempty subfamilies in place of all subfamilies (signature checks reject; the empty family is not closed under unions or arbitrary intersections but is closed under binary intersections; `{univ}` is closed under arbitrary intersections), `∪` for `∩`; lists that swap the two roles, omit `univ`, or are closed under both operations. Any valid pair of families is accepted.
+
+### T3. Relations and partitions (T3) · writing
+* **Teaches:** a relation as `R : α → α → Prop`; reflexive, symmetric, transitive as independent properties (`≤`, `≠`, "at most 1 apart" as examples); equivalence relation and class; fibres and partitions as sources of equivalence relations.
+* **Worked example:** `SameFiber f x y := f x = f y` (for `n % 3`, 1 and 4 are related; the class of 1 is `{1, 4, 7, …}`).
+* **Task:** `MyReflexive`, `MySymmetric`, `MyTransitive`; the structure `MyEquivalence R` with one field for each; `EquivClass R x := {y | R x y}`; `SameBlock P x y` for a partition `P : Set (Set α)`.
+* **Tests catch:** `∀ x y, R x y` for reflexive, reflexivity written for symmetry, `∃ z, R y z → R x z` for transitivity; `≠` (symmetric, not reflexive, not transitive) and "at most 1 apart" (not transitive); a copy-pasted structure field (signature check); classes in the wrong direction (`≤`: `3` is in the class of `2`, `1` is not) or collapsed to `{x}`; `SameBlock` with `→` instead of `∧` (true whenever one block misses `x`), with `∀ B ∈ P`, or with a block outside `P` (signature check).
+
+### T4. The definition of a topology (T4) · writing
+* **Teaches:** a topology as a structure (data `IsOpen` and three axioms): `univ` is open, any union of open sets is open (`⋃₀ C`), the intersection of two open sets is open; `∅` follows from the empty union; why arbitrary intersections cannot be an axiom (`⋂ (-1/n, 1/n) = {0}`).
+* **Worked example:** `structure MyCover (α) where Members : Set (Set α); covers : ∀ x, ∃ U ∈ Members, x ∈ U`.
+* **Task:** complete the three axiom fields of `MyTopology`.
+* **Tests catch:** over-strong axioms reject real topologies (discrete on `ℕ`, `{∅, univ}` and `{∅, {true}, univ}` on `Bool` must be accepted); `{∅}`, the empty family, and `{{true}, {false}}` (no `univ`, no `∅`) must be rejected. The other slips (`∪` for `∩`, binary instead of arbitrary unions, an unconditional union axiom, arbitrary intersections, `IsOpen ∅` instead of `IsOpen univ`) are rejected by the signature checks, since the referee cannot invent witness sets.
+
+### T5. Standard examples of topologies (T5) · writing
+* **Teaches:** the four ready-made constructions `discrete α`, `indiscrete α`, `particularPoint p`, `cofinite α` and what `τ.IsOpen s` says in each; Sierpiński space as the particular-point topology at `true`.
+* **Worked example:** `discreteOnFin3 : MyTopology (Fin 3) := discrete (Fin 3)`.
+* **Task:** build `discreteOnNat`, `indiscreteOnNat`, `sierpinskiSpace`, `particularPointAtZero`, `cofiniteOnNat` from verbal descriptions.
+* **Tests catch:** discrete and indiscrete swapped; Sierpiński as discrete, indiscrete, or at `false` instead of `true`; the particular point `1` instead of `0`; cofinite replaced by discrete, indiscrete or particular-point (the signature check shows `{0}` is not open in the cofinite topology on `ℕ`, which the referee cannot refute). The library name `sierpinski` is accepted as well.
+
+### T6. Closed sets and closure (T6) · writing
+* **Teaches:** closed = open complement (and that closed is not "not open"); interior as the union of all open subsets; closure as the intersection of all closed supersets; `⋂₀` (`\I0`) as the twin of `⋃₀`; set-builder families such as `{U | τ.IsOpen U ∧ x ∈ U}`; dense (closure is everything) and clopen.
+* **Worked example:** `OpenAround τ x` (the open sets around a point) and `Cell τ x := ⋂₀ OpenAround τ x` (in Sierpiński space `Cell sierpinski true = {true}`, `Cell sierpinski false = univ`).
+* **Task:** `MyClosed`, `MyInterior`, `MyClosure`, `Dense`, `Clopen`. Predictions: the closure of `{true}` in Sierpiński space is everything; `{true}` is closed there (false); the interior of `{false}` is empty; `{true}` is dense in the discrete topology (false).
+* **Tests catch:** closed defined as open or as not open (`{true}` in Sierpiński, discrete and indiscrete `Bool`, `∅` and `univ`); closure by a union (everything) or without `s ⊆ C` (always empty) or over open sets; interior by an intersection or over closed sets; `Dense` as "nonempty" (`{false}` is not dense in Sierpiński space, `{true}` is not dense in the discrete topology); clopen as "open or closed" or as just "open".
+
+### T7. Bases and generated topologies (T7) · writing
+* **Teaches:** a basis covers and refines intersections (`x ∈ U ∩ V` has `W` with `x ∈ W ⊆ U ∩ V`), `U ∩ V` need not be a member; a basis is not a topology; the generated opens (every point of `s` has a member of `B` inside `s`, so `∅` is open); a basis need not be closed under intersection, so a "closed under ∩" test is too strict.
+* **Worked example:** `FinerThan B C := ∀ U ∈ B, ∃ V ∈ C, U ⊆ V`.
+* **Task:** `CoversBy`, `IntersectionRefines`, `GeneratedOpen`; then read a colleague's `NaiveBasis` (covers and closed under `∩`) and give two members `firstCell`, `secondCell` of `cells = {{0,1,2},{1,2,3},{1},{2}}` whose intersection is not a member. Predictions: `cells` refine intersections; `{{0,1},{1,2}}` does not; `{1,2}` is open in the topology generated by `cells`; `{0,1}` is not.
+* **Tests catch:** a covering test that is vacuous or only "nonempty"; refinement demanded as `U ∩ V ∈ B` (rejects `cells`), only inside `U`, without the point `x` (rejects `{{true},{false}}`, whose members do not overlap); generated opens as "is a member" (`{1,2}`), without `U ⊆ s` (`{0}`), without `x ∈ U` (`{0,1}`), or nonempty only (`∅`); witnesses that are not members or whose intersection is a member.
+
+### T8. Continuous maps (T8) · writing
+* **Teaches:** continuity as inverse images of open sets of the target; `f ⁻¹' s` against `f '' s`; open maps; that neither property implies the other.
+* **Worked example:** `Pullbacks τt f := {t | ∃ s, τt.IsOpen s ∧ t = f ⁻¹' s}`.
+* **Task:** `MyContinuous`, `MyOpenMap`, and two maps on `Bool`: `continuousNotOpen` (continuous from `discrete Bool` to Sierpiński, not open) and `openNotContinuous` (open from Sierpiński to `discrete Bool`, not continuous). Predictions: the identity `discrete → sierpinski` is continuous (true) and open (false); the identity `sierpinski → discrete` is continuous (false) and open (true).
+* **Tests catch:** continuity written with direct images, with `∃`, or with no hypothesis on `s`; open map written with preimages or with `∃`; the identity in the wrong direction between discrete, indiscrete and Sierpiński space; the swap of Sierpiński space; constant maps (continuous, not open); a constant `true` map offered as non-open or as non-continuous.
+
+### T9. Bijective need not mean homeomorphic (T9) · reading
+* **Teaches:** a homeomorphism is a map with an inverse, both inverse laws and continuity in both directions (`Function.LeftInverse`, `Function.RightInverse`); a continuous bijection is not enough.
+* **Worked example:** the swap `not` of Sierpiński space is bijective and its own inverse, but not even continuous.
+* **Task:** complete the four fields of `MyHomeomorph`; then refute a colleague's `ColleagueHomeo` (continuous bijection) by giving two topologies on `Bool`, a continuous `badMap` and its inverse `badInv`, which is not continuous. Predictions: four `#expect_model`/`#expect_not_model` claims about `not` and `id` between discrete, indiscrete and Sierpiński `Bool`.
+* **Tests catch:** a missing or duplicated inverse law (a map from a one-point space into `Bool`), swapped or duplicated continuity fields (identity from discrete to indiscrete and back), vacuous fields (swap of Sierpiński space); in the counterexample, a map that is not continuous, an inverse that is continuous (a homeomorphism), or maps that are not inverse to each other.
+
+### T10. Subspace topology (T10) · writing
+* **Teaches:** the subspace topology (open in `A` means `s = A ∩ U` for an open `U`); open in `A` is not open in `X`; Mathlib's `TopologicalSpace.induced Subtype.val τ` on the subtype `↥A`.
+* **Worked example:** `pullbackTopology f τ := TopologicalSpace.induced f τ`; and the particular-point topology on `Fin 3`.
+* **Task:** `SubspaceOpen τ A s` on `MyTopology`; `subspaceTopology τ A` using `induced`; a subset `subsetA` and a set `openInA` that is open in the subspace but not in `threePoints`. Predictions: `{1}` is open in `{1,2}` (true) but not in `{0,1}` (false); `{0,1}` is not open in `{1,2}`; `{1,2}` is open in itself.
+* **Tests catch:** relative openness as ambient openness or as "`A ∩ s` is open", as `s ⊆ U` (`{1}` in `{0,1}`), or by comparing only traces (a set not contained in `A`); a subspace topology that is discrete instead of induced; witnesses that are open in the whole space, not subsets, or not relatively open.
+
+### T11. Product topology (T11) · writing
+* **Teaches:** the product topology as the least topology making both projections continuous (`induced` and `⊓`); in `ι → α`, cylinders and finite boxes restrict finitely many coordinates, a box restricts all of them (the box topology is strictly finer).
+* **Worked example:** `induced (fun n => n % 2) ⊤` on `ℕ` (opens: `∅`, evens, odds, `univ`); the set `{f : ℕ → ℕ | f 4 < 10}` looks only at coordinate 4.
+* **Task:** define `productTopology`, `Cylinder i U`, `FiniteBox S U` (`S : Finset ι`, one set `U i` per coordinate) and `Box U`.
+* **Tests catch:** a cylinder that restricts every coordinate, a finite box that is secretly a box or that uses `∃` (so `FiniteBox ∅` fails), a finite box using one fixed set instead of `U i`, a box with `∃`; the checks reject a product topology for which a projection is not continuous.
+
+### T12. Compactness (T12) · writing
+* **Teaches:** open covers, finite subcovers (`Finset`, `↑F ⊆ C`, `⋃₀ ↑F = univ`), compactness as "every open cover has a finite subcover"; the infinite discrete `ℕ` is not compact.
+* **Worked example:** the cover `{{true}, {false}, univ}` of discrete `Bool` with the finite subcovers `{univ}` and `{{true}, {false}}`.
+* **Task:** define `MyCompact` and `singletonCover` (the one-point sets `{n}` of `ℕ`).
+* **Tests catch:** definitions that are too weak (`True`, an unrestricted or non-finite subfamily, a subfamily not inside `C`) or too strong ("some member is already `univ`"); a cover with `∅`, supersets or pairs; the check proves in Lean that the cover has no finite subcover, i.e. `¬ MyCompact (discrete ℕ)`.
+
+### T13. Connectedness (T13) · writing
+* **Teaches:** separations, connectedness as the absence of a separation, clopen sets, and that disconnected means "has a nontrivial clopen set".
+* **Worked example:** `Fin 3` with opens `∅`, `{0}`, `{1, 2}`, `univ`: `{0}` and `{1, 2}` form a separation and `{0}` is clopen.
+* **Task:** define `MyConnected` and `HasNontrivialClopen`.
+* **Tests catch:** a forgotten condition (disjointness, cover, openness), `∧` instead of `∨` in the conclusion; a clopen definition missing `U ≠ ∅`, `U ≠ univ` or the open complement; one-point, indiscrete and Sierpiński spaces are connected, discrete `Bool` is not, and the two definitions must be equivalent (checked by a Lean proof).
+
+### T14. Separation axioms (T14) · writing
+* **Teaches:** T0, T1 and Hausdorff as three strengths of "open sets tell two different points apart"; the vacuous case of a one-point space; strictness of the implications.
+* **Worked example:** the chain topology `∅`, `{0}`, `{0, 1}`, `univ` on `Fin 3` is T0 but not T1.
+* **Task:** define `MyT0`, `MyT1`, `MyHausdorff`.
+* **Tests catch:** T0 requiring both directions, T1 equal to T0 (Sierpiński), missing openness or distinctness, Hausdorff without disjointness or equal to T1; indiscrete spaces fail every axiom, discrete spaces are T1; checks: Sierpiński is T0, the cofinite topology on `ℕ` is T1 but not Hausdorff.
+
+### T15. Neighbourhoods and convergence (T15) · writing
+* **Teaches:** a neighbourhood contains an open set around the point (and need not be open); convergence as eventual membership in every neighbourhood; Mathlib's `nhds` and `Tendsto u atTop (nhds x)`; limits in non-Hausdorff spaces are not unique.
+* **Worked example:** "eventually in a set": `n` is eventually in `{m | 10 ≤ m}`, `n % 3` is eventually in `{0, 1, 2}` but not in `{0}`.
+* **Task:** define `IsNeighbourhood`, `MyConverges`, `MathlibConverges`, `NeighbourhoodFilter`, and a sequence `dualLimitSequence` in Sierpiński space converging to both `true` and `false`.
+* **Tests catch:** "contains `x`" instead of "contains an open set around `x`" (indiscrete `{3, 4}`, Sierpiński `{false}`); `∃ n` or `∀ n` instead of eventually; an alternating or constant-`false` dual limit; checks: discrete convergence is eventual equality, and limits are unique in a Hausdorff space (a Lean proof using both definitions).
+
 ## How the skills build
 
 | Skill from … | is used in … |
@@ -741,7 +884,10 @@ of them with the keys to type them, and has a typing drill.
 | `∑`, `Finset.range`, `Finset.filter` (34–38) | (not used later yet) |
 | `structure`, `⟨ ⟩`, `{ v with … }` (44–48) | 49–52, 53–57 (instances are built with them) |
 | `class` and `instance` (53–57) | 58–60 (what a formalisation hides in `+` and `max`) |
-| `structure` and axioms (49) | 50–52 |
+| `structure` and axioms (49) | 50–52, T4 (the axioms of a topology) |
+| quantifiers, sets (16–20, 28) | T1–T15 (every topology definition) |
+| counterexample witnesses (6, 22) | T1, T7, T9, T10 |
+| `Tendsto` and limits (39) | T15 (`nhds` and neighbourhoods) |
 
 
 ## Not covered yet
@@ -750,8 +896,6 @@ These parts of Lean and Mathlib still have no level:
 
 * **Mathlib's algebraic hierarchy:** `Group G` with `*`, `1`, `⁻¹` notation, as
   opposed to a plain structure like the one in "A colleague's groups".
-* **Filters:** how Mathlib actually states limits, `Filter.Tendsto u atTop (𝓝 a)`,
-  and why it is equivalent to the definition in "Limits".
 * **`Bool` versus `Prop`:** `==` versus `=`, `decide`, and the automatic
   coercion between them.
 * **`noncomputable`,** `Classical`, and definitions that cannot be evaluated.

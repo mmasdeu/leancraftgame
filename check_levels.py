@@ -182,6 +182,41 @@ def source_problems(n):
     return out
 
 
+def world_problems():
+    """web/static/worlds.json (the map on the Home page): every world of the levels is listed once,
+    its prerequisites are worlds of the game, the graph has no cycle, and the first world needs nothing."""
+    out = []
+    names = []
+    for n in server.LEVELS:
+        w = server.load_level(n)["world"]
+        if w not in names:
+            names.append(w)
+    data = json.loads((ROOT / "web" / "static" / "worlds.json").read_text(encoding="utf-8"))["worlds"]
+    listed = [w["name"] for w in data]
+    out += [f"worlds.json: world {n!r} of the levels is not listed" for n in names if n not in listed]
+    out += [f"worlds.json: {n!r} has no level" for n in listed if n not in names]
+    out += [f"worlds.json: {n!r} is listed twice" for n in set(listed) if listed.count(n) > 1]
+    for w in data:
+        out += [f"worlds.json: {w['name']!r} needs unknown world {m!r}" for m in w["needs"] if m not in listed]
+        if not w.get("blurb"):
+            out.append(f"worlds.json: {w['name']!r} has no blurb")
+    state, needs = {}, {w["name"]: w["needs"] for w in data}
+    def visit(n):
+        if state.get(n) == 1:
+            out.append(f"worlds.json: a cycle through {n!r}")
+        if n in state or n not in needs:
+            return
+        state[n] = 1
+        for m in needs[n]:
+            visit(m)
+        state[n] = 2
+    for n in needs:
+        visit(n)
+    if names and needs.get(names[0]):
+        out.append(f"worlds.json: the first world {names[0]!r} must not need anything")
+    return out
+
+
 def timed(fn, *args):
     t0 = time.time()
     return fn(*args), time.time() - t0
@@ -207,6 +242,9 @@ def main():
         if not (ROOT / "variants" / server.level_dir(n)).is_dir():
             print(f"!! {server.level_dir(n):<4}has no sample answers in variants/{server.level_dir(n)}")
             problems += 1
+    for p in world_problems():
+        print(f"!! {p}")
+        problems += 1
     if opts.static:
         print("All level metadata is consistent." if not problems else f"{problems} problem(s).")
         sys.exit(1 if problems else 0)
