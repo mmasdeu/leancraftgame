@@ -67,7 +67,7 @@
     },
     {
       "match": "if u → ∞",
-      "hint": "A user of your definition needs this lemma. If it is ❓, the referee could not derive it from your definition: try a more standard formulation."
+      "hint": "A user of your definition needs this lemma. If it is ?, the referee could not derive it from your definition: try a more standard formulation."
     }
   ]
 }

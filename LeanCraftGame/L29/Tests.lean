@@ -1,4 +1,4 @@
-/- Hidden test battery for Level Using Mathlib. -/
+/- Hidden test battery for Level Mathlib's names, for any type. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L29.Player
 
@@ -6,17 +6,14 @@ open L29
 
 #no_sorry TwinPrime
 #no_sorry CommonDivisor
-#no_sorry OneToOne
-#level_start "Using Mathlib"
+#level_start "Mathlib's names, for any type"
 
 -- the worked example
-#expect_true "BigEven 6 is true" unfolding BigEven :
-  BigEven 6
-#expect_false "BigEven 2 is false" unfolding BigEven :
-  BigEven 2
-#expect_false "BigEven 7 is false" unfolding BigEven :
-  BigEven 7
--- your definitions
+#expect_true "EvenBelow (fun n : ℕ => -(n : ℤ)) 0 is true" unfolding EvenBelow :
+  EvenBelow (fun n : ℕ => -(n : ℤ)) 0
+#expect_false "EvenBelow (fun n : ℕ => (n : ℤ)) 5 is false" unfolding EvenBelow :
+  EvenBelow (fun n : ℕ => (n : ℤ)) 5
+-- Mathlib's names
 #expect_true "TwinPrime 5 is true" unfolding TwinPrime :
   TwinPrime 5
 #expect_true "TwinPrime 11 is true" unfolding TwinPrime :
@@ -31,13 +28,22 @@ open L29
   CommonDivisor 5 0 0
 #expect_false "CommonDivisor 2 6 9 is false" unfolding CommonDivisor :
   CommonDivisor 2 6 9
-#expect_true "OneToOne (fun n => 2 * n) is true" unfolding OneToOne Function.Injective Function.Surjective :
-  OneToOne (fun n => 2 * n)
-#expect_true "OneToOne (fun n => n + 3) is true" unfolding OneToOne Function.Injective Function.Surjective :
-  OneToOne (fun n => n + 3)
-#expect_false "OneToOne (fun n => n / 2) is false" unfolding OneToOne Function.Injective Function.Surjective :
-  OneToOne (fun n => n / 2)
-#expect_false "OneToOne (fun _ => 0) is false" unfolding OneToOne Function.Injective Function.Surjective :
-  OneToOne (fun _ => 0)
+-- any ordered type
+#expect_true "Between (2 : ℕ) 5 5 is true" unfolding Between :
+  Between (2 : ℕ) 5 5
+#expect_true "Between (-3 : ℤ) 3 0 is true" unfolding Between :
+  Between (-3 : ℤ) 3 0
+#expect_false "Between (-3 : ℤ) 3 4 is false" unfolding Between :
+  Between (-3 : ℤ) 3 4
+#expect_true "Between (0 : ℚ) 1 (1 / 2) is true" unfolding Between :
+  Between (0 : ℚ) 1 (1 / 2)
+#expect_false "Between (0 : ℚ) 1 2 is false" unfolding Between :
+  Between (0 : ℚ) 1 2
+#expect_true "largest (2 : ℕ) 9 = 9" unfolding largest :
+  largest (2 : ℕ) 9 = 9
+#expect_true "largest (-3 : ℤ) 2 = 2" unfolding largest :
+  largest (-3 : ℤ) 2 = 2
+#expect_true "largest (7 : ℤ) (-1) = 7" unfolding largest :
+  largest (7 : ℤ) (-1) = 7
 
 #level_report

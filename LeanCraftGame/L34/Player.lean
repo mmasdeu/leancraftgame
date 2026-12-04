@@ -44,7 +44,7 @@ not a special case you have to code: it is what the notation means.
   and `-`**: `∑ i ∈ Finset.range n, 2 * i + 1` means `(∑ i ∈ Finset.range n, 2 * i) + 1`,
   one `1` added at the end. To add up `2 * i + 1` for each `i`, put brackets
   around the formula: `∑ i ∈ Finset.range n, (2 * i + 1)`.
-* Natural subtraction and division still behave as in "Functions".
+* Natural subtraction and division still behave as in "Definitions and functions".
 
 ## Your task
 

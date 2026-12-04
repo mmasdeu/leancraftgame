@@ -83,81 +83,62 @@ directories in that order. Inserting a level means renumbering the ones after it
 
 | # | Dir | World | Level | Skill |
 |---|---|---|---|---|
-| 1 | L1 | Basics | Naming things | syntax |
-| 2 | L2 | Basics | Functions | syntax |
-| 3 | L3 | Basics | Making choices | syntax |
-| 4 | L4 | Basics | Recursion | syntax |
-| 5 | L5 | Basics | Challenge: counting | writing |
-| 6 | L6 | Basics | Spot the bug | reading |
-| 7 | L7 | Statements | True or false? | syntax |
-| 8 | L8 | Statements | And | syntax |
-| 9 | L9 | Statements | Or and not | syntax |
-| 10 | L10 | Statements | Challenge: combining conditions | writing |
-| 11 | L11 | Statements | Spot the bug: connectives | reading |
-| 12 | L12 | Numbers | Integers and casts | syntax |
-| 13 | L13 | Numbers | Division by zero | writing |
-| 14 | L14 | Numbers | Challenge: truncated arithmetic | writing |
-| 15 | L15 | Numbers | Spot the bug: numbers | reading |
-| 16 | L16 | Quantifiers | For all | syntax |
-| 17 | L17 | Quantifiers | If … then … | syntax |
-| 18 | L18 | Quantifiers | There exists | syntax |
-| 19 | L19 | Quantifiers | Quantifiers in order | syntax |
-| 20 | L20 | Quantifiers | Bounded quantifiers | syntax |
-| 21 | L21 | Quantifiers | Challenge: patterns in sequences | writing |
-| 22 | L22 | Quantifiers | Spot the bug: quantifiers | reading |
-| 23 | L23 | Predicate | Going to infinity | writing |
-| 24 | L24 | Predicate | Bounded and monotone | writing |
-| 25 | L25 | Predicate | Injective and surjective | writing |
-| 26 | L26 | Predicate | Sequences that come back | writing |
-| 27 | L27 | Predicate | Be the referee | testing |
-| 28 | L28 | Library | Sets | syntax |
-| 29 | L29 | Library | Using Mathlib | writing |
-| 30 | L30 | Library | Generality | writing |
-| 31 | L31 | Library | Divisibility and gcd | writing |
-| 32 | L32 | Library | Relations | writing |
-| 33 | L33 | Library | Spot the bug: the library | reading |
-| 34 | L34 | Finite Sums | Sums | syntax |
-| 35 | L35 | Finite Sums | Finset filters and counting | writing |
-| 36 | L36 | Finite Sums | Closed forms | writing |
-| 37 | L37 | Finite Sums | Challenge: finite sums | writing |
-| 38 | L38 | Finite Sums | Spot the bug: sums | reading |
-| 39 | L39 | Analysis | Limits | writing |
-| 40 | L40 | Analysis | Continuity | writing |
-| 41 | L41 | Analysis | Cauchy sequences | writing |
-| 42 | L42 | Analysis | Cluster values | writing |
-| 43 | L43 | Analysis | Spot the bug: limits | reading |
-| 44 | L44 | Structure Syntax | Declaring a structure | syntax |
-| 45 | L45 | Structure Syntax | Functions on structures | writing |
-| 46 | L46 | Structure Syntax | Extending and updating | syntax |
-| 47 | L47 | Structure Syntax | Challenge: structures | writing |
-| 48 | L48 | Structure Syntax | Spot the bug: structures | reading |
-| 49 | L49 | Structure | Your first structure | writing |
-| 50 | L50 | Structure | Order relations | writing |
-| 51 | L51 | Structure | Metric spaces | writing |
-| 52 | L52 | Structure | A colleague's groups | reading |
-| 53 | L53 | Classes | Classes and instances | syntax |
-| 54 | L54 | Classes | Standard instances | writing |
-| 55 | L55 | Classes | Instances that depend on instances | writing |
-| 56 | L56 | Classes | Challenge: classes | writing |
-| 57 | L57 | Classes | Spot the bug: classes | reading |
-| 58 | L58 | Faithfulness | The AI proved the infinitude of primes! | auditing |
-| 59 | L59 | Faithfulness | The AI proved the Collatz conjecture! | auditing |
-| 60 | L60 | Faithfulness | The AI proved Goldbach! | auditing |
-| T1 | T1 | Topology | Sets and operations | writing |
-| T2 | T2 | Topology | Families of sets | writing |
-| T3 | T3 | Topology | Relations and partitions | writing |
-| T4 | T4 | Topology | The definition of a topology | writing |
-| T5 | T5 | Topology | Standard examples of topologies | writing |
-| T6 | T6 | Topology | Closed sets and closure | writing |
-| T7 | T7 | Topology | Bases and generated topologies | writing |
-| T8 | T8 | Topology | Continuous maps | writing |
-| T9 | T9 | Topology | Bijective need not mean homeomorphic | reading |
-| T10 | T10 | Topology | Subspace topology | writing |
-| T11 | T11 | Topology | Product topology | writing |
-| T12 | T12 | Topology | Compactness | writing |
-| T13 | T13 | Topology | Connectedness | writing |
-| T14 | T14 | Topology | Separation axioms | writing |
-| T15 | T15 | Topology | Neighbourhoods, filters and convergence | writing |
+| 1 | L1 | Basics | Definitions and functions | syntax |
+| 2 | L3 | Basics | Making choices | syntax |
+| 3 | L4 | Basics | Recursion | syntax |
+| 4 | L5 | Basics | Challenge: counting | writing |
+| 5 | L6 | Basics | Spot the bug | reading |
+| 6 | L7 | Statements | True or false? | syntax |
+| 7 | L8 | Statements | And, or, not | syntax |
+| 8 | L11 | Statements | Spot the bug: connectives | reading |
+| 9 | L12 | Numbers | Integers and casts | syntax |
+| 10 | L13 | Numbers | Division by zero | writing |
+| 11 | L15 | Numbers | Spot the bug: numbers | reading |
+| 12 | L16 | Quantifiers | For all | syntax |
+| 13 | L18 | Quantifiers | There exists | syntax |
+| 14 | L19 | Quantifiers | Quantifiers in order | syntax |
+| 15 | L20 | Quantifiers | If … then, and bounded quantifiers | syntax |
+| 16 | L22 | Quantifiers | Spot the bug: quantifiers | reading |
+| 17 | L23 | Predicate | Going to infinity | writing |
+| 18 | L24 | Predicate | Bounded, monotone, injective | writing |
+| 19 | L26 | Predicate | Sequences that come back | writing |
+| 20 | L27 | Predicate | Be the referee | testing |
+| 21 | L28 | Library | Sets | syntax |
+| 22 | L29 | Library | Mathlib's names, for any type | writing |
+| 23 | L31 | Library | Divisibility and gcd | writing |
+| 24 | L32 | Library | Relations | writing |
+| 25 | L33 | Library | Spot the bug: the library | reading |
+| 26 | L34 | Finite Sums | Sums | syntax |
+| 27 | L35 | Finite Sums | Filters, counting and closed forms | writing |
+| 28 | L38 | Finite Sums | Spot the bug: sums | reading |
+| 29 | L39 | Analysis | Limits | writing |
+| 30 | L40 | Analysis | Continuity, Cauchy, subsequences | writing |
+| 31 | L43 | Analysis | Spot the bug: limits | reading |
+| 32 | L44 | Structure Syntax | Declaring a structure | syntax |
+| 33 | L45 | Structure Syntax | Functions, updates and extends | writing |
+| 34 | L48 | Structure Syntax | Spot the bug: structures | reading |
+| 35 | L49 | Structure | Axioms, relations and models | writing |
+| 36 | L51 | Structure | Metric spaces | writing |
+| 37 | L52 | Structure | A colleague's groups | reading |
+| 38 | L53 | Classes | Classes and instances | syntax |
+| 39 | L54 | Classes | Standard instances | writing |
+| 40 | L55 | Classes | Instances that depend on instances | writing |
+| 41 | L57 | Classes | Spot the bug: classes | reading |
+| 42 | L58 | Faithfulness | The AI proved the infinitude of primes! | auditing |
+| 43 | L59 | Faithfulness | The AI proved the Collatz conjecture! | auditing |
+| 44 | L60 | Faithfulness | The AI proved Goldbach! | auditing |
+| T1 | T1 | Topology | Sets and families | writing |
+| T2 | T4 | Topology | The definition of a topology | writing |
+| T3 | T5 | Topology | Standard examples of topologies | writing |
+| T4 | T6 | Topology | Closed sets and closure | writing |
+| T5 | T7 | Topology | Bases and generated topologies | writing |
+| T6 | T8 | Topology | Continuous maps | writing |
+| T7 | T9 | Topology | Bijective need not mean homeomorphic | reading |
+| T8 | T10 | Topology | Subspace and product | writing |
+| T9 | T12 | Topology | Compactness | writing |
+| T10 | T13 | Topology | Connectedness | writing |
+| T11 | T14 | Topology | Separation axioms | writing |
+| T12 | T15 | Topology | Neighbourhoods, filters and convergence | writing |
 
 Symbols are introduced when they are first needed, each with its plain-ASCII
 spelling where Lean has one. The **∀ Symbols** drawer in the browser lists all
@@ -169,28 +150,24 @@ of them with the keys to type them, and has a typing drill.
 
 ## Basics World: values and functions
 
-### 1. Naming things (L1) · syntax
+### 1. Definitions and functions (L1) · syntax
 
 * **Teaches:** `def name : Type := value`; the types `Nat` and `String`; using a
-  defined name in another definition; `sorry` as a placeholder; `--` comments; how to
-  run the tests and read ✅/❌.
+  defined name in another definition; parameters `(n : Nat)` and the output type;
+  applying a function with `f x` (no brackets or commas; brackets only group);
+  `+ - * / %`; natural-number division drops the remainder and subtraction stops at 0;
+  `sorry` as a placeholder; `--` comments; how to run the tests and read ✅/❌.
   (The `namespace … end` lines that wrap every level's code are added by the game and
   never shown, so they are not taught.)
-* **Task:** give three constants their values: `answer : Nat` (42),
-  `language : String` ("Lean"), `successor : Nat` (one more than `answer`).
-* **Tests catch:** a wrong value, wrong capitalisation of the text.
+* **Worked example:** `year : Nat := 2025` and `double (n : Nat) : Nat := 2 * n`.
+* **Task:** `answer : Nat` (42), `language : String` ("Lean"), `half` (rounded down),
+  `lastDigit` (base ten, `n % 10`), `untilAnswer n` (how far `n` is below `answer`, 0 if
+  not below: uses `answer` and truncated subtraction). All tests are public.
+* **Tests catch:** a wrong value, wrong capitalisation of the text, rounding up in
+  `half 7`, `n / 10` for the last digit, and `n - answer` for `answer - n`
+  (`untilAnswer 40`, and `untilAnswer 50`, the truncated-subtraction case).
 
-### 2. Functions (L2) · syntax
-
-* **Teaches:** parameters `(n : Nat)`; the output type; applying a function with
-  `f x` (no brackets or commas; brackets only group); `+ - * / %`; division
-  drops the remainder; natural-number subtraction stops at 0.
-* **Task:** `squared`, `half` (rounded down), `lastDigit` (base ten, `n % 10`),
-  `minusOne` (one less, but 0 stays 0).
-* **Tests catch:** `n + n` for the square, rounding up in `half 7`, `n / 10` for the
-  last digit, and `minusOne 0`, the truncated subtraction case.
-
-### 3. Making choices (L3) · syntax
+### 2. Making choices (L3) · syntax
 
 * **Teaches:** several parameters `(a b : Nat)`; `if … then … else …` (both
   branches, same type); the comparisons `= ≠ < ≤ > ≥`; that `=` is a
@@ -202,7 +179,7 @@ of them with the keys to type them, and has a typing drill.
 * **Tests catch:** `a - b` for `absDiff`, which is 0 when `a < b`; a `clamp` with
   the lower or the upper case missing, or the two swapped; the wrong branch in `collatz`.
 
-### 4. Recursion (L4) · syntax
+### 3. Recursion (L4) · syntax
 
 * **Teaches:** definitions by cases, `| 0 => … | n + 1 => …`; the function
   type `Nat → Nat` before the cases; `_` as a wildcard; recursive calls on a
@@ -213,13 +190,13 @@ of them with the keys to type them, and has a typing drill.
 * **Tests catch:** wrong base cases (`sumTo 0 = 1`, `pow2 0 = 0`) and wrong
   steps (`sumTo n + n`, `fib (n + 1) + fib (n + 1)`).
 
-### 5. Challenge: counting (L5) · writing
+### 4. Challenge: counting (L5) · writing
 
 * **Teaches:** turning a word problem into base cases and recursion: two-input pattern matching, several recursive calls, `if` inside a case.
 * **Task:** define `stairs n` (ways to climb n steps, 1 or 2 at a time), `choose n k` (Pascal's rule) and `countEven n` (even numbers among 0..n). The templates give only the type, in the format `def stairs : Nat → Nat | n => sorry`, so the player writes the cases. Predictions: `stairs 0 = 1`, `choose 3 5 = 0`, `countEven 0 = 1`.
 * **Tests catch:** `stairs 0 = 0`, wrong recurrence, `choose` base cases in the wrong order or missing (`choose 0 k = 1`), the extra `+ 1`, `countEven` forgetting that 0 is even.
 
-### 6. Spot the bug (L6) · reading
+### 5. Spot the bug (L6) · reading
 
 * **Teaches:** reading code instead of writing it; a counterexample as evidence;
   hunting systematically (every branch of an `if`, every "except" in the
@@ -236,7 +213,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Statements World: `Prop` and the connectives
 
-### 7. True or false? (L7) · syntax
+### 6. True or false? (L7) · syntax
 
 * **Teaches:** `Prop`, a statement that is true or false; a *predicate* is a
   function returning `Prop`; no `if`, `true` or `false` in the body; naming
@@ -245,31 +222,23 @@ of them with the keys to type them, and has a typing drill.
 * **Task:** `IsEven`, `IsSmall` (below 10), `GoesInto a b`.
 * **Tests catch:** `n % 2 = 1`, `n ≤ 10` (boundary value 10), swapped `a` and `b`.
 
-### 8. And (L8) · syntax
+### 7. And, or, not (L8) · syntax
 
-* **Teaches:** `∧` (`\and`, or `/\`); there is no `lo ≤ n ≤ hi`, write two
-  comparisons; a definition may use earlier ones.
+* **Teaches:** `∧` (`\and`, or `/\`), `∨` (`\or`, or `\/`), `¬` (`\not`, or `Not p`);
+  there is no `lo ≤ n ≤ hi`, write two comparisons; binding strength `¬`, then `∧`, then
+  `∨`, then `→`; parentheses; a definition may use earlier ones (`Outside` as
+  `¬ InRange lo hi n`).
 * **Worked example:** `InRange lo hi n`.
-* **Task:** `CommonDivisor a b d` (d divides both a and b), `EvenInRange` (reusing `InRange`).
+* **Task:** `CommonDivisor a b d` (d divides both), `Outside lo hi n` (strictly outside
+  the interval), `NotTiny` (neither 0 nor 1), `ExactlyOneEven a b c`. Predictions:
+  `CommonDivisor 12 18 1`, `Outside 10 20 20`, `ExactlyOneEven 3 6 5`.
 * **Tests catch:** `∨` instead of `∧` (`CommonDivisor 12 18 4`), swapped divisibility,
-  strict bounds, a missing condition.
+  `∧` for `∨` or `≤` for `<` in `Outside` (the ends are not outside), the De Morgan slip
+  (`¬ (n < lo) ∨ ¬ (hi < n)`), `n ≠ 0 ∨ n ≠ 1` (always true) and `¬ n = 0 ∨ n = 1`
+  (`¬` binds only the left side), and for "exactly one": "at least one even", a missing
+  case, a cyclic version that forgets the third number.
 
-### 9. Or and not (L9) · syntax
-
-* **Teaches:** `∨` (`\or`, or `\/`); `¬` (`\not`, or `Not p`); binding strength
-  `¬`, then `∧`, then `∨`, then `→`; parentheses.
-* **Task:** `Outside lo hi n` (below `lo` or above `hi`), `Inside` (the opposite,
-  using `Outside`), `NotTiny` (neither 0 nor 1).
-* **Tests catch:** `∧` for `∨`, the boundary values `lo` and `hi` (the ends are not
-  outside), the De Morgan slip in `Inside`, and `n ≠ 0 ∨ n ≠ 1`, which is always true.
-
-### 10. Challenge: combining conditions (L10) · writing
-
-* **Teaches:** combining `∧ ∨ ¬ ≠ < ≤ %` with care for precedence and "exactly one".
-* **Task:** define `Between a b c` (b lies between a and c, in either order), `IsTriangle a b c` (three strict inequalities, no subtraction), `ExactlyOneEven a b c`. Predictions: `Between 3 2 1`, `IsTriangle 1 2 3`, `ExactlyOneEven 2 4 6`.
-* **Tests catch:** `Between` for one order only, with `∨` for `∧`, or with strict bounds (b may equal an end); `≤` instead of `<` (flat triangles), one missing inequality (each of the three long-side cases tested), "at least one even", zero-length side.
-
-### 11. Spot the bug: connectives (L11) · reading
+### 8. Spot the bug: connectives (L11) · reading
 
 * **Teaches:** that a predicate can be wrong in two directions, too weak (accepts
   too much) or too strong (rejects too much); binding strengths again.
@@ -284,7 +253,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Numbers World: types of numbers and their traps
 
-### 12. Integers and casts (L12) · syntax
+### 9. Integers and casts (L12) · syntax
 
 * **Teaches:** `ℤ` and `ℕ` (`\Z`, `\N`); type ascription `(3 : ℤ)`; casts
   `(n : ℤ)`, displayed `↑n`; *where* the cast goes matters,
@@ -297,29 +266,24 @@ of them with the keys to type them, and has a typing drill.
   `.natAbs` (`distance (-4) 3 = 0`), `belowZero` returning the absolute value or the
   wrong sign (`belowZero 5`, `belowZero (-3) = 0`).
 
-### 13. Division by zero (L13) · writing
+### 10. Division by zero (L13) · writing
 
 * **Teaches:** `ℚ` (`\Q`); in Lean every function is total, so `x / 0` has a
   value, and Mathlib chose `0`; the other junk values (`3 - 5`, `7 / 0`,
   `Real.sqrt (-1)`, `0⁻¹`); stating definitions by multiplying instead of
   dividing, or with the hypothesis that rules out zero; `a + b / 2` is
-  `a + (b / 2)`.
+  `a + (b / 2)`; when the junk value is the wanted answer, `(a : ℚ) / b` casts
+  before dividing, while `((a / b : ℕ) : ℚ)` divides in `ℕ` first.
 * **Worked example:** `IsHalf x y := 2 * y = x`.
-* **Task:** `average`, `IsReciprocal x y`, `HasSlope x₁ y₁ x₂ y₂ m`. Predictions:
-  `HasSlope 1 1 3 0 (-1 / 2)` is true, `IsReciprocal 0 0` is false, `HasSlope 1 2 1 2 0`
-  is false.
+* **Task:** `average`, `IsReciprocal x y`, `HasSlope x₁ y₁ x₂ y₂ m`, `ratio a b : ℚ`
+  (a fraction, not rounded down; 0 if `b = 0`). Predictions: `HasSlope 1 1 3 0 (-1 / 2)`
+  is true, `IsReciprocal 0 0` is false, `ratio 7 2 = 7 / 2` is true.
 * **Tests catch:** `y = 1 / x` (makes 0 its own reciprocal), the slope as a
   quotient (gives a vertical line slope 0), the multiplied form without
-  `x₁ ≠ x₂` (accepts any slope through a single point), and the missing
-  parentheses in `a + b / 2`.
+  `x₁ ≠ x₂` (accepts any slope through a single point), the missing
+  parentheses in `a + b / 2`, and the cast placed after the `ℕ` division in `ratio`.
 
-### 14. Challenge: truncated arithmetic (L14) · writing
-
-* **Teaches:** truncated `ℕ` subtraction, rounding-down division, cast placement, division by zero.
-* **Task:** define `subMod n a b` ((a - b) modulo n, in 0 … n - 1, ℕ), `signum` (ℤ), `ratio a b : ℚ` (0 if b = 0), `percent a b` (rounded to nearest, halves up, in ℕ). Predictions: `subMod 7 2 12 = 4`, `ratio 1 2 = 1 / 2`, `percent 1 8 = 13`.
-* **Tests catch:** `a - b` alone (truncated), the cast placed too late, `b` larger than `n`, ℕ division then cast, `100 * a / b` rounding down, halves rounded down, missing sign case, junk value at b = 0.
-
-### 15. Spot the bug: numbers (L15) · reading
+### 11. Spot the bug: numbers (L15) · reading
 
 * **Teaches:** that junk-value bugs agree with the intended meaning on most inputs,
   so random checks miss them; asking "where is the junk value?".
@@ -334,7 +298,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Quantifiers World: statements about sequences
 
-### 16. For all (L16) · syntax
+### 12. For all (L16) · syntax
 
 * **Teaches:** a sequence is a function `u : Nat → Nat`; the arrow `→` (`\to`,
   or `->`); `fun n => …`; `∀ n, P n` (`\forall`, or `forall`) and its comma.
@@ -342,17 +306,7 @@ of them with the keys to type them, and has a typing drill.
 * **Task:** `AlwaysBelow u B`, `AllEven u`.
 * **Tests catch:** `∃` for `∀`, the bound the wrong way round, odd for even.
 
-### 17. If … then … (L17) · syntax
-
-* **Teaches:** `p → q` as "if p then q"; `→` binds weakest; `∀ n, p n → q n` for
-  statements about only some positions; the classic mistake
-  `∀ n, p n ∧ q n`.
-* **Worked example:** `BigAfter`.
-* **Task:** `LateBig` (from index 5 on, terms are at least 3), `EvenToEven`.
-* **Tests catch:** `∧` for `→`. A sequence with small early terms must
-  satisfy `LateBig`, and `∧` rejects it. This foreshadows the Goldbach level.
-
-### 18. There exists (L18) · syntax
+### 13. There exists (L18) · syntax
 
 * **Teaches:** `∃ n, P n` (`\exists`, or `exists`); `∀` and `∃` are
   opposites; two properties of the *same* element go inside one `∃` joined by `∧`.
@@ -361,7 +315,7 @@ of them with the keys to type them, and has a typing drill.
 * **Tests catch:** `∀` for `∃`, and `(∃ n, even) ∧ (∃ n, big)`, which is
   caught by a sequence with an even term and a big term but none both.
 
-### 19. Quantifiers in order (L19) · syntax
+### 14. Quantifiers in order (L19) · syntax
 
 * **Teaches:** quantifiers are read left to right and the order matters;
   `∀ m, ∃ n, …` lets `n` depend on `m`, `∃ n, ∀ m, …` does not.
@@ -371,24 +325,23 @@ of them with the keys to type them, and has a typing drill.
   `∃ M, ∀ n, M ≤ u n` for `Unbounded` (it means "bounded below", so it accepts
   the constant sequence 7 and 0, 1, 0, 1, …).
 
-### 20. Bounded quantifiers (L20) · syntax
+### 15. If … then, and bounded quantifiers (L20) · syntax
 
-* **Teaches:** Mathlib's shorthand `∀ n ≥ N, P n` and `∃ n > 0, P n`; that the
-  bound becomes `→` under `∀` and `∧` under `∃`; why the hand-written
-  `∃ n, n > 0 → P n` is true for every `P` (take `n = 0`); `∀ a b, …`.
-* **Worked example:** `EventuallyBig u := ∃ N, ∀ n ≥ N, 10 ≤ u n`.
-* **Task:** `HasPositiveRoot f`, `EventuallyZero u`.
-* **Tests catch:** `∃ n, n > 0 → f n = 0` (accepts the identity, whose only
-  root is 0), and `∀ N, ∃ n ≥ N, u n = 0` ("infinitely often", accepts
-  0, 1, 0, 1, …).
+* **Teaches:** `p → q` as "if p then q" (true when `p` is false); Mathlib's
+  shorthand `∀ n ≥ N, P n`, `∀ n < k, P n`, `∃ n > 0, P n`, and with a
+  `Finset ℕ` `∀ x ∈ s, P x`, `∃ x ∈ s, P x`; that the bound becomes `→` under
+  `∀` and `∧` under `∃`; why `∀` over an empty range is true and why the
+  hand-written `∃ n, n > 0 → P n` is true for every `P` (take `n = 0`).
+* **Worked example:** `AllBig s := ∀ x ∈ s, 10 ≤ x`.
+* **Task:** `HasPositiveRoot f`, `EventuallyConstant u`, `PositiveBelow u k`,
+  `HasEvenMember s`.
+* **Tests catch:** `∃ n, n > 0 → f n = 0` and `∃ n, f n = 0` (accept the
+  identity, whose only root is 0); `u n = 0` for the constant; `∀ N, ∃ n ≥ N`
+  ("infinitely often", accepts 0, 1, 0, 1, …); `∃ c` inside the `∀`; `n ≤ k`
+  for `n < k`; `∧` for `→` and `∃` for `∀` in `PositiveBelow` (vacuous `k = 0`);
+  `∃ x, x ∈ s → …` (true for every `s`) and `∀ x ∈ s` for `HasEvenMember`.
 
-### 21. Challenge: patterns in sequences (L21) · writing
-
-* **Teaches:** nested quantifiers and bounds for sequence properties: order, `p > 0`, fixed vs chosen constant.
-* **Task:** define `Periodic`, `EventuallyConstant`, `HasMaximum`, `EventuallyPeriodic` for `u : ℕ → ℕ`. Predictions: `Periodic (fun n => n)`, `Periodic (fun n => if n < 5 then 7 else 0)`, `HasMaximum (fun _ => 5)`.
-* **Tests catch:** `p = 0` allowed, `∃ N` added to `Periodic`, constant fixed to 0, `∀ n ≥ N, ∃ c`, `∀ n, ∃ m` for maximum, strict `<`, minimum instead of maximum.
-
-### 22. Spot the bug: quantifiers (L22) · reading
+### 16. Spot the bug: quantifiers (L22) · reading
 
 * **Teaches:** translating a quantified statement literally before judging it;
   counterexamples that are functions (`fun n => …`).
@@ -403,10 +356,10 @@ of them with the keys to type them, and has a typing drill.
 
 ## Predicate World: the first real definition
 
-### 23. Going to infinity (L23) · writing
+### 17. Going to infinity (L23) · writing
 
-* **Builds on:** `∀ ∃ ∀` from level 19, bounded quantifiers from level 20, and
-  the `∧`/`→` lesson from level 17.
+* **Builds on:** `∀ ∃ ∀` from "Quantifiers in order", and the bounded quantifiers and the
+  `∧`/`→` lesson from "If … then, and bounded quantifiers".
 * **Task:** `TendsToInfinity (u : ℕ → ℕ) : Prop`.
 * **Test sequences** are chosen so that each classic mistake fails a specific,
   readable test:
@@ -417,25 +370,32 @@ of them with the keys to type them, and has a typing drill.
   * monotone and unbounded fails on 0, 4, 2, 6, 4, 8, ….
 * **Also tests** three downstream lemmas a user of the definition needs.
 
-### 24. Bounded and monotone (L24) · writing
+### 18. Bounded, monotone, injective (L24) · writing
 
-* **Teaches:** Properties of integer sequences `u : ℕ → ℤ` that mix quantifier order and inequalities: `∃ M, ∀ n` (bounded) versus `∀ n, ∃ M` (empty), one-sided versus two-sided bounds (absolute value on `ℤ`), `≤` versus `<`, and monotone over *all* pairs `m ≤ n` (or equivalently consecutive terms) rather than a prefix.
-* **Task:** Define `BoundedAbove u`, `Bounded u` (with `|u n| ≤ M`, `M : ℕ`), `NonDecreasing u` and `StrictlyIncreasing u`. Predictions: `Bounded (-n)` is false, `StrictlyIncreasing (n / 2)` is false, `NonDecreasing (n / 2)` is true.
-* **Tests catch:** `∀ n, ∃ M` (accepts `n`); a one-sided `Bounded` (accepts `-n`); `m ≤ n → u m < u n` for strictness (fails on `n`); `m < n → u m ≤ u n` for strictness (accepts `n / 2`); a missing hypothesis `m ≤ n`; reversed inequality; monotone only from some point on (`0, 1, 2, 0, 0, …`); both the all-pairs and the consecutive-terms formulation are accepted (tests are concrete sequences plus lemmas valid for both).
+* **Teaches:** four definitions about functions, each with a plausible wrong
+  version: two-sided bounds on `ℤ` with `|u n|` and `∃ M, ∀ n` (not
+  `∀ n, ∃ M`); monotone over *all* pairs `m ≤ n`; injectivity as
+  `f a = f b → a = b` (direction of the arrow); surjectivity as
+  `∀ y, ∃ x, f x = y` (order of the quantifiers).
+* **Worked example:** `Constant u := ∀ m n, u m = u n`.
+* **Task:** `Bounded u`, `NonDecreasing u` (for `u : ℕ → ℤ`), `Injective f`,
+  `Surjective f` (for `f : ℕ → ℕ`). Predictions: `Bounded (-n)` is false,
+  `NonDecreasing (n / 2)` is true, `Injective (n - 1)` is false.
+* **Tests catch:** one-sided `Bounded` (accepts `-n`); `∀ n, ∃ M` (accepts `n`);
+  `NonDecreasing` without hypothesis, reversed, strict, or only from some point on
+  (`0, 1, 2, 0, 0, …`); `a = b → f a = f b`; `f a ≠ f b → a ≠ b`;
+  `∀ a, ∃ b, …` for `Injective`; `∀ x, ∃ y` and `∃ x, ∀ y` for `Surjective`;
+  a `0 < y →` hypothesis (misses 0 in `n - 1`); examples `n + 1`, `n - 1`
+  (truncated subtraction), `n % 3`, `2 * n`, a constant and a pair-swapping
+  function.
 
-### 25. Injective and surjective (L25) · writing
-
-* **Teaches:** The two classic `∀∃`-patterns on functions `f : ℕ → ℕ`: injectivity (`f a = f b → a = b`, direction of the arrow, `∀ a b`) and surjectivity (`∀ y, ∃ x, f x = y`, not `∀ x, ∃ y` nor `∃ x, ∀ y`), and `Bijective` as a conjunction. Tested on truncated subtraction and parity tricks.
-* **Task:** Define `Injective f`, `Surjective f`, `Bijective f`.
-* **Tests catch:** `a = b → f a = f b` (true for everything); `f a ≠ f b → a ≠ b`; `∀ a, ∃ b, …` trivialised by `b = a`; `∀ x, ∃ y, f x = y` (trivial); `∃ x, ∀ y, …`; `0 < y →` hypothesis (misses 0 in `n - 1`); `Bijective` as `∨`; examples `n + 1` (injective, not surjective), `n - 1` (surjective, not injective), `n % 3`, `2 * n`, constant, the identity, and the pair-swapping function `if n % 2 = 0 then n + 1 else n - 1` (injective only: its surjectivity needs a parity-dependent witness the referee cannot find); lemmas: two colliding inputs make `f` neither injective nor bijective.
-
-### 26. Sequences that come back (L26) · writing
+### 19. Sequences that come back (L26) · writing
 
 * **Teaches:** "Eventually" (`∃ N, ∀ n ≥ N`) versus "infinitely often" (`∀ N, ∃ n ≥ N`) versus "at least once" (`∃ n`), and their negations; recurrence to the starting value `u 0`.
 * **Task:** Define `EventuallyEqual u a`, `InfinitelyOften u a`, `OnlyFinitelyOften u a` (negation with `¬` pushed in) and `Recurrent u` (`u n = u 0` infinitely often).
 * **Tests catch:** swapped quantifiers (both ways); `∃ n, u n = a` (once); an `EventuallyEqual` that ignores `a`; `Recurrent` using `0` instead of `u 0` (`1, 0, 0, …`); recurrence "once" (`7,7,7,7,7,0,…`); `OnlyFinitelyOften` as `∀ n, u n ≠ a` or as `∀ N, ∃ n ≥ N, u n ≠ a`; examples `n % 2`, `n % 3`, `n`, a constant, `if n < 5 then 7 else 0`, `if n % 2 = 0 then 0 else n`.
 
-### 27. Be the referee (L27) · testing
+### 20. Be the referee (L27) · testing
 
 * **Teaches:** choosing tests. A good probe sits on the boundary of the notion: a
   sequence that tends to infinity *without* a property people confuse with it
@@ -456,7 +416,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Library World: speaking Mathlib
 
-### 28. Sets (L28) · syntax
+### 21. Sets (L28) · syntax
 
 * **Teaches:** `Set ℕ`; set-builder notation `{n | P n}`; `∈`, `∉`, `⊆`, `∅`
   (`\in`, `\notin`, `\sub`, `\empty`); bounded quantifiers over sets,
@@ -466,45 +426,26 @@ of them with the keys to type them, and has a typing drill.
 * **Tests catch:** `{n | k % n = 0}` (the divisors, not the multiples), and
   `∀ n ∈ s, ∃ B, n ≤ B` (always true: accepts 5, 6, 7, …).
 
-### 29. Using Mathlib (L29) · writing
+### 22. Mathlib's names, for any type (L29) · writing
 
-* **Teaches:** reusing library notions (`Even`, `Odd`, `Nat.Prime`, `∣`,
-  `Function.Injective`, `Function.Surjective`, `Monotone`, `StrictMono`);
-  divides `∣` (`\|`) is not the keyboard `|`, and reads "d divides a";
-  namespaces and dot notation (`p.Prime`, `f.Injective`); near-misses such as
-  `Prime` versus `Nat.Prime`; library definitions may be stated differently
-  (`Even n` is `∃ r, n = r + r`).
-* **Worked example:** `BigEven n := Even n ∧ 4 ≤ n`.
-* **Task:** `TwinPrime p`, `CommonDivisor d a b`, `OneToOne f`.
-* **Tests catch:** `a ∣ d` (divisibility the wrong way round), `∨` in
-  `TwinPrime`, and `Function.Surjective` for injective.
+* **Teaches:** reusing library notions (`Even`, `Nat.Prime`, `∣`, `Function.Injective`, `Monotone`); divides `∣` (`\|`) is not the keyboard `|`, and reads "d divides a"; namespaces and dot notation (`p.Prime`); near-misses such as `Prime` versus `Nat.Prime`; library definitions may be stated differently (`Even n` is `∃ r, n = r + r`); stating a definition for any type: implicit arguments `{α : Type*}`, instance arguments `[Preorder α]`, the error *failed to synthesize*, choosing the weakest class, `[LinearOrder α]` to *compute* `if a ≤ b` (decidability).
+* **Worked example:** `EvenBelow {α : Type*} [Preorder α] (u : ℕ → α) (B : α) := ∀ n, Even n → u n ≤ B`.
+* **Task:** `TwinPrime p`, `CommonDivisor d a b` (Mathlib's notions), then generalise `Between` and `largest` from ℕ to every (linearly) ordered type. The tests use ℕ, ℤ and ℚ, and the level's checks reject definitions still stuck on ℕ or asking only for `Preorder` in `largest`.
+* **Tests catch:** `∨` in `TwinPrime`, `a ∣ d` (divisibility the wrong way round), strict inequalities in `Between`, `largest` returning the smaller value.
 
-### 30. Generality (L30) · writing
-
-* **Teaches:** implicit arguments `{α : Type*}`; instance arguments
-  `[Preorder α]`; the error *failed to synthesize* when one is missing;
-  choosing the weakest class; `[LinearOrder α]` is needed to *compute*
-  `if a ≤ b` (decidability).
-* **Worked example:** `AlwaysBelow {α : Type*} [Preorder α] …`.
-* **Task:** generalise `Between`, `IsUpperBound` and `largest` from ℕ to
-  every ordered type. The tests use them on ℕ, ℤ and ℚ, and the level's
-  checks reject definitions that still only work on ℕ.
-* **Tests catch:** strict inequalities in `Between`; a definition left on ℕ is
-  rejected by the checks before the tests run.
-
-### 31. Divisibility and gcd (L31) · writing
+### 23. Divisibility and gcd (L31) · writing
 
 * **Teaches:** building number theory from `∣`, quantifiers and `≤`: coprimality, the algebraist's gcd (common divisor that every common divisor divides), primes and squarefree numbers, with the corner cases 0 and 1 (`n ∣ 0` always, `0 ∣ n` only for `n = 0`).
 * **Task:** define `Coprime'`, `IsGcd`, `IsPrime'`, `Squarefree'` (`CommonDiv` given), without Mathlib's `Nat.gcd`/`Nat.Prime`.
 * **Tests catch:** a gcd that is only a common divisor (`IsGcd 12 18 3`), the reversed `d ∣ e`, the schoolbook "largest" version (fails at `IsGcd 0 0 0`), 1 accepted as prime, primes defined by a vacuous bounded clause (0 and 1), coprime as "neither divides the other", squarefree accepting 0 or rejecting everything with a divisor.
 
-### 32. Relations (L32) · writing
+### 24. Relations (L32) · writing
 
 * **Teaches:** the laws of a relation `r : ℕ → ℕ → Prop` (reflexive, symmetric, transitive, antisymmetric) and their bundles (equivalence relation, partial order); vacuous truth of "if … then …" laws; antisymmetry concludes `a = b`.
 * **Task:** define `Reflexive'`, `Symmetric'`, `Transitive'`, `Antisymmetric'`, `IsEquivalence'`, `IsPartialOrder'`, tested on `≤`, `<`, `∣`, same remainder mod 3, `≠`, the empty and the full relation.
 * **Tests catch:** reflexivity written as an implication (empty relation), a trivially true symmetry, transitivity with a side condition `a ≠ c`, antisymmetry confused with asymmetry or lacking the `a = b` conclusion, bundles that forget reflexivity (the empty relation passes).
 
-### 33. Spot the bug: the library (L33) · reading
+### 25. Spot the bug: the library (L33) · reading
 
 * **Teaches:** that library notions have fixed meanings and argument orders, and a
   definition using them can still say the wrong thing.
@@ -517,31 +458,20 @@ of them with the keys to type them, and has a typing drill.
 
 ## Finite Sums World: adding up over finite sets
 
-### 34. Sums (L34) · syntax
+### 26. Sums (L34) · syntax
 
 * **Teaches:** the big-operator notation `∑ i ∈ Finset.range n, f i` (typed `\sum`, `\in`), `Finset` as a finite set that can be added up, `Finset.range n = {0..n-1}` (the off-by-one trap), `Finset.Icc a b` (both ends) and `Finset.Ico a b` (right end excluded), the empty sum is 0, the formula after the comma reaches over `*` but stops at `+` and `-` (brackets needed for `2 * i + 1`).
 * **Task:** one worked sum (`sumOfDoubles`) and four to write: `squares` (1² + … + n²), `oddSum` (first n odd numbers), `sumBelow`, `sumBetween a b` (Ico). Tests are public.
 * **Tests catch:** `range` where `Icc 1 n` is needed (`squares 4`), `Icc` where `Ico` is needed (`sumBetween 4 4`), `2 * i - 1` over `range n` (first term truncated), `range (b - a)` instead of a shifted set, empty and reversed ranges.
 
-### 35. Finset filters and counting (L35) · writing
+### 27. Filters, counting and closed forms (L35) · writing
 
-* **Teaches:** `Finset.filter (fun i => …) s`, `.card`, sums over a filter or with `if` inside, `∏` and the empty product 1.
-* **Task:** `numDivisors`, `countPrimes` (below n), `fact` as a product, `multiples3or5` (below n, "or" counted once), `IsPerfect`.
-* **Tests catch:** `range (n+1)` letting 0 count as a divisor of 0, `countPrimes` including n, `∏` over `range n` (a factor 0), double counting 15 with two separate sums, `IsPerfect 0` (empty sum equals 0) and `IsPerfect 1` (`Icc` includes n itself).
+* **Teaches:** `Finset.filter` (with `fun i => …`) and `.card`; a sum over a filtered set; `∏` and the empty product `1`; closed forms checked against the sum, with the order of operations in ℕ division (`n * (n + 1) / 2` is not `n * ((n + 1) / 2)`); casting to `ℚ` before dividing; negative terms in `ℤ` and how `-` and `^` combine.
+* **Worked example:** `sumOdds` (a sum over a filter) and `triFormula n := n * (n + 1) / 2`.
+* **Task:** `numDivisors n`, `cubeFormula n` (the closed form of 1³ + … + n³), `meanSquare n` (in ℚ), `altSum n` (in ℤ).
+* **Tests catch:** `range (n + 1)` counting 0 as a divisor, `Ico 1 n` missing `n`, `n * (n + 1) / 2 ^ 2` and `n * ((n + 1) / 2)` inside the square, `n - 1` in the closed form, division in ℕ before the cast to ℚ, a mean over `Icc 1 n`, `-1 ^ i` (every term negative), a flipped sign, and an `Icc 1 n` that shifts the terms.
 
-### 36. Closed forms (L36) · writing
-
-* **Teaches:** a sum and its closed form agree (the referee checks every n below 10), double sums with an inner range depending on the outer variable, `if` inside a double sum, sums in ℚ with exact division and casts before dividing.
-* **Task:** worked `triSum`/`triFormula`/`pairs`; write `cubeSum`, `cubeFormula`, `sameParity` (double sum), `geom`, `geomFormula`, `meanSquare`.
-* **Tests catch:** `range` for cubes, wrong brackets in `n * (n + 1) / 2 ^ 2` and `n * ((n + 1) / 2)`, ℕ division in `geom` and `meanSquare`, `n - 1` in the geometric closed form (fails at n = 0), counting all pairs or including j = i in the double sum.
-
-### 37. Challenge: finite sums (L37) · writing
-
-* **Teaches:** nothing new: write out the terms by hand.
-* **Task:** `telescope` (ℚ, 1/(i(i+1)) over 1..n), `sumOfSucc` (sum of i + 1: brackets needed, since a sum stops at `+`), `altSum` (alternating sum 0 - 1 + 2 - 3 + … in ℤ), `totalChange` of a sequence (distances with truncated subtraction), `floorSum` (n / i in ℕ). Predictions: `sumOfSucc 4 = 10`, `altSum 4 = -2`, `telescope 1 = 1/2`.
-* **Tests catch:** ℕ division then cast, `range` instead of `Icc 1 n`, `∑ …, i + 1` meaning (∑ i) + 1, `-1 ^ i` (a minus sign on every term), the sign flipped or the sum shifted to `Icc 1 n` in `altSum`, only-up or only-down differences, an extra step `range (n+1)`, `range n` dropping the term n / n.
-
-### 38. Spot the bug: sums (L38) · reading
+### 28. Spot the bug: sums (L38) · reading
 
 * **Teaches:** auditing sums by writing out the set and testing small inputs; both ends of a range; a bug that shows only at one input (the junk value `0 ∣ 0`); casts placed after an ℕ division; a bug (squaring the sum instead of the terms) that needs two nonzero terms to show.
 * **Task:** give `tn`, `dn`, `mn`, `en` on which the colleague's `triangle` (range vs Icc), `numDivisors` (`range (n + 1)` counts 0, wrong only at 0), `meanBelow` (ℕ division, then cast) and `evenSquares` (square outside the sum) are wrong.
@@ -551,7 +481,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Analysis World: real numbers
 
-### 39. Limits (L39) · writing
+### 29. Limits (L39) · writing
 
 * **Teaches:** `ℝ` (`\R`); real sequences `ℕ → ℝ`; the absolute value `|x|`;
   casts `(n : ℝ)`; `ε` (`\e`) and `∀ ε > 0`; the ε–N definition of a limit.
@@ -564,25 +494,14 @@ of them with the keys to type them, and has a typing drill.
   needs a sequence such as `1 / (n + 1)`, and proving that it converges needs
   the Archimedean property, which the referee cannot find.
 
-### 40. Continuity (L40) · writing
+### 30. Continuity, Cauchy, subsequences (L40) · writing
 
-* **Teaches:** the ε-δ definition of continuity at a point for `f : ℝ → ℝ`, built in two layers: the inner predicate `IsDeltaFor f a ε δ` ("δ is a good choice for ε": `0 < δ` and every `x` with `|x - a| < δ` has `|f x - f a| < ε`), then `ContAt f a := ∀ ε > 0, ∃ δ, IsDeltaFor f a ε δ`. Same shape as "Limits" with a real `δ` in place of the index `N`, and definitions that call each other.
-* **Task:** worked example `BoundedBy f M := ∀ x, |f x| ≤ M`; the player writes `IsDeltaFor` and `ContAt`.
-* **Tests catch:** `δ = 0` / negative `δ` (forgotten `0 < δ`; a constant function with `δ = 0`), `|x|` instead of `|x - a|` (id at 3), `|f x - a|` instead of `|f x - f a|` (`x + 1` at 2), `≤ δ` in the hypothesis (`2x`, `δ = 1/2`, `ε = 1`), `≤ ε` in the conclusion (step function: a jump of exactly `ε`), forgotten `ε > 0` (constant function is continuous), and positive probes (id, constants, `x + 1`, `|x|`, a step function away from its jump). The referee cannot refute continuity of a function at a point (it needs a witness `x` closer than the unknown `δ`), so the *negative* verdicts are all on the explicit-`δ` predicate, where the witnesses are numerals like `1/2`. A standalone `ContAt` that forgets `0 < δ` is therefore only caught if the player also forgets it in `IsDeltaFor` (the level is built so that is the natural thing to do). "∃δ before ∀ε" cannot be caught (only `❓`), so it is not tested.
+* **Teaches:** three ε-sentences beside the `ε`-`N` limit: continuity as `∀ ε > 0, ∃ δ, (0 < δ ∧ ∀ x, |x - a| < δ → |f x - f a| < ε)` split into `IsDeltaFor` and `ContAt` (δ after ε, strict inequalities, distance from `a`, `f x` against `f a`); the Cauchy condition with two `∀` indices both `≥ N`; subsequences through a strictly increasing `φ : ℕ → ℕ` and the composite `fun n => u (φ n)`.
+* **Worked example:** `ConvergesTo` (already done, from "Limits").
+* **Task:** the player writes `IsDeltaFor`, `ContAt`, `IsCauchy` and `IsSubseqLimit`.
+* **Tests catch:** `δ` allowed to be 0, `≤` instead of `<` on either side (δ = 1 too big; jump of exactly ε), `|x|` instead of `|x - a|`, `|f x - a|` instead of `|f x - f a|`, missing `ε > 0` in `ContAt` and in `IsCauchy`, `∃ δ` before `∀ ε`, `∃ n` or a free `n` instead of `∀ n ≥ N` (`0, 1, 2, …` accepted; `1, 0, 0, …` rejected), `u` instead of `u ∘ φ` converging, `φ` not strictly increasing (`φ n = 0`) or only weakly (`φ n = n / 2`).
 
-### 41. Cauchy sequences (L41) · writing
-
-* **Teaches:** the Cauchy condition for real sequences: `∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N, |u m - u n| < ε`, with *two* universally quantified indices that must both be beyond `N`; a warm-up `IsEventuallyConstant u := ∃ N, ∀ n ≥ N, u n = u N` (the `∃ N, ∀ n ≥ N` shape without `ε`).
-* **Task:** worked example `ConvergesTo`; the player writes `IsEventuallyConstant` and `IsCauchy`.
-* **Tests catch:** forgotten `ε > 0` (constant sequence), `∃` instead of `∀` for the pair `m, n` (`0, 1, 2, 3, …` accepted), free `n` instead of `n ≥ N` (`1, 0, 0, 0, …`: the first terms never matter), `∀ n` instead of `∀ n ≥ N` and `∃ n ≥ N` instead of `∀ n ≥ N` in the warm-up (`7, 7, 7, 7, 7, 0, 0, …` and `0, 1, 2, 3, …`). Not tested (the referee cannot do it): the "only consecutive terms" weakening and "`N` before `ε`", which need sequences like `1/n` or harmonic sums; the negative test `0, 1, 0, 1, …` is also dropped from `IsCauchy` (search too deep).
-
-### 42. Cluster values (L42) · writing
-
-* **Teaches:** the `∀ ε > 0, ∀ N, ∃ n ≥ N` quantifier pattern (cluster value, "close infinitely often") against the `∃ N, ∀ n ≥ N` of limits; subsequences, via a strictly increasing index map `φ : ℕ → ℕ` and the composite `fun n => u (φ n)`; the interplay of a conjunction of a monotonicity condition and a convergence statement.
-* **Task:** worked example `ConvergesTo`; the player writes `ClusterValue u a` and `IsSubseqLimit u φ a` (φ strictly increasing and `u ∘ φ` converges to `a`).
-* **Tests catch:** forgotten `ε > 0`; "some term" without `n ≥ N` and "`∃ N`" instead of "`∀ N`" (`7` is not a cluster value of `7, 7, 7, 7, 7, 0, 0, …`); using the definition of a limit (`0` and `1` are cluster values of `0, 1, 0, 1, …`); no cluster value `0` of `0, 1, 2, 3, …`; forgetting that `φ` must be strictly increasing (`φ n = 0`, `φ n = n / 2`, and a weakly increasing `φ`); comparing `u n` instead of `u (φ n)` with `a`.
-
-### 43. Spot the bug: limits (L43) · reading
+### 31. Spot the bug: limits (L43) · reading
 
 * **Teaches:** working out *which way* a definition is wrong (too strong or too
   weak) before looking for a counterexample.
@@ -596,31 +515,20 @@ of them with the keys to type them, and has a typing drill.
 
 ## Structure Syntax World: declaring and using structures
 
-### 44. Declaring a structure (L44) · syntax
+### 32. Declaring a structure (L44) · syntax
 
 * **Teaches:** `structure P where` with fields `name : type`; the three ways to build a value (`P.mk a b`, `⟨a, b⟩`, `{ x := a, y := b }`); reading fields with `p.x` and `Point.x p`; the order of fields.
 * **Task:** `Point` is given; declare `Rectangle` (`width`, `height`) and `Fraction` (`num`, `den`); build `origin`, `p34`, `wide`, `threeQuarters`; write `perimeter` and `swapPoint` by reading fields.
 * **Tests catch:** fields declared in the wrong order (`Rectangle.mk 7 2` has width 7; `Fraction` likewise), values built in the wrong order, `2 * w + h` instead of `2 * (w + h)`, `swapPoint` that does not swap.
 
-### 45. Functions on structures (L45) · writing
+### 33. Functions, updates and extends (L45) · writing
 
-* **Teaches:** `def Point.add (p q : Point) : Point`, dot notation `p.add q`, `namespace Point … end Point`, pattern matching on `⟨a, b⟩`, structures as results.
-* **Task:** `Point.add`, `Point.dist2` (squared distance in ℕ), `Point.midpoint` (each coordinate the average, rounded down), `Rectangle.grow`, `Rectangle.topRight`. Predictions: `dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50`, `midpoint ⟨3, 9⟩ ⟨5, 0⟩` has `y = 4`.
-* **Tests catch:** truncated subtraction in `dist2` (⟨1,1⟩ ⟨4,5⟩, mixed signs ⟨4,1⟩ ⟨1,5⟩, one coordinate fixed only), swapped coordinates in `add`/`topRight`, `midpoint` halving each point before adding (wrong when both coordinates are odd) or subtracting (truncated), `grow` by `k` instead of `2k` or with width/height swapped.
+* **Teaches:** `namespace Point … end Point` and dot notation (`p.add q`), structures as results (fields in declared order), `{ p with y := e }` (unmentioned fields are copied, the new value may use the old), `structure Point3 extends Point where z : ℕ` (parent first in `mk`, inherited fields read and updated directly), truncated subtraction in ℕ. (Defaults and parameterised structures are no longer taught here; `Pair α` reappears in L55.)
+* **Worked example:** `Point.add`, then `Point.up` with `with`, then `Point3 extends Point`.
+* **Task:** `Point` and `Run extends Point` (field `steps`) are given. Write `Point.add`, `Point.dist2` (squared distance in ℕ), `Point.moveRight` (with `with`) and `Run.move` (x and steps grow by `k`, y stays: `with` on an inherited and an own field). Predictions: `dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50`, `Run.move` by 4 gives `steps = 4` (false, 11), keeps `y = 3`.
+* **Tests catch:** swapped coordinates in `add`; `dist2` with truncated subtraction (⟨1, 1⟩ ⟨4, 5⟩, mixed signs ⟨4, 1⟩ ⟨1, 5⟩), only one coordinate, or the Manhattan distance; `moveRight` that sets `x := n`, moves `y`, or resets `y`; `Run.move` that sets `steps := k`, forgets the count, forgets to move, or rebuilds the point with `y = 0`.
 
-### 46. Extending and updating (L46) · syntax
-
-* **Teaches:** `{ p with x := … }`, default field values `x : ℕ := 5`, `{}` and partial `{ volume := 0 }`, `structure Point3 extends Point where z : ℕ` (parent first in `mk`, `q.x`, `q.toPoint`), parameterised `structure Pair (α : Type)` and `{α : Type}` in functions.
-* **Task:** `moveRight` with `with`; declare `Settings` with defaults and build `quiet`; declare `Point3` and write `raise`; declare `Pair α` and write `Pair.swap`, `Pair.dup`.
-* **Tests catch:** updating the wrong field, overwriting instead of adding, wrong default values, fields in the wrong order, `quiet` rebuilt without the defaults, `raise` that resets `x`, `y`, `swap` that duplicates a field.
-
-### 47. Challenge: structures (L47) · writing
-
-* **Teaches:** combining everything: defaults, `with`, `extends`, recursion on a structure-valued function. Fibonacci-style pairs: one step maps ⟨cur, nxt⟩ to ⟨nxt, cur + nxt⟩.
-* **Task:** declare `FibPair` (fields `cur`, `nxt`, defaults 0 and 1) and `Run extends FibPair` with a step count; write `lucas` (change only what differs from the defaults), `FibPair.advance`, `FibPair.iter` (recursion on `0` and `n + 1`), `Run.advanceBy` (moves the pair `k` steps and adds `k` to the count). Predictions: `advance ⟨4, 0⟩ = ⟨0, 4⟩`, `advanceBy` 10 from count 3 has `steps = 13`, `iter lucas 5 = ⟨11, 18⟩`.
-* **Tests catch:** wrong defaults, fields out of order, `lucas` built from the wrong defaults, `advance` that copies a field or sums before shifting (`⟨4, 0⟩`), `iter` with the wrong base case or only one step, `advanceBy` that forgets the pair, forgets the count, or resets the count.
-
-### 48. Spot the bug: structures (L48) · reading
+### 34. Spot the bug: structures (L48) · reading
 
 * **Teaches:** reading structure code critically: a `with` update reading the wrong field, a `with` that copies a field that must be reset, `⟨ , , ⟩` with fields in the wrong places, a field-by-field comparison where a lexicographic one was specified.
 * **Task:** four colleague functions on `Version` (`bumpPatch`, `bumpMinor`, `setPatch`, `newer`); give counterexample inputs for each.
@@ -630,29 +538,20 @@ of them with the keys to type them, and has a typing drill.
 
 ## Structure World: bundling data and axioms
 
-### 49. Your first structure (L49) · writing
+### 35. Axioms, relations and models (L49) · writing
 
-* **Teaches:** `structure Name where` and its fields; building a value with
-  `Name.mk`; a field whose type is a statement is an *axiom*; how the referee
-  uses *models* (data that should, or should not, satisfy the axioms).
-* **Task:** `Interval` (`lo`, `hi` and the axiom `lo ≤ hi`), `PosNat`
-  (`val` and the axiom `0 < val`).
-* **Tests catch:** a missing axiom (junk values accepted), `<` for `≤`, the
-  inequality reversed, `0 ≤ val`.
+* **Teaches:** a field whose type is a statement is an *axiom* (`Even'` example); a structure on any type `(α : Type)` whose data is a relation `lt : α → α → Prop`; writing axioms with `∀`, `→`, `¬`; how the referee uses *models* (data that should, or should not, satisfy the axioms); irreflexive is not reflexive.
+* **Worked example:** `Even'` (an axiom `val % 2 = 0`), then `Equivalence' (α : Type)` with `rel` and `refl : ∀ a, rel a a`.
+* **Task:** `Interval` (`lo`, `hi`, axiom `lo ≤ hi`) and `StrictOrder' α` (`lt`, `irrefl : ∀ a, ¬ lt a a`, `trans`). Accepted: `<`, `>`, the always-false relation, `a % 2 < b % 2`. Rejected: `≤`, `=`, always-true, `≠`, "differ by exactly 1". Predictions: `Interval [5, 5]`, `≤` is not a strict order, the always-false relation is a strict order.
+* **Tests catch:** a missing axiom; `<` for `≤` (rejects `[5, 5]`) or the reverse inequality in `Interval`; `lt a a` instead of `¬ lt a a` (rejects `<`); missing irreflexivity (`≤`, `=`, always-true slip in); missing or wrongly ordered transitivity (`≠`, "differ by 1" slip in). Asymmetry `lt a b → ¬ lt b a` is also accepted as the first axiom.
 
-### 50. Order relations (L50) · writing
-
-* **Teaches:** writing the axiom fields of a structure whose data is a relation `le : α → α → Prop`: reflexivity, antisymmetry (conclusion `a = b`, not symmetry) and transitivity (right order of the variables).
-* **Task:** complete `PartialOrder'` with `refl`, `antisymm`, `trans`. The referee plugs in `≤`, `≥`, divisibility on {0..6}, equality, `≤` on `Fin 3` (accepted) and `<`, `≠`, the always-true relation, "differ by at most 1", `a % 2 ≤ b % 2`, "equal or next" (reflexive, antisymmetric, not transitive) (rejected).
-* **Tests catch:** forgotten reflexivity (`<`, `≠` slip in); no antisymmetry (always-true, parity-comparison, "differ by 1" slip in); no transitivity ('equal or next' slips in); antisymmetry written as the symmetric `le a b → le b a` or as `a = b → le a b` (rejects `≤`); transitivity with variables in the wrong order (rejects `≤`) or missing (non-transitive relations slip in).
-
-### 51. Metric spaces (L51) · writing
+### 36. Metric spaces (L51) · writing
 
 * **Teaches:** axioms of a distance `dist : α → α → ℤ` with an `↔` axiom (`dist a b = 0 ↔ a = b`), non-negativity (a real axiom because the target is ℤ), symmetry and the triangle inequality; which junk each direction/axiom excludes.
 * **Task:** complete `Metric'` with `eq_zero`, `nonneg`, `symm`, `triangle`. Accepted models on four points: `|x-y|`, discrete metric, `2|x-y|`, truncated-difference distance. Rejected: `x-y`, `(x-y)^2`, zero distance, `x+y`, `max x y`, parity pseudo-distance, one-way (asymmetric) distance, constant 1, `-|x-y|`.
 * **Tests catch:** (non-negativity is in fact a consequence of the other three axioms, so a player may leave it out: `0 = dist a a ≤ dist a b + dist b a = 2 dist a b`; a nice discussion) only `a = b → dist a b = 0` (zero distance, parity slip in); only `dist a b = 0 → a = b` (x+y, max, constant 1 slip in); missing symmetry (x-y, one-way); missing/reversed triangle inequality ((x-y)^2).
 
-### 52. A colleague's groups (L52) · reading
+### 37. A colleague's groups (L52) · reading
 
 * A colleague's `Group'` has associativity, a **left** identity and a
   **right** inverse. It compiles and every group is an instance, but it is
@@ -668,31 +567,25 @@ of them with the keys to type them, and has a typing drill.
 
 ## Classes World: one notation, many types
 
-### 53. Classes and instances (L53) · syntax
+### 38. Classes and instances (L53) · syntax
 
 * **Teaches:** `class C (α : Type) where field : …`, `instance : C T where field := …` (optionally named), calling `Size.size x`, instance resolution ("failed to synthesize"), `inferInstance`, a function with an instance argument `[Size α]`.
 * **Task:** write three instances of a given class `Size`: `String` (length), `List ℕ` (number of entries), a player-visible structure `Rect` (area).
 * **Tests catch:** list size taken as the sum instead of the length (`[7]`, `[10, 20]`), the area replaced by sum or perimeter (`Rect.mk 0 5`, `1 × 9` against `3 × 3`), a constant size for strings.
 
-### 54. Standard instances (L54) · writing
+### 39. Standard instances (L54) · writing
 
 * **Teaches:** the classes behind notation: `Add`, `Neg`, `Sub`, `Zero` (numeral `0`), and the general `HAdd α β γ`; anonymous constructor `⟨a, b⟩`; `deriving DecidableEq`; instances using each other.
 * **Task:** give the structure `Vec` (two integers) the instances `Add`, `Zero`, `Neg`, `Sub`, and `HAdd Vec ℤ Vec` (shift both coordinates).
 * **Tests catch:** `sub` with its arguments reversed, `neg` changing one coordinate, `zero` not the origin, shift of one coordinate, mixed-up coordinates in `add`; a deleted instance (checks); consistency (`v + -v = 0`, `v - v = 0`).
 
-### 55. Instances that depend on instances (L55) · writing
+### 40. Instances that depend on instances (L55) · writing
 
 * **Teaches:** conditional instances `instance {α} [Add α] : Add (Pair α)`, chaining of instance search (`Pair (Pair ℕ)`, `Pair (ℕ × ℕ)`, `List (Pair String)`), why a function needs `[Size α]` in its signature, `class … extends …`.
 * **Task:** complete `Add (Pair α)`, `Size (Pair α)`, `Size (List α)`, `largest [Size α] (xs : List α)` and `heavy [Weighted α] (a : α)`.
 * **Tests catch:** list size as length, size of only the first component, `largest` as sum or first entry, `heavy` using the wrong fields, swapped coordinates, an instance specialised to `ℕ` (checks), nesting.
 
-### 56. Challenge: classes (L56) · writing
-
-* **Teaches:** instances that type check but are lawless: `Ord`/`compare` and `Ordering`, `Max`, `Min`, tie-breaking with `Ordering.then`, laws as the real specification (commutative `max`, antisymmetric `compare`, `compare a a = .eq`).
-* **Task:** for `Score` (points, penalty) write `value` in `ℤ`, `Ord`, `Max`, `Min` for the ranking (value, then points) and `best` of a list.
-* **Tests catch:** truncated subtraction for `value`, points before value, `compare` never returning `.eq` (not antisymmetric), `max`/`min` that depend on the argument order on ties, `min` written as `max`, `best` seeded with `Score.mk 0 0`.
-
-### 57. Spot the bug: classes (L57) · reading
+### 41. Spot the bug: classes (L57) · reading
 
 * **Teaches:** reading instance code critically: `+` that is not associative, an instance that ignores part of its input, two instances (`Ord`, `Max`) that Lean never checks agree.
 * **Task:** give counterexamples: three numbers with `(a + b) + c ≠ a + (b + c)` for averaging marks, a list whose colleague-`Size` is not its sum, two versions where `max` returns a lower one according to `compare`.
@@ -702,7 +595,7 @@ of them with the keys to type them, and has a typing drill.
 
 ## Faithfulness World: auditing a formal statement
 
-### 58. The AI proved the infinitude of primes! (L58) · auditing
+### 42. The AI proved the infinitude of primes! (L58) · auditing
 
 * **Teaches:** the audit checklist (read the formula in words, find the missing
   ingredient, cheapest witness, check definitions on 0/1/2, toy worlds); that a
@@ -719,7 +612,7 @@ of them with the keys to type them, and has a typing drill.
   (AI's claim false), infinite worlds, worlds containing 0 or 1, and the fake prime
   0 (which the AI's `IsPrime` rejects) or a real prime.
 
-### 59. The AI proved the Collatz conjecture! (L59) · auditing
+### 43. The AI proved the Collatz conjecture! (L59) · auditing
 
 * **Teaches:** the "cheapest witness" failure (`∃ k, o n k ≤ n` holds at `k = 0`),
   `=` vs `≤` (junk value 0 satisfies `≤ 1`), junk values (`0 / 2 = 0`, `0 - k = 0`:
@@ -733,7 +626,7 @@ of them with the keys to type them, and has a typing drill.
   (counting down), swapped quantifiers (process "stays n until step n, then 1"),
   a non-process or non-failing `lazyWorld`, and `stuckStart` = 1 or 2.
 
-### 60. The AI proved Goldbach! (L60) · auditing
+### 44. The AI proved Goldbach! (L60) · auditing
 
 * An "AI" formalises Goldbach as
   `∀ n, 2 < n → n % 2 = 0 → ∃ p q, IsPrime p ∧ IsPrime q → p + q = n` and
@@ -753,7 +646,7 @@ of them with the keys to type them, and has a typing drill.
 
 ---
 
-## Topology World: a first course in topology (T1–T15)
+## Topology World: a first course in topology (twelve levels)
 
 A second course that reuses the habits of the first. It starts from sets and the
 `∀`, `∃`, `→`, `∧` of the Quantifiers world, builds a topology from its three axioms,
@@ -768,95 +661,90 @@ definition (a family that is not closed under unions, `{0}` is not open in the
 cofinite topology) are *signature checks*: Lean proofs that accept the right definition
 and reject the wrong ones with a message. The hidden tests carry the concrete claims that do
 settle, on small spaces (`Bool`, `Fin 3`, the discrete, indiscrete and Sierpiński
-topologies), and the predictions. The prefixed IDs `T1`–`T15` are the directory names,
+topologies), and the predictions. The prefixed IDs (`T1`, `T4`–`T10`, `T12`–`T15`; merged levels leave gaps) are the directory names,
 the URL segments and the players' saved-progress keys; the levels come after L60.
 `docs/topology-curriculum.md` is the contract for the exercises.
 
-### T1. Sets and operations (T1) · writing
-* **Teaches:** `x ∈ s`, `∩`, `∪`, `∅`, `{0, 1}`; images `f '' s` and preimages `f ⁻¹' t` (`\-1` then `'`); `{α : Type*}` as "any type"; a family of sets is a `Set (Set α)`; bounded `∀ x ∈ s` from the Sets level reused for covers.
-* **Worked example:** `IsInvariant f s := ∀ x ∈ s, f x ∈ s` ("f never leaves s", equivalently `f '' s ⊆ s`).
-* **Task:** `MyDisjoint s t`, `IsCover s C` (every point of `s` lies in some member of `C`), `PreimagesPreserveOperations f` (union and intersection, both for all sets); then a spot-the-bug style task: a colleague's `DirectImagesPreserveIntersections` is given and the player supplies `counterexampleMap : Bool → Bool` and two sets `counterexampleS`, `counterexampleT` that break it.
-* **Tests catch:** `∃ x, x ∈ s ∧ x ∈ t` for disjointness (a set is disjoint from its complement; `∅` from every set), `s ≠ t` for "disjoint" (`{0,1}` and `{1}` differ and overlap); in covers: one member containing everything (`{0,1}` by `{{0},{1}}`), `⋃₀ C = s` (covers may stick out; `∅` is covered by `{{0}}`), `∃ x ∈ s` instead of `∀ x ∈ s` (`{0,1,2}` by `{{0,1},{1}}`); preimage conjunct missing (rejected by the signature checks) and a `False`-like definition (`n / 2`); in the counterexample: the identity map and equal sets (the image of the intersection equals the intersection of the images). Any non-injective map with two disjoint sets mapped together is accepted (`fun _ => true` or `fun _ => false`, either order).
+### T1. Sets and families (T1) · writing
+* **Teaches:** `∩`, `∪`, images `f '' s` and preimages `f ⁻¹' t`, a family of sets `C : Set (Set α)`, `D ⊆ C`,
+  `⋃₀ D` and `⋂₀ D` with the conventions `⋃₀ ∅ = ∅` and `⋂₀ ∅ = univ`, and "closed under an operation". (Basic `∈`, `⊆`,
+  `∅` and set-builder notation come from the Library world's "Sets" level, relations from "Relations".)
+* **Worked example:** `ClosedUnderSubsets C`.
+* **Task:** `IsCover s C` (every point of `s` lies in some member), `ClosedUnderUnions C` (over every subfamily,
+  the empty one too), `ClosedUnderBinaryIntersections C` (pairs only), and a `counterexampleMap : Bool → Bool` for which the image
+  of an intersection differs from the intersection of the images. Predictions: `{0, 1}` is covered by `{{0}, {1}}`; the empty
+  family is closed under unions (it is not: `∅` is missing); it is closed under binary intersections.
+* **Tests catch:** a cover that needs one member for all points, `⋃₀ C = s`, or "some point"; unions of pairs or of nonempty
+  subfamilies only; binary intersections written with `∪` or as arbitrary intersections; an injective map (the identity or the swap) as
+  the counterexample.
 
-### T2. Families of sets (T2) · writing
-* **Teaches:** `Set (Set α)` as a family; subfamily `D ⊆ C`; `⋃₀ D` and `⋂₀ D` (`\bigcup`/`\bigcap` then `\_0`); the conventions `⋃₀ ∅ = ∅` and `⋂₀ ∅ = univ`; a finite family as a `List (Finset (Fin 3))` with `Finset.univ`; "closed under an operation".
-* **Worked example:** `ClosedUnderSubsets C := ∀ s ∈ C, ∀ t, t ⊆ s → t ∈ C`.
-* **Task:** `ClosedUnderUnions C` and `ClosedUnderIntersections C` (all subfamilies), `ClosedUnderBinaryIntersections C` (two members); then two families on `Fin 3` containing `∅` and `univ`: `interOnly` (closed under pairwise intersections, not under unions) and `unionOnly` (closed under unions, not under intersections).
-* **Tests catch:** binary unions or nonempty subfamilies in place of all subfamilies (signature checks reject; the empty family is not closed under unions or arbitrary intersections but is closed under binary intersections; `{univ}` is closed under arbitrary intersections), `∪` for `∩`; lists that swap the two roles, omit `univ`, or are closed under both operations. Any valid pair of families is accepted.
-
-### T3. Relations and partitions (T3) · writing
-* **Teaches:** a relation as `R : α → α → Prop`; reflexive, symmetric, transitive as independent properties (`≤`, `≠`, "at most 1 apart" as examples); equivalence relation and class; fibres and partitions as sources of equivalence relations.
-* **Worked example:** `SameFiber f x y := f x = f y` (for `n % 3`, 1 and 4 are related; the class of 1 is `{1, 4, 7, …}`).
-* **Task:** `MyReflexive`, `MySymmetric`, `MyTransitive`; the structure `MyEquivalence R` with one field for each; `EquivClass R x := {y | R x y}`; `SameBlock P x y` for a partition `P : Set (Set α)`.
-* **Tests catch:** `∀ x y, R x y` for reflexive, reflexivity written for symmetry, `∃ z, R y z → R x z` for transitivity; `≠` (symmetric, not reflexive, not transitive) and "at most 1 apart" (not transitive); a copy-pasted structure field (signature check); classes in the wrong direction (`≤`: `3` is in the class of `2`, `1` is not) or collapsed to `{x}`; `SameBlock` with `→` instead of `∧` (true whenever one block misses `x`), with `∀ B ∈ P`, or with a block outside `P` (signature check).
-
-### T4. The definition of a topology (T4) · writing
+### T2. The definition of a topology (T4) · writing
 * **Teaches:** a topology as a structure (data `IsOpen` and three axioms): `univ` is open, any union of open sets is open (`⋃₀ C`), the intersection of two open sets is open; `∅` follows from the empty union; why arbitrary intersections cannot be an axiom (`⋂ (-1/n, 1/n) = {0}`).
 * **Worked example:** `structure MyCover (α) where Members : Set (Set α); covers : ∀ x, ∃ U ∈ Members, x ∈ U`.
 * **Task:** complete the three axiom fields of `MyTopology`.
 * **Tests catch:** over-strong axioms reject real topologies (discrete on `ℕ`, `{∅, univ}` and `{∅, {true}, univ}` on `Bool` must be accepted); `{∅}`, the empty family, and `{{true}, {false}}` (no `univ`, no `∅`) must be rejected. The other slips (`∪` for `∩`, binary instead of arbitrary unions, an unconditional union axiom, arbitrary intersections, `IsOpen ∅` instead of `IsOpen univ`) are rejected by the signature checks, since the referee cannot invent witness sets.
 
-### T5. Standard examples of topologies (T5) · writing
+### T3. Standard examples of topologies (T5) · writing
 * **Teaches:** the four ready-made constructions `discrete α`, `indiscrete α`, `particularPoint p`, `cofinite α` and what `τ.IsOpen s` says in each; Sierpiński space as the particular-point topology at `true`.
 * **Worked example:** `discreteOnFin3 : MyTopology (Fin 3) := discrete (Fin 3)`.
 * **Task:** build `discreteOnNat`, `indiscreteOnNat`, `sierpinskiSpace`, `particularPointAtZero`, `cofiniteOnNat` from verbal descriptions.
 * **Tests catch:** discrete and indiscrete swapped; Sierpiński as discrete, indiscrete, or at `false` instead of `true`; the particular point `1` instead of `0`; cofinite replaced by discrete, indiscrete or particular-point (the signature check shows `{0}` is not open in the cofinite topology on `ℕ`, which the referee cannot refute). The library name `sierpinski` is accepted as well.
 
-### T6. Closed sets and closure (T6) · writing
+### T4. Closed sets and closure (T6) · writing
 * **Teaches:** closed = open complement (and that closed is not "not open"); interior as the union of all open subsets; closure as the intersection of all closed supersets; `⋂₀` (`\I0`) as the twin of `⋃₀`; set-builder families such as `{U | τ.IsOpen U ∧ x ∈ U}`; dense (closure is everything) and clopen.
 * **Worked example:** `OpenAround τ x` (the open sets around a point) and `Cell τ x := ⋂₀ OpenAround τ x` (in Sierpiński space `Cell sierpinski true = {true}`, `Cell sierpinski false = univ`).
 * **Task:** `MyClosed`, `MyInterior`, `MyClosure`, `Dense`, `Clopen`. Predictions: the closure of `{true}` in Sierpiński space is everything; `{true}` is closed there (false); the interior of `{false}` is empty; `{true}` is dense in the discrete topology (false).
 * **Tests catch:** closed defined as open or as not open (`{true}` in Sierpiński, discrete and indiscrete `Bool`, `∅` and `univ`); closure by a union (everything) or without `s ⊆ C` (always empty) or over open sets; interior by an intersection or over closed sets; `Dense` as "nonempty" (`{false}` is not dense in Sierpiński space, `{true}` is not dense in the discrete topology); clopen as "open or closed" or as just "open".
 
-### T7. Bases and generated topologies (T7) · writing
+### T5. Bases and generated topologies (T7) · writing
 * **Teaches:** a basis covers and refines intersections (`x ∈ U ∩ V` has `W` with `x ∈ W ⊆ U ∩ V`), `U ∩ V` need not be a member; a basis is not a topology; the generated opens (every point of `s` has a member of `B` inside `s`, so `∅` is open); a basis need not be closed under intersection, so a "closed under ∩" test is too strict.
 * **Worked example:** `FinerThan B C := ∀ U ∈ B, ∃ V ∈ C, U ⊆ V`.
 * **Task:** `CoversBy`, `IntersectionRefines`, `GeneratedOpen`; then read a colleague's `NaiveBasis` (covers and closed under `∩`) and give two members `firstCell`, `secondCell` of `cells = {{0,1,2},{1,2,3},{1},{2}}` whose intersection is not a member. Predictions: `cells` refine intersections; `{{0,1},{1,2}}` does not; `{1,2}` is open in the topology generated by `cells`; `{0,1}` is not.
 * **Tests catch:** a covering test that is vacuous or only "nonempty"; refinement demanded as `U ∩ V ∈ B` (rejects `cells`), only inside `U`, without the point `x` (rejects `{{true},{false}}`, whose members do not overlap); generated opens as "is a member" (`{1,2}`), without `U ⊆ s` (`{0}`), without `x ∈ U` (`{0,1}`), or nonempty only (`∅`); witnesses that are not members or whose intersection is a member.
 
-### T8. Continuous maps (T8) · writing
+### T6. Continuous maps (T8) · writing
 * **Teaches:** continuity as inverse images of open sets of the target; `f ⁻¹' s` against `f '' s`; open maps; that neither property implies the other.
 * **Worked example:** `Pullbacks τt f := {t | ∃ s, τt.IsOpen s ∧ t = f ⁻¹' s}`.
 * **Task:** `MyContinuous`, `MyOpenMap`, and two maps on `Bool`: `continuousNotOpen` (continuous from `discrete Bool` to Sierpiński, not open) and `openNotContinuous` (open from Sierpiński to `discrete Bool`, not continuous). Predictions: the identity `discrete → sierpinski` is continuous (true) and open (false); the identity `sierpinski → discrete` is continuous (false) and open (true).
 * **Tests catch:** continuity written with direct images, with `∃`, or with no hypothesis on `s`; open map written with preimages or with `∃`; the identity in the wrong direction between discrete, indiscrete and Sierpiński space; the swap of Sierpiński space; constant maps (continuous, not open); a constant `true` map offered as non-open or as non-continuous.
 
-### T9. Bijective need not mean homeomorphic (T9) · reading
+### T7. Bijective need not mean homeomorphic (T9) · reading
 * **Teaches:** a homeomorphism is a map with an inverse, both inverse laws and continuity in both directions (`Function.LeftInverse`, `Function.RightInverse`); a continuous bijection is not enough.
 * **Worked example:** the swap `not` of Sierpiński space is bijective and its own inverse, but not even continuous.
 * **Task:** complete the four fields of `MyHomeomorph`; then refute a colleague's `ColleagueHomeo` (continuous bijection) by giving two topologies on `Bool`, a continuous `badMap` and its inverse `badInv`, which is not continuous. Predictions: four `#expect_model`/`#expect_not_model` claims about `not` and `id` between discrete, indiscrete and Sierpiński `Bool`.
 * **Tests catch:** a missing or duplicated inverse law (a map from a one-point space into `Bool`), swapped or duplicated continuity fields (identity from discrete to indiscrete and back), vacuous fields (swap of Sierpiński space); in the counterexample, a map that is not continuous, an inverse that is continuous (a homeomorphism), or maps that are not inverse to each other.
 
-### T10. Subspace topology (T10) · writing
-* **Teaches:** the subspace topology (open in `A` means `s = A ∩ U` for an open `U`); open in `A` is not open in `X`; Mathlib's `TopologicalSpace.induced Subtype.val τ` on the subtype `↥A`.
-* **Worked example:** `pullbackTopology f τ := TopologicalSpace.induced f τ`; and the particular-point topology on `Fin 3`.
-* **Task:** `SubspaceOpen τ A s` on `MyTopology`; `subspaceTopology τ A` using `induced`; a subset `subsetA` and a set `openInA` that is open in the subspace but not in `threePoints`. Predictions: `{1}` is open in `{1,2}` (true) but not in `{0,1}` (false); `{0,1}` is not open in `{1,2}`; `{1,2}` is open in itself.
-* **Tests catch:** relative openness as ambient openness or as "`A ∩ s` is open", as `s ⊆ U` (`{1}` in `{0,1}`), or by comparing only traces (a set not contained in `A`); a subspace topology that is discrete instead of induced; witnesses that are open in the whole space, not subsets, or not relatively open.
+### T8. Subspace and product (T10) · writing
+* **Teaches:** the subspace topology (`s` is open in `A` when `s = A ∩ U` for an open `U`) and the product topology as
+  `induced fst ⊓ induced snd`; that open in `A` is not open in the whole space; finite boxes in a product of any index type.
+* **Worked example:** `pullbackTopology f τ := TopologicalSpace.induced f τ`.
+* **Task:** `SubspaceOpen τ A s`, `subspaceTopology τ A` (via `induced Subtype.val`), `productTopology`, and `FiniteBox S U`
+  (coordinates outside `S` are free, `S = ∅` restricts nothing, each coordinate has its own set). Predictions: `{1}` is open in
+  the subspace `{1, 2}` of the particular-point topology on `Fin 3` (true) but not in `{0, 1}`; the all-`false` function is in the
+  box over `∅`.
+* **Tests catch:** relative openness as ambient openness, as `s ⊆ U`, or by comparing traces only; a discrete product or one that
+  looks at the first coordinate only; `∃` instead of `∀` in a box, one set for every coordinate, a box that restricts every
+  coordinate. Product topologies for which a projection is not continuous are rejected by signature checks.
 
-### T11. Product topology (T11) · writing
-* **Teaches:** the product topology as the least topology making both projections continuous (`induced` and `⊓`); in `ι → α`, cylinders and finite boxes restrict finitely many coordinates, a box restricts all of them (the box topology is strictly finer).
-* **Worked example:** `induced (fun n => n % 2) ⊤` on `ℕ` (opens: `∅`, evens, odds, `univ`); the set `{f : ℕ → ℕ | f 4 < 10}` looks only at coordinate 4.
-* **Task:** define `productTopology`, `Cylinder i U`, `FiniteBox S U` (`S : Finset ι`, one set `U i` per coordinate) and `Box U`.
-* **Tests catch:** a cylinder that restricts every coordinate, a finite box that is secretly a box or that uses `∃` (so `FiniteBox ∅` fails), a finite box using one fixed set instead of `U i`, a box with `∃`; the checks reject a product topology for which a projection is not continuous.
-
-### T12. Compactness (T12) · writing
+### T9. Compactness (T12) · writing
 * **Teaches:** open covers, finite subcovers (`Finset`, `↑F ⊆ C`, `⋃₀ ↑F = univ`), compactness as "every open cover has a finite subcover"; the infinite discrete `ℕ` is not compact.
 * **Worked example:** the cover `{{true}, {false}, univ}` of discrete `Bool` with the finite subcovers `{univ}` and `{{true}, {false}}`.
 * **Task:** define `MyCompact` and `singletonCover` (the one-point sets `{n}` of `ℕ`).
 * **Tests catch:** definitions that are too weak (`True`, an unrestricted or non-finite subfamily, a subfamily not inside `C`) or too strong ("some member is already `univ`"); a cover with `∅`, supersets or pairs; the check proves in Lean that the cover has no finite subcover, i.e. `¬ MyCompact (discrete ℕ)`.
 
-### T13. Connectedness (T13) · writing
+### T10. Connectedness (T13) · writing
 * **Teaches:** separations, connectedness as the absence of a separation, clopen sets, and that disconnected means "has a nontrivial clopen set".
 * **Worked example:** `Fin 3` with opens `∅`, `{0}`, `{1, 2}`, `univ`: `{0}` and `{1, 2}` form a separation and `{0}` is clopen.
 * **Task:** define `MyConnected` and `HasNontrivialClopen`.
 * **Tests catch:** a forgotten condition (disjointness, cover, openness), `∧` instead of `∨` in the conclusion; a clopen definition missing `U ≠ ∅`, `U ≠ univ` or the open complement; one-point, indiscrete and Sierpiński spaces are connected, discrete `Bool` is not, and the two definitions must be equivalent (checked by a Lean proof).
 
-### T14. Separation axioms (T14) · writing
+### T11. Separation axioms (T14) · writing
 * **Teaches:** T0, T1 and Hausdorff as three strengths of "open sets tell two different points apart"; the vacuous case of a one-point space; strictness of the implications.
 * **Worked example:** the chain topology `∅`, `{0}`, `{0, 1}`, `univ` on `Fin 3` is T0 but not T1.
 * **Task:** define `MyT0`, `MyT1`, `MyHausdorff`.
 * **Tests catch:** T0 requiring both directions, T1 equal to T0 (Sierpiński), missing openness or distinctness, Hausdorff without disjointness or equal to T1; indiscrete spaces fail every axiom, discrete spaces are T1; checks: Sierpiński is T0, the cofinite topology on `ℕ` is T1 but not Hausdorff.
 
-### T15. Neighbourhoods and convergence (T15) · writing
+### T12. Neighbourhoods, filters and convergence (T15) · writing
 * **Teaches:** a neighbourhood contains an open set around the point (and need not be open); convergence as eventual membership in every neighbourhood; Mathlib's `nhds` and `Tendsto u atTop (nhds x)`; limits in non-Hausdorff spaces are not unique.
 * **Worked example:** "eventually in a set": `n` is eventually in `{m | 10 ≤ m}`, `n % 3` is eventually in `{0, 1, 2}` but not in `{0}`.
 * **Task:** define `IsNeighbourhood`, `MyConverges`, `MathlibConverges`, `NeighbourhoodFilter`, and a sequence `dualLimitSequence` in Sierpiński space converging to both `true` and `false`.
@@ -864,31 +752,32 @@ the URL segments and the players' saved-progress keys; the levels come after L60
 
 ## How the skills build
 
+The numbers are the positions shown in the game (the directory ids are in the table above).
+
 | Skill from … | is used in … |
 |---|---|
-| `def`, types, application (1–2) | everything |
-| `if` and comparisons (3) | 6, 7 onwards; decidability in 30 |
-| recursion (4) | 5 ("Challenge: counting") |
-| reading code, counterexamples (6) | 11, 15, 22, 33, 38, 43, 48, 52 (part A), 57, 58–60 |
-| `Prop` and predicates (7) | 8 onwards |
-| `∧ ∨ ¬`, precedence (8–9) | 11, 13, 17, 22, 29, 33, 60 |
-| casts and junk values (12–13) | 15, 39 (`(n : ℝ)`), 60 |
-| `∀`, function arguments (16) | 17–27, 39, 43, 60 |
-| `→` versus `∧` (17) | 20 (bounded quantifiers), 22, 23, 60 (the Goldbach bug) |
-| `∃` and quantifier order (18–19) | 22, 23, 27, 28, 39, 43, 60 |
-| bounded quantifiers (20) | 22, 23, 28, 30, 39, 43 |
-| choosing tests (27) | 60 (toy worlds are tests for a statement) |
-| sets (28) | 30 (`IsUpperBound`), 33 |
-| library names, dot notation (29) | 12 introduces dot notation; 33, 52 |
-| classes `[Preorder α]` (30) | 52 (structures are the next step towards classes) |
-| `∑`, `Finset.range`, `Finset.filter` (34–38) | (not used later yet) |
-| `structure`, `⟨ ⟩`, `{ v with … }` (44–48) | 49–52, 53–57 (instances are built with them) |
-| `class` and `instance` (53–57) | 58–60 (what a formalisation hides in `+` and `max`) |
-| `structure` and axioms (49) | 50–52, T4 (the axioms of a topology) |
-| quantifiers, sets (16–20, 28) | T1–T15 (every topology definition) |
-| counterexample witnesses (6, 22) | T1, T7, T9, T10 |
-| `Tendsto` and limits (39) | T15 (`nhds` and neighbourhoods) |
-
+| `def`, types, application, `%` (1) | everything |
+| `if` and comparisons (2) | 5 onwards; decidability in 22 |
+| recursion (3) | 4 ("Challenge: counting") |
+| reading code, counterexamples (5) | 8, 11, 16, 25, 28, 31, 34, 37 (part A), 41, 42–44 |
+| `Prop` and predicates (6) | 7 onwards |
+| `∧ ∨ ¬`, precedence (7) | 8, 10, 15, 16, 22, 25, 44 |
+| casts and junk values (9–10) | 11, 29 (`(n : ℝ)`), 44 |
+| `∀`, function arguments (12) | 13–20, 29, 31, 44 |
+| `→` versus `∧` (15) | 16, 17, 44 (the Goldbach bug) |
+| `∃` and quantifier order (13–14) | 16, 17, 20, 21, 29, 31, 44 |
+| bounded quantifiers (15) | 16, 17, 21, 29, 31 |
+| choosing tests (20) | 44 (toy worlds are tests for a statement) |
+| sets (21) | 22 (`Between` in any `Preorder`), 25, T1 |
+| library names, dot notation (22) | 9 introduces dot notation; 25, 37 |
+| classes `[Preorder α]` (22) | 38 (structures are the next step towards classes) |
+| `∑`, `Finset.range`, `Finset.filter` (26–28) | (not used later yet) |
+| `structure`, `⟨ ⟩`, `{ v with … }` (32–34) | 35–37, 38–41 (instances are built with them) |
+| `class` and `instance` (38–41) | 42–44 (what a formalisation hides in `+` and `max`) |
+| `structure` and axioms (35) | 36–37, T2 (the axioms of a topology) |
+| quantifiers, sets (12–15, 21) | T1–T12 (every topology definition) |
+| counterexample witnesses (5, 16) | T1, T5, T7, T8 |
+| `Tendsto` and limits (29) | T12 (`nhds` and neighbourhoods) |
 
 ## Not covered yet
 

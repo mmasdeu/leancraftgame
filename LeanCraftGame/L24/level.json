@@ -1,6 +1,6 @@
 {
   "world": "Predicate World",
-  "title": "Bounded and monotone",
+  "title": "Bounded, monotone, injective",
   "skill": "writing",
   "predict": [
     {
@@ -8,32 +8,21 @@
       "statement": "Bounded (fun n => -(n : ℤ))"
     },
     {
-      "test": "StrictlyIncreasing (n / 2) is false (0, 0, 1, 1, …)",
-      "statement": "StrictlyIncreasing (fun n => (n : ℤ) / 2)"
-    },
-    {
       "test": "NonDecreasing (n / 2) is true (0, 0, 1, 1, 2, …)",
       "statement": "NonDecreasing (fun n => (n : ℤ) / 2)"
+    },
+    {
+      "test": "Injective (n - 1) is false (0 and 1 both go to 0)",
+      "statement": "Injective (fun n => n - 1)"
     }
   ],
   "checks": [
     {
-      "lean": "example : (ℕ → ℤ) → Prop := L24.BoundedAbove\nexample : (ℕ → ℤ) → Prop := L24.Bounded\nexample : (ℕ → ℤ) → Prop := L24.NonDecreasing\nexample : (ℕ → ℤ) → Prop := L24.StrictlyIncreasing",
-      "message": "Keep the names and the types: each of `BoundedAbove`, `Bounded`, `NonDecreasing`, `StrictlyIncreasing` has type `(ℕ → ℤ) → Prop`."
+      "lean": "example : (ℕ → ℤ) → Prop := L24.Bounded\nexample : (ℕ → ℤ) → Prop := L24.NonDecreasing\nexample : (ℕ → ℕ) → Prop := L24.Injective\nexample : (ℕ → ℕ) → Prop := L24.Surjective",
+      "message": "Keep the names and the types: `Bounded` and `NonDecreasing` have type `(ℕ → ℤ) → Prop`; `Injective` and `Surjective` have type `(ℕ → ℕ) → Prop`."
     }
   ],
   "hints": [
-    {
-      "match": "BoundedAbove (-n)",
-      "steps": [
-        "Which `M` is at least every term of 0, -1, -2, …?"
-      ],
-      "hint": "`M = 0` works. If this fails, look at the order of your quantifiers: `∃ M, ∀ n, u n ≤ M`, with the `∃` first."
-    },
-    {
-      "match": "BoundedAbove n is false",
-      "hint": "Your definition accepts a sequence that goes up forever. With `∀ n, ∃ M, u n ≤ M` every sequence qualifies (take `M = u n`): the `M` must be chosen before `n`."
-    },
     {
       "match": "Bounded (-n)",
       "steps": [
@@ -43,50 +32,27 @@
     },
     {
       "match": "Bounded n is false",
-      "hint": "Your definition accepts a sequence that goes up forever. The bound `M` must not depend on `n`."
+      "hint": "Your definition accepts a sequence that goes up forever. With `∀ n, ∃ M, …` every sequence qualifies (take `M = |u n|`): the `M` must be chosen before `n`."
     },
     {
       "match": "1, -1, 1",
-      "hint": "This sequence is bounded: `M = 1` works. Check that you use the absolute value (or both inequalities), and that `M` is bounding `|u n|`, not `u n` alone in the wrong direction."
+      "hint": "This sequence is bounded: `M = 1` works. Check that `M` bounds `|u n|`, in the right direction."
     },
     {
       "match": "a constant) is true",
       "hint": "A constant sequence is bounded, even a negative one such as -5: `|-5| = 5`. Do you bound `u n` itself by a nonnegative `M`?"
     },
     {
-      "match": "Bounded u implies",
-      "hint": "A user of your definition needs this lemma. If it is ❓, the referee could not derive it: try the standard formulation `∃ M, ∀ n, |u n| ≤ M`."
-    },
-    {
       "match": "NonDecreasing (n / 2) is true",
       "hint": "0, 0, 1, 1, 2, … never goes down, so it is non-decreasing even though it stays level. Do you use `≤` between `u m` and `u n`?"
     },
     {
-      "match": "StrictlyIncreasing (n / 2)",
-      "hint": "0, 0, 1, 1, … repeats a value, so it is not strictly increasing. Your definition accepts it: do you compare with `<` (and `m < n`)?"
-    },
-    {
-      "match": "StrictlyIncreasing (n) is true",
-      "steps": [
-        "For `StrictlyIncreasing`, what should the hypothesis on `m` and `n` be?"
-      ],
-      "hint": "With `m ≤ n` you would compare `u m < u m` when `m = n`, which is false. The hypothesis must be `m < n`."
-    },
-    {
-      "match": "2n - 7",
-      "hint": "The sequence -7, -5, -3, … is strictly increasing. Nothing in the definition should depend on the sign of the terms."
-    },
-    {
       "match": "NonDecreasing (a constant)",
-      "hint": "A constant sequence never goes down. Your definition should use `≤`, not `<`, for `NonDecreasing`."
-    },
-    {
-      "match": "StrictlyIncreasing (a constant)",
-      "hint": "A constant sequence does not strictly increase. For `StrictlyIncreasing` you need `<`."
+      "hint": "A constant sequence never goes down. Your definition should use `≤`, not `<`."
     },
     {
       "match": "NonDecreasing (-n)",
-      "hint": "-n goes down: 0 then -1. Check the direction of the inequality: `m ≤ n` should give `u m ≤ u n`, not `u n ≤ u m`, and the hypothesis `m ≤ n` must be there."
+      "hint": "-n goes down: 0 then -1. Check the direction: `m ≤ n` should give `u m ≤ u n`, not `u n ≤ u m`, and the hypothesis `m ≤ n` must be there."
     },
     {
       "match": "0, 1, 2, 0, 0",
@@ -100,12 +66,77 @@
       "hint": "This sequence goes down at every other step. Your definition is too weak: it should look at all pairs `m ≤ n` (or all consecutive terms) from the very start."
     },
     {
-      "match": "u n < u (n + 1)",
-      "hint": "A user of your definition needs this lemma. If it is ❓, try the standard formulation `∀ m n, m < n → u m < u n`."
+      "match": "u n ≤ u (n + 1)",
+      "hint": "A user of your definition needs this lemma. If it is ?, try the standard formulation `∀ m n, m ≤ n → u m ≤ u n`."
     },
     {
-      "match": "u n ≤ u (n + 1)",
-      "hint": "A user of your definition needs this lemma. If it is ❓, try the standard formulation `∀ m n, m ≤ n → u m ≤ u n`."
+      "match": "Injective (n + 1) is true",
+      "hint": "`n + 1` never sends two different numbers to the same place. Injectivity reads `∀ a b, f a = f b → a = b`: the arrow goes from equal outputs to equal inputs."
+    },
+    {
+      "match": "Injective (n - 1)",
+      "steps": [
+        "What are `f 0` and `f 1` for `n - 1` in ℕ?"
+      ],
+      "hint": "Both `f 0` and `f 1` are 0 (subtraction in ℕ stops at 0), so it is not injective. If your definition accepts it, check the arrow: `a = b → f a = f b` is true for every function, and so is `f a ≠ f b → a ≠ b`."
+    },
+    {
+      "match": "Injective (2 * n)",
+      "hint": "`2 * a = 2 * b` forces `a = b`. A correct injectivity does not care that 1 is never hit."
+    },
+    {
+      "match": "fun _ => 0",
+      "hint": "A constant function is not injective. Check your definition against `fun _ => 0`."
+    },
+    {
+      "match": "Injective (swap",
+      "hint": "The function swaps 0↔1, 2↔3, …: different inputs give different outputs, so it is injective. If the referee rejects it, your definition is too strong."
+    },
+    {
+      "match": "fails as soon as",
+      "steps": [
+        "If `f a = f b` for two *different* inputs, can `f` be injective?"
+      ],
+      "hint": "A user of your definition needs this lemma. If it is ✗ or ?, your `Injective` does not say `f a = f b → a = b`."
+    },
+    {
+      "match": "Surjective (n + 1)",
+      "steps": [
+        "Which number is never an output of `n + 1`?"
+      ],
+      "hint": "Nothing is sent to 0, so `n + 1` is not surjective. A definition that accepts it is too weak: is your `∃ x` after the `∀ y`, and does it say `f x = y`?"
+    },
+    {
+      "match": "Surjective (n - 1) is true",
+      "hint": "Every `y` is hit by `x = y + 1`. In ℕ, `0 - 1 = 0`, so 0 is hit twice, which is fine for surjectivity. Write `∀ y, ∃ x, f x = y`."
+    },
+    {
+      "match": "Surjective (n % 3)",
+      "hint": "The outputs are only 0, 1 and 2, so 3 is never hit. With `∀ x, ∃ y, f x = y` every function qualifies (take `y = f x`): the `∀` must range over the *outputs*, and the witness over the *inputs*."
+    },
+    {
+      "match": "Surjective (2 * n)",
+      "hint": "No `x` has `2 * x = 1`. Your definition accepts it: is it `∀ y, ∃ x, f x = y`, with `∃` inside?"
+    },
+    {
+      "match": "Bounded",
+      "hint": "Think of `∃ M, ∀ n, |u n| ≤ M`: one `M`, both sides."
+    },
+    {
+      "match": "NonDecreasing",
+      "hint": "`∀ m n, m ≤ n → u m ≤ u n`."
+    },
+    {
+      "match": "Injective",
+      "hint": "`∀ a b, f a = f b → a = b`."
+    },
+    {
+      "match": "Surjective",
+      "hint": "`∀ y, ∃ x, f x = y`."
+    },
+    {
+      "match": "",
+      "hint": "Read your definition aloud, quantifier by quantifier, and test it on the sequences in the lesson."
     }
   ]
 }

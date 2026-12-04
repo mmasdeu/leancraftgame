@@ -394,6 +394,8 @@ async function loadLevels() {
     levels = all.map(({ id, num, world, title, skill }) => ({ id, num, world, title, skill }));
   } else levels = await (await fetch(apiUrl("levels"))).json();
   await loadWorlds();
+  labelLevels();
+  migrateProgress();
   // the Welcome page for a first visit; otherwise where the player was (a link wins)
   const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "intro");
   if (want === "intro") return openIntro();
@@ -404,7 +406,17 @@ async function loadLevels() {
 
 /* The level menu shows the levels of the world being played; other worlds are reached through
    Home (the map of worlds). On the Welcome page and on Home there are no levels in the menu. */
-const levelLabel = (l) => typeof l.id === "string" ? l.id : String(l.num);
+/* The number shown for a level is its position (levels that were merged or removed leave gaps in the ids,
+   never in what the player sees): 1, 2, 3 … for the numbered levels, and T1, T2 … for a prefixed series. */
+const levelLabel = (l) => l.label ?? String(l.id);
+function labelLevels() {
+  const count = {};
+  for (const l of levels) {
+    const prefix = typeof l.id === "string" ? l.id.match(/^[A-Z]+/)[0] : "";
+    count[prefix] = (count[prefix] ?? 0) + 1;
+    l.label = prefix + count[prefix];
+  }
+}
 
 function renderTabs() {
   const cleared = store.get("cleared", []);
@@ -430,6 +442,38 @@ function renderTabs() {
   }
 }
 
+/* ------------------------------------------------------------ style switcher */
+
+/* Five looks; each is a set of CSS variables in style.css (`:root[data-style=…]`). Code stays monospace in all. */
+const STYLES = [
+  { id: "notebook", name: "Notebook", note: "paper and ink; chalkboard in dark mode", colors: ["#f1ead6", "#231d14", "#a8321f"] },
+  { id: "terminal", name: "Terminal", note: "phosphor on black, all monospace", colors: ["#070c07", "#b9f6b1", "#ffb000"] },
+  { id: "blueprint", name: "Blueprint", note: "white lines on drawing-office blue", colors: ["#0a3566", "#e9f2ff", "#ffd24d"] },
+  { id: "swiss", name: "Swiss", note: "white, black and one red", colors: ["#ffffff", "#111111", "#e30613"] },
+  { id: "brutalist", name: "Brutalist", note: "loud colour, thick outlines", colors: ["#f6e04c", "#000000", "#ff6fa5"] },
+];
+function applyStyle(id) {
+  if (!STYLES.some((s) => s.id === id)) id = "notebook";
+  document.documentElement.dataset.style = id;
+  store.set("style", id);
+  buildStyleMenu();
+}
+function buildStyleMenu() {
+  const cur = document.documentElement.dataset.style || "notebook";
+  $("style-menu").innerHTML = STYLES.map((s) => `<button role="menuitemradio" aria-checked="${s.id === cur}" data-style="${s.id}"
+    class="${s.id === cur ? "current" : ""}"><span class="swatch">${s.colors.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+    <span><b>${s.name}</b><small>${s.note}</small></span></button>`).join("");
+  for (const b of $("style-menu").querySelectorAll("button")) b.onclick = () => { applyStyle(b.dataset.style); toggleStyleMenu(false); };
+}
+function toggleStyleMenu(show) {
+  $("style-menu").hidden = !show;
+  $("style-btn").setAttribute("aria-expanded", String(show));
+}
+$("style-btn").onclick = (ev) => { ev.stopPropagation(); toggleStyleMenu($("style-menu").hidden); };
+document.addEventListener("click", (ev) => { if (!ev.target.closest(".style-wrap")) toggleStyleMenu(false); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") toggleStyleMenu(false); });
+applyStyle(store.get("style", "notebook"));
+
 /* ------------------------------------------------------------ Home: the map of worlds */
 
 /* Worlds depend on each other (worlds.json: `needs`). A world is open once every world it
@@ -441,11 +485,27 @@ async function loadWorlds() {
   try {
     const r = await fetch("worlds.json");
     if (!r.ok) throw new Error(r.status);
-    worlds = (await r.json()).worlds.filter((w) => names.includes(w.name));
+    const data = await r.json();
+    mergedInto = data.merged ?? {};
+    worlds = data.worlds.filter((w) => names.includes(w.name));
     for (const w of worlds) w.needs = w.needs.filter((n) => names.includes(n));
   } catch { worlds = []; }
   for (const [i, n] of names.entries())             // a world missing from the file: after the previous one
     if (!worlds.some((w) => w.name === n)) worlds.push({ name: n, needs: i ? [names[i - 1]] : [], blurb: "" });
+}
+/* Levels that were merged into another one: whoever cleared the old one is credited with the new one
+   (worlds.json: `merged`, old id -> id that kept the content). Levels that were dropped need nothing. */
+let mergedInto = {};
+function migrateProgress() {
+  const cleared = store.get("cleared", []);
+  let changed = false;
+  for (const [old, now] of Object.entries(mergedInto)) {
+    const o = /^\d+$/.test(old) ? Number(old) : old, n = typeof now === "number" || !/^\d+$/.test(now) ? now : Number(now);
+    if (cleared.includes(o) && !cleared.includes(n)) { cleared.push(n); changed = true; }
+    const stars = store.get(`stars.${o}`, 0);
+    if (cleared.includes(o) && stars > store.get(`stars.${n}`, 0)) store.set(`stars.${n}`, stars);
+  }
+  if (changed) store.set("cleared", cleared);
 }
 const worldLevels = (name) => levels.filter((l) => l.world === name);
 const worldDone = (name) => { const c = store.get("cleared", []); return worldLevels(name).every((l) => c.includes(l.id)); };
@@ -585,7 +645,7 @@ async function openHome(select = null) {
 }
 
 function renderHome() {
-  const W = 146, H = 58, GX = 52, GY = 16, PAD = 8;
+  const W = 136, H = 58, GX = 44, GY = 16, PAD = 8;
   const { pos, routes, width, height } = layoutMap(W, H, GX, GY, PAD);
   const cleared = store.get("cleared", []);
   const state = (n) => (worldDone(n) ? "done" : isLocked(n) ? "locked" : "open");
@@ -599,7 +659,7 @@ function renderHome() {
     return `<button class="node ${state(w.name)}${w.name === homeSelected ? " selected" : ""}" data-world="${esc(w.name)}"
       style="left:${p.x}px;top:${p.y}px;width:${W}px;height:${H}px"
       title="${esc(w.blurb)}${isLocked(w.name) ? ` (first: ${esc(needs.map(shortName).join(", "))})` : ""}">
-      <span class="nname">${state(w.name) === "locked" ? "🔒 " : state(w.name) === "done" ? "✓ " : ""}${esc(shortName(w.name))}</span>
+      <span class="nname">${state(w.name) === "done" ? "✓ " : ""}${esc(shortName(w.name))}</span>
       <span class="nbar"><span style="width:${(100 * done) / ls.length}%"></span></span>
       <span class="ncount">${done}/${ls.length} levels</span></button>`;
   }).join("");
@@ -630,7 +690,7 @@ function renderWorldPanel() {
         worldDone(n) ? "✓" : "○"} ${esc(shortName(n))}</button>`).join(" ")}</p>` : "";
   const locked = isLocked(w.name);
   $("world-panel").innerHTML = `<section class="wpanel"><h2>${esc(w.name)}</h2><p>${esc(w.blurb)}</p>${needs}
-    ${locked ? `<p class="muted">🔒 Locked until ${esc(missing.map(shortName).join(" and "))} ${missing.length > 1 ? "are" : "is"} complete.
+    ${locked ? `<p class="muted">Locked until ${esc(missing.map(shortName).join(" and "))} ${missing.length > 1 ? "are" : "is"} complete.
       Levels are still reachable from a link, or tick <b>Unlock every world</b>.</p>` : ""}
     <div class="cards">${ls.map((l) => `<button class="card${cleared.includes(l.id) ? " cleared" : ""}" data-id="${l.id}"
       ${locked ? "disabled" : ""} title="${esc(l.title)} (${esc(l.skill)})"><span class="num">${levelLabel(l)}</span>
@@ -677,6 +737,7 @@ async function openLevel(id) {
     const full = hosted.levels.find((l) => l.id === id);
     level = { ...full, tests: full.tests.map((t, i) => ({ id: i, name: t.name, kind: t.kind })) };
   } else level = await (await fetch(apiUrl(`levels/${id}`))).json();
+  level.label = levels.find((l) => l.id === level.id)?.label;
   store.set("level", id);
   history.replaceState(null, "", `?level=${id}`);
   document.title = `Lean Craft Game · ${level.title}`;
@@ -821,7 +882,7 @@ function hintHtml(t) {
   const k = Math.min(tiers.length, tiersUnlocked());
   if (k === 0) {
     const more = hintsAfter() - failedRuns();
-    return `<div class="hint-locked">🔒 A hint unlocks after ${more === 1 ? "one more failed run" : `${more} more failed runs`}.
+    return `<div class="hint-locked">A hint unlocks after ${more === 1 ? "one more failed run" : `${more} more failed runs`}.
       Until then: which input would show what is wrong?</div>`;
   }
   const label = tiers.length > 1 ? `Hint (${k} of ${tiers.length})` : "Hint";
@@ -863,7 +924,7 @@ const KIND = {
   expect_model: "must be allowed", expect_not_model: "must be ruled out",
   expect_caught: "must be caught",
 };
-const ICON = { pass: "✅", fail: "❌", unknown: "❓", error: "⚠️" };
+const ICON = { pass: "✓", fail: "✗", unknown: "?", error: "!" };
 let tests = [], ticker = null, controller = null;
 let setupReady = true;     // false while the app is still installing Lean and Mathlib
 
@@ -929,7 +990,7 @@ function renderTests() {
 }
 
 /* Shown under a ❓ instead of a hint: hints are written for a test that failed. */
-const UNSETTLED = `<div class="hint-locked">❓ is not a verdict against your definition: the referee could
+const UNSETTLED = `<div class="hint-locked">A ? is not a verdict against your definition: the referee could
   neither prove nor refute this one in time. If the other tests pass, try a simpler way of writing
   your definition or your example (the referee is a small search, not a mathematician).</div>`;
 
@@ -938,9 +999,9 @@ function hiddenRow(hidden) {
   if (!hidden.length) return "";
   const vs = hidden.map(view), n = (s) => vs.filter((v) => v === s).length;
   const busy = n("running") + n("queued");
-  const parts = [n("pass") && `${n("pass")} ✅`, busy && `${busy} running`,
+  const parts = [n("pass") && `${n("pass")} ✓`, busy && `${busy} running`,
     hidden.length - n("pass") - busy > 0 && `${hidden.length - n("pass") - busy} not run on this code`].filter(Boolean);
-  return `<li class="test hidden-tests"><div class="row"><span class="icon">🔒</span>
+  return `<li class="test hidden-tests"><div class="row"><span class="icon">▢</span>
     <span class="name">${hidden.length === 1 ? "1 hidden test" : `${hidden.length} hidden tests`}</span>
     <span class="kind">${parts.join(" · ")}</span></div>
     <div class="detail">A hidden test shows up when it fails. Do not wait for it: which inputs could break your definition?</div></li>`;
@@ -963,13 +1024,13 @@ function updateSummary(note = "") {
     renderTabs();
     if (wasHidden) renderTests();          // a cleared level shows every test
     const next = levels[levels.findIndex((l) => l.id === level.id) + 1];
-    setSummary("cleared", `🏆 <b>Level cleared!</b> Every test passed on this code.${line}${starsLine()}` +
+    setSummary("cleared", `<b>Level cleared.</b> Every test passed on this code.${line}${starsLine()}` +
       (next ? `<button class="primary" id="next">Next: ${esc(next.title)} →</button>` : "You have cleared the last level.") +
-      ` <button id="to-home">${worldDone(level.world) ? `🎉 ${esc(level.world)} complete: back to the map` : "Back to the map"}</button>`);
+      ` <button id="to-home">${worldDone(level.world) ? `${esc(level.world)} complete: back to the map` : "Back to the map"}</button>`);
     if (next) $("next").onclick = () => openLevel(next.id);
     $("to-home").onclick = () => openHome(level.world);
   } else if (failed) {
-    setSummary("failed", `${pre}🔁 <b>Not yet.</b> Read the ❌ test below: it tells you what your
+    setSummary("failed", `${pre}<b>Not yet.</b> Read the ✗ test below: it tells you what your
       definition gets wrong.${line}`);
   } else if (passed || n("unknown")) {
     setSummary("", `${pre}${line}${n("unknown") ? `${n("unknown")} could not be settled. ` : ""}
@@ -1151,7 +1212,7 @@ function drillHelp(goal) {
 function renderDrill() {
   const done = store.get("symbolsDone", []);
   if (drillAt >= DRILL.length) {
-    $("drill").innerHTML = `<p class="drill-ok">🎉 You can type every symbol of the game.</p>
+    $("drill").innerHTML = `<p class="drill-ok">You can type every symbol of the game.</p>
       <button id="drill-restart">Practise again</button>`;
     $("drill-restart").onclick = () => { drillAt = 0; renderDrill(); };
     return;
@@ -1169,7 +1230,7 @@ function renderDrill() {
   attachAbbrev(input, () => {
     if (!solved && input.value.trim() === goal) {
       solved = true;
-      $("drill-status").textContent = "✅ Correct!";
+      $("drill-status").textContent = "✓ Correct!";
       store.set("symbolsDone", [...new Set([...done, goal])]);
       setTimeout(() => { drillAt++; renderDrill(); }, 500);
     } else $("drill-status").textContent = "";
@@ -1221,7 +1282,7 @@ function reportProblem() {
     `Level: ${level ? `${levelLabel(level)} · ${level.title}` : "Welcome page"}`,
     `Browser: ${navigator.userAgent}`];
   if (level) {
-    const failing = tests.filter((t) => view(t) === "fail").map((t) => `- ❌ ${t.name}`);
+    const failing = tests.filter((t) => view(t) === "fail").map((t) => `- ✗ ${t.name}`);
     if (failing.length) lines.push("", "Failing tests:", ...failing.slice(0, 8));
     const url = (body) => `https://github.com/${REPO}/issues/new?` +
       new URLSearchParams({ title: level ? `Level ${levelLabel(level)}: ` : "", body }).toString();
@@ -1248,7 +1309,7 @@ function renderSetup(s) {
   $("run").title = s.ready ? "Ctrl+Enter" : "Available once Lean and Mathlib are installed";
   if (s.ready) return;
   $("setup-steps").innerHTML = s.steps.map((name, i) => {
-    const icon = i < s.step ? "✅" : i === s.step ? (s.error ? "❌" : '<span class="spin"></span>') : "○";
+    const icon = i < s.step ? "✓" : i === s.step ? (s.error ? "✗" : '<span class="spin"></span>') : "○";
     return `<li class="${i < s.step ? "done" : i === s.step ? "now" : ""}">${icon} ${esc(name)}</li>`;
   }).join("");
   $("setup-message").textContent = s.message || "";

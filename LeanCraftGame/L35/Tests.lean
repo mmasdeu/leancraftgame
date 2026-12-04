@@ -1,21 +1,20 @@
-/- Hidden test battery for Level Finset filters and counting. -/
+/- Hidden test battery for Level Filters, counting and closed forms. -/
 import LeanCraftGame.Referee
 import LeanCraftGame.L35.Player
 
 open L35
 
 #no_sorry numDivisors
-#no_sorry countPrimes
-#no_sorry fact
-#no_sorry multiples3or5
-#no_sorry IsPerfect
-#level_start "Finset filters and counting"
+#no_sorry cubeFormula
+#no_sorry meanSquare
+#no_sorry altSum
+#level_start "Filters, counting and closed forms"
 
 -- the worked examples
-#expect_true "(evenSet 7).card = 4 (the worked example)" unfolding evenSet :
-  (evenSet 7).card = 4
 #expect_true "sumOdds 6 = 9 (the worked example)" unfolding sumOdds :
   sumOdds 6 = 9
+#expect_true "triFormula agrees with the sum 0 + … + n below 10 (the worked example)" unfolding triFormula :
+  ∀ n < 10, triFormula n = ∑ i ∈ Finset.range (n + 1), i
 -- your definitions
 #expect_true "numDivisors 12 = 6" unfolding numDivisors :
   numDivisors 12 = 6
@@ -25,41 +24,35 @@ open L35
   numDivisors 1 = 1
 #expect_true "numDivisors 0 = 0 (0 has no positive divisor)" unfolding numDivisors :
   numDivisors 0 = 0
-#expect_true "countPrimes 10 = 4" unfolding countPrimes :
-  countPrimes 10 = 4
-#expect_true "countPrimes 11 = 4 (11 itself is not below 11)" unfolding countPrimes :
-  countPrimes 11 = 4
-#expect_true "countPrimes 12 = 5" unfolding countPrimes :
-  countPrimes 12 = 5
-#expect_true "countPrimes 2 = 0 (0 and 1 are not prime)" unfolding countPrimes :
-  countPrimes 2 = 0
-#expect_true "fact 0 = 1 (the empty product)" unfolding fact :
-  fact 0 = 1
-#expect_true "fact 1 = 1" unfolding fact :
-  fact 1 = 1
-#expect_true "fact 4 = 24" unfolding fact :
-  fact 4 = 24
-#expect_true "fact 6 = 720" unfolding fact :
-  fact 6 = 720
-#expect_true "multiples3or5 10 = 23" unfolding multiples3or5 :
-  multiples3or5 10 = 23
-#expect_true "multiples3or5 0 = 0" unfolding multiples3or5 :
-  multiples3or5 0 = 0
-#expect_true "multiples3or5 5 = 3 (5 itself is not below 5)" unfolding multiples3or5 :
-  multiples3or5 5 = 3
-#expect_true "multiples3or5 16 = 60 (15 counts once)" unfolding multiples3or5 :
-  multiples3or5 16 = 60
-#expect_true "IsPerfect 6 is true" unfolding IsPerfect :
-  IsPerfect 6
-#expect_true "IsPerfect 28 is true" unfolding IsPerfect :
-  IsPerfect 28
-#expect_false "IsPerfect 12 is false" unfolding IsPerfect :
-  IsPerfect 12
-#expect_false "IsPerfect 0 is false (the empty sum is 0, but 0 is not positive)" unfolding IsPerfect :
-  IsPerfect 0
-#expect_false "IsPerfect 1 is false" unfolding IsPerfect :
-  IsPerfect 1
-#expect_false "IsPerfect 8 is false" unfolding IsPerfect :
-  IsPerfect 8
+#expect_true "cubeFormula 0 = 0" unfolding cubeFormula :
+  cubeFormula 0 = 0
+#expect_true "cubeFormula 2 = 9 (the square of 1 + 2)" unfolding cubeFormula :
+  cubeFormula 2 = 9
+#expect_true "cubeFormula 4 = 100" unfolding cubeFormula :
+  cubeFormula 4 = 100
+#expect_true "cubeFormula agrees with 1³ + … + n³ for every n < 8" unfolding cubeFormula :
+  ∀ n < 8, cubeFormula n = ∑ i ∈ Finset.Icc 1 n, i ^ 3
+#expect_true "meanSquare 0 = 0 (division by zero gives 0)" unfolding meanSquare :
+  meanSquare 0 = 0
+#expect_true "meanSquare 1 = 0" unfolding meanSquare :
+  meanSquare 1 = 0
+#expect_true "meanSquare 4 = 7/2 (the mean of 0, 1, 4, 9)" unfolding meanSquare :
+  meanSquare 4 = 7 / 2
+#expect_true "meanSquare 3 = 5/3 (not a whole number)" unfolding meanSquare :
+  meanSquare 3 = 5 / 3
+#expect_false "meanSquare 3 = 2 (5/3 is not rounded)" unfolding meanSquare :
+  meanSquare 3 = 2
+#expect_true "altSum 0 = 0 (the empty sum)" unfolding altSum :
+  altSum 0 = 0
+#expect_true "altSum 1 = 0" unfolding altSum :
+  altSum 1 = 0
+#expect_true "altSum 3 = 1 (0 - 1 + 2)" unfolding altSum :
+  altSum 3 = 1
+#expect_true "altSum 4 = -2" unfolding altSum :
+  altSum 4 = -2
+#expect_false "altSum 3 = -1 (the sign of the odd terms)" unfolding altSum :
+  altSum 3 = -1
+#expect_true "altSum 7 = 3" unfolding altSum :
+  altSum 7 = 3
 
 #level_report

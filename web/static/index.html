@@ -7,6 +7,10 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='4' y='25' font-size='24' font-family='serif'>∀</text></svg>">
   <link rel="stylesheet" href="style.css">
   <script>
+    // the chosen style is applied before the page is drawn
+    try { const s = JSON.parse(localStorage.getItem("leancraftgame.style")); if (typeof s === "string") document.documentElement.dataset.style = s; } catch { /* default style */ }
+  </script>
+  <script>
     // MathJax typesets the functions in test names (n ↦ n mod 2). Without it, they are shown as text.
     window.MathJax = {
       startup: {
@@ -25,6 +29,10 @@
     <div class="brand">
       <span class="logo">Lean Craft Game</span>
       <span class="tagline">a Lean game about definitions, not proofs</span>
+    </div>
+    <div class="style-wrap">
+      <button id="style-btn" aria-haspopup="true" aria-expanded="false" title="Change the look of the game">Style ▾</button>
+      <div id="style-menu" hidden role="menu" aria-label="Style"></div>
     </div>
     <button id="symbols-btn" class="symbols-btn" aria-expanded="false" aria-controls="symbols"
             title="How to type ∀ ∃ → ∧ ∨ ≤ …">∀ Symbols</button>
@@ -96,10 +104,10 @@
         <div id="predict" class="predict" hidden></div>
         <ol id="tests" class="tests"></ol>
         <p class="legend">
-          ✅ as expected · ❌ the referee proved the opposite, so it has a counterexample to your
-          definition · ❓ the referee could not settle it · ○ – not run on this code ·
-          ▶ run only that test · 🔒 hidden tests show up when they fail. A level is cleared when
-          every test passes on the same code. Hints unlock after runs with a ❌.
+          ✓ as expected · ✗ the referee proved the opposite, so it has a counterexample to your
+          definition · ? the referee could not settle it · ○ – not run on this code ·
+          ▶ run only that test · ▢ hidden tests show up when they fail. A level is cleared when
+          every test passes on the same code. Hints unlock after runs with a ✗.
         </p>
       </div>
     </aside>

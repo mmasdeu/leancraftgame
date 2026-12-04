@@ -1,6 +1,6 @@
 {
   "world": "Quantifiers World",
-  "title": "Bounded quantifiers",
+  "title": "If … then, and bounded quantifiers",
   "skill": "syntax",
   "predict": [
     {
@@ -8,12 +8,12 @@
       "statement": "HasPositiveRoot (fun n => n)"
     },
     {
-      "test": "EventuallyZero (fun n => if n < 5 then 7 else 0) is true",
-      "statement": "EventuallyZero (fun n => if n < 5 then 7 else 0)"
+      "test": "EventuallyConstant (fun n => if n < 5 then 0 else 6) is true (the constant is not 0)",
+      "statement": "EventuallyConstant (fun n => if n < 5 then 0 else 6)"
     },
     {
-      "test": "EventuallyZero (fun n => n % 2) is false (0, 1, 0, 1, … keeps returning to 1)",
-      "statement": "EventuallyZero (fun n => n % 2)"
+      "test": "PositiveBelow (fun n => if n < 3 then 1 else 0) 3 is true (index 3 is not below 3)",
+      "statement": "PositiveBelow (fun n => if n < 3 then 1 else 0) 3"
     }
   ],
   "checks": [
@@ -22,8 +22,16 @@
       "message": "Keep `HasPositiveRoot : (ℕ → ℕ) → Prop`."
     },
     {
-      "lean": "example : (ℕ → ℕ) → Prop := L20.EventuallyZero",
-      "message": "Keep `EventuallyZero : (ℕ → ℕ) → Prop`."
+      "lean": "example : (ℕ → ℕ) → Prop := L20.EventuallyConstant",
+      "message": "Keep `EventuallyConstant : (ℕ → ℕ) → Prop`."
+    },
+    {
+      "lean": "example : (ℕ → ℕ) → ℕ → Prop := L20.PositiveBelow",
+      "message": "Keep `PositiveBelow : (ℕ → ℕ) → ℕ → Prop`."
+    },
+    {
+      "lean": "example : Finset ℕ → Prop := L20.HasEvenMember",
+      "message": "Keep `HasEvenMember : Finset ℕ → Prop`."
     }
   ],
   "hints": [
@@ -39,15 +47,45 @@
       "hint": "`∃ n > 0, f n = 0`."
     },
     {
-      "match": "keeps returning",
-      "hint": "Your definition accepts a sequence that is 0 infinitely often but not from some point on. The `∃ N` must come first: `∃ N, ∀ n ≥ N, u n = 0`."
+      "match": "keeps changing",
+      "hint": "Your definition accepts a sequence that returns to one value infinitely often, but does not stay there from some point on. The `∃ N` must come first, then `∀ n ≥ N`."
     },
     {
-      "match": "EventuallyZero",
+      "match": "the constant is not 0",
+      "hint": "The value it settles on is not 0 here. Do you ask for `u n = 0`? The value must be existentially chosen too: `∃ N c, …`."
+    },
+    {
+      "match": "EventuallyConstant",
       "steps": [
-        "\"From some index on\": first the index `N`, then every `n` after it."
+        "\"From some index on\": first the index `N`, then the value `c`, then every `n` after `N`."
       ],
-      "hint": "`∃ N, ∀ n ≥ N, u n = 0`."
+      "hint": "`∃ N c, ∀ n ≥ N, u n = c`."
+    },
+    {
+      "match": "index 3 is not below 3",
+      "hint": "Indices below 3 are 0, 1, 2. Your bound includes index 3: use `<`, not `≤`."
+    },
+    {
+      "match": "no index is below 0",
+      "hint": "With `k = 0` there is nothing to check, so the statement holds. A `∀` with an empty range is true; are you using `∃`, or `∧` instead of `→`?"
+    },
+    {
+      "match": "PositiveBelow",
+      "steps": [
+        "\"Every `n` below `k`\" is a `∀` with a bound: `∀ n < k, …` means `∀ n, n < k → …`."
+      ],
+      "hint": "`∀ n < k, 0 < u n`."
+    },
+    {
+      "match": "no member is even",
+      "hint": "Your definition accepts a set with only odd members. Under `∃`, `x ∈ s` needs `∧`: `∃ x ∈ s, x % 2 = 0`. With `→` any `x ∉ s` makes it true."
+    },
+    {
+      "match": "HasEvenMember",
+      "steps": [
+        "\"Some member is even\": which quantifier, and which bound?"
+      ],
+      "hint": "`∃ x ∈ s, x % 2 = 0`."
     },
     {
       "match": "",

@@ -191,7 +191,15 @@ def world_problems():
         w = server.load_level(n)["world"]
         if w not in names:
             names.append(w)
-    data = json.loads((ROOT / "web" / "static" / "worlds.json").read_text(encoding="utf-8"))["worlds"]
+    full = json.loads((ROOT / "web" / "static" / "worlds.json").read_text(encoding="utf-8"))
+    data = full["worlds"]
+    ids = {str(n) for n in server.LEVELS}
+    for old, now in full.get("merged", {}).items():
+        if old in ids:
+            out.append(f"worlds.json: level {old} is listed as merged but still exists")
+        if str(now) not in ids:
+            out.append(f"worlds.json: level {old} was merged into {now}, which does not exist")
+    out += [f"worlds.json: level {n} is listed as dropped but still exists" for n in full.get("dropped", []) if str(n) in ids]
     listed = [w["name"] for w in data]
     out += [f"worlds.json: world {n!r} of the levels is not listed" for n in names if n not in listed]
     out += [f"worlds.json: {n!r} has no level" for n in listed if n not in names]
@@ -242,7 +250,7 @@ def main():
         if not (ROOT / "variants" / server.level_dir(n)).is_dir():
             print(f"!! {server.level_dir(n):<4}has no sample answers in variants/{server.level_dir(n)}")
             problems += 1
-    for p in world_problems():
+    for p in (world_problems() if not opts.levels else []):    # the map covers every level: skip it for a few
         print(f"!! {p}")
         problems += 1
     if opts.static:

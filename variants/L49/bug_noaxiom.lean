@@ -1,0 +1,11 @@
+-- two numbers `lo` and `hi`, in this order, with an axiom `lo ≤ hi`
+structure Interval where
+  lo : Nat
+  hi : Nat
+
+
+-- a relation `lt` with the axioms `irrefl` and `trans`
+structure StrictOrder' (α : Type) where
+  lt : α → α → Prop
+  irrefl : ∀ a, ¬ lt a a
+  trans : ∀ a b c, lt a b → lt b c → lt a c

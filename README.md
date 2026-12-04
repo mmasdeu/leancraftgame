@@ -68,7 +68,7 @@ python3 web/server.py --run 1 LeanCraftGame/L1/Player.lean
 
 The game starts from zero: no Lean knowledge is assumed. A Welcome page (`LeanCraftGame/Intro.md`)
 introduces Lean and the game to first-time visitors, and then each level teaches one
-construct, with a worked example in the lesson text. There are 75 levels
+construct, with a worked example in the lesson text. There are 56 levels
 in thirteen worlds; [CURRICULUM.md](CURRICULUM.md) lists what each one teaches and
 which mistakes its tests catch, and how predictions, hidden tests and hints are
 set in `level.json`.
@@ -86,8 +86,8 @@ set in `level.json`.
   auditing a formal statement (the three original levels are described below).
 * **Home:** the map of worlds and what each needs (`web/static/worlds.json`); worlds open as their
   prerequisites are completed, levels inside a world in any order.
-* **Topology:** T1–T15 form a coherent course from sets and topology axioms through
-  examples, continuity, homeomorphisms, subspaces, products, compactness, connectedness,
+* **Topology:** the twelve levels T1, T4–T10 and T12–T15 (the ids keep the gaps left by merged levels) form a coherent course from sets and topology axioms through
+  examples, continuity, homeomorphisms, subspaces and products, compactness, connectedness,
   separation and neighbourhood-filter convergence. The detailed curriculum is in
   [docs/topology-curriculum.md](docs/topology-curriculum.md).
 * **Spot the bug** (the last level of most worlds) and **Be the referee**: reading a

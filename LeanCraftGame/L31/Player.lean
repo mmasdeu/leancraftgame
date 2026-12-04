@@ -20,7 +20,7 @@ largest one. On `ℕ` they usually agree, but not always: check the corner cases
 before you trust a definition.
 
 ```lean
--- d divides both a and b (already done, from "Using Mathlib")
+-- d divides both a and b (already done, from "Mathlib's names, for any type")
 def CommonDiv (d a b : ℕ) : Prop := d ∣ a ∧ d ∣ b
 ```
 

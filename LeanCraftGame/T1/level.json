@@ -1,9 +1,9 @@
 {
   "world": "Topology World",
-  "title": "Sets and operations",
+  "title": "Sets and families",
   "skill": "writing",
   "public": [
-    "your map and sets break the claim: the image of the intersection differs from the intersection of the images"
+    "your map breaks the claim: the image of {true} ∩ {false} differs from the intersection of the images"
   ],
   "hintsAfter": 1,
   "predict": [
@@ -12,30 +12,15 @@
       "statement": "IsCover {0, 1} {{0}, {1}}"
     },
     {
-      "test": "{0, 1, 2} is covered by {{0, 1}, {1}} is false",
-      "statement": "IsCover {0, 1, 2} {{0, 1}, {1}}"
+      "test": "the empty family is closed under unions is false",
+      "statement": "ClosedUnderUnions (∅ : Set (Set ℕ))"
     },
     {
-      "test": "images under n / 2 preserve {0} ∩ {1} is false",
-      "statement": "(fun n => n / 2) '' ({0} ∩ {1}) = ((fun n => n / 2) '' {0}) ∩ ((fun n => n / 2) '' {1})"
-    },
-    {
-      "test": "preimages under n / 2 preserve {0} ∩ {1} is true",
-      "statement": "(fun n => n / 2) ⁻¹' ({0} ∩ {1}) = ((fun n => n / 2) ⁻¹' {0}) ∩ ((fun n => n / 2) ⁻¹' {1})"
+      "test": "the empty family is closed under binary intersections is true",
+      "statement": "ClosedUnderBinaryIntersections (∅ : Set (Set ℕ))"
     }
   ],
   "exercises": [
-    {
-      "title": "Define disjointness",
-      "type": "construct",
-      "objective": "Express that two sets have no common element, also when one set is empty.",
-      "success": [
-        "a set is disjoint from its complement",
-        "the empty set is disjoint from every set",
-        "{0, 1} and {2, 3} are disjoint",
-        "{0, 1} and {1} are different sets, but not disjoint"
-      ]
-    },
     {
       "title": "Define a cover",
       "type": "construct",
@@ -48,55 +33,61 @@
       ]
     },
     {
-      "title": "Connect preimages to set operations",
-      "type": "connect",
-      "objective": "Require both union and intersection preservation for every pair of sets.",
+      "title": "Express closure under unions",
+      "type": "construct",
+      "objective": "Quantify over every subfamily, the empty one included, not only over pairs.",
       "success": [
-        "preimages preserve unions",
-        "preimages preserve intersections",
-        "n / 2 preserves unions and intersections under preimages"
+        "union closure applies to every subfamily",
+        "the empty family is closed under unions is false",
+        "{∅, univ} is closed under unions"
+      ]
+    },
+    {
+      "title": "Express binary intersection closure",
+      "type": "construct",
+      "objective": "Require the intersection of any two members, and nothing about the empty family.",
+      "success": [
+        "binary intersection closure applies to every pair",
+        "the empty family is closed under binary intersections is true",
+        "{∅, univ} is closed under binary intersections"
       ]
     },
     {
       "title": "Refute direct-image intersection preservation",
       "type": "refute",
-      "objective": "Give a non-injective map and two disjoint sets whose images meet.",
+      "objective": "Give a non-injective map that sends the disjoint sets {true} and {false} to the same point.",
       "success": [
-        "your map and sets break the claim: the image of the intersection differs from the intersection of the images"
+        "your map breaks the claim: the image of {true} ∩ {false} differs from the intersection of the images"
       ]
     }
   ],
   "checks": [
     {
-      "lean": "example {α : Type*} : Set α → Set α → Prop := T1.MyDisjoint",
-      "message": "Keep `MyDisjoint (s t : Set α) : Prop`."
-    },
-    {
       "lean": "example {α : Type*} : Set α → Set (Set α) → Prop := T1.IsCover",
       "message": "Keep `IsCover (s : Set α) (C : Set (Set α)) : Prop`."
     },
     {
-      "lean": "example {α β : Type*} (f : α → β) (h : T1.PreimagesPreserveOperations f) (s t : Set β) : f ⁻¹' (s ∪ t) = (f ⁻¹' s) ∪ (f ⁻¹' t) := h.1 s t",
-      "message": "The preimage specification must include union preservation."
+      "lean": "example {α : Type*} : Set (Set α) → Prop := T1.ClosedUnderUnions",
+      "message": "Keep `ClosedUnderUnions (C : Set (Set α)) : Prop`."
     },
     {
-      "lean": "example {α β : Type*} (f : α → β) (h : T1.PreimagesPreserveOperations f) (s t : Set β) : f ⁻¹' (s ∩ t) = (f ⁻¹' s) ∩ (f ⁻¹' t) := h.2 s t",
-      "message": "The preimage specification must include intersection preservation."
+      "lean": "example {α : Type*} : Set (Set α) → Prop := T1.ClosedUnderBinaryIntersections",
+      "message": "Keep `ClosedUnderBinaryIntersections (C : Set (Set α)) : Prop`."
     },
     {
-      "lean": "example : T1.counterexampleMap = T1.counterexampleMap := rfl\nexample : Bool → Bool := T1.counterexampleMap\nexample : Set Bool := T1.counterexampleS\nexample : Set Bool := T1.counterexampleT",
-      "message": "Keep `counterexampleMap : Bool → Bool` and `counterexampleS counterexampleT : Set Bool`."
+      "lean": "example {α : Type*} (C D : Set (Set α)) (h : T1.ClosedUnderUnions C) (hD : D ⊆ C) : ⋃₀ D ∈ C := h D hD",
+      "message": "Closure under unions must apply to every subfamily `D ⊆ C`, including the empty one (the union of two members is not enough, and neither is a nonempty `D`)."
+    },
+    {
+      "lean": "example {α : Type*} (C : Set (Set α)) (h : T1.ClosedUnderBinaryIntersections C) (s t : Set α) (hs : s ∈ C) (ht : t ∈ C) : s ∩ t ∈ C := h s hs t ht",
+      "message": "Binary intersection closure must say `s ∩ t ∈ C` (not `s ∪ t`) for any two members."
+    },
+    {
+      "lean": "example : Bool → Bool := T1.counterexampleMap",
+      "message": "Keep `counterexampleMap : Bool → Bool`."
     }
   ],
   "hints": [
-    {
-      "match": "disjoint from",
-      "hint": "Use `∀ x, x ∈ s → x ∈ t → False`, or equivalently `s ∩ t = ∅`. Do not ask for an element in both."
-    },
-    {
-      "match": "different sets, but not disjoint",
-      "hint": "Being disjoint is not the same as being different. {0, 1} and {1} share the element 1."
-    },
     {
       "match": "is covered by {{0}, {1}}",
       "steps": [
@@ -117,19 +108,30 @@
       "hint": "There are no points to cover, so nothing is required. `∀ x ∈ s, …` is true when `s` is empty; `∃ x ∈ s, …` is not, and neither is `⋃₀ C = s` when `C` has members."
     },
     {
-      "match": "preimages preserve",
-      "hint": "Conjoin two universally quantified equalities, one for `s ∪ t` and one for `s ∩ t`."
+      "match": "union closure applies",
+      "steps": [
+        "Take an arbitrary `D : Set (Set α)`. Which assumption relates it to `C`?"
+      ],
+      "hint": "Use `∀ D : Set (Set α), D ⊆ C → ⋃₀ D ∈ C`."
     },
     {
-      "match": "n / 2 preserves",
-      "hint": "Both equalities must hold for every pair of sets, and `n / 2` is a perfectly good map: preimages never fail."
+      "match": "closed under unions is false",
+      "hint": "The empty subfamily `D = ∅` is allowed, and `⋃₀ ∅ = ∅`. So a family closed under unions must contain `∅`."
+    },
+    {
+      "match": "binary intersection closure applies",
+      "hint": "Use `∀ s ∈ C, ∀ t ∈ C, s ∩ t ∈ C`."
+    },
+    {
+      "match": "closed under binary intersections is true",
+      "hint": "With no members there is no pair to intersect, so nothing is required."
     },
     {
       "match": "break the claim",
       "steps": [
         "Try `fun _ => true` as the map. What are the images of `{true}` and `{false}`?"
       ],
-      "hint": "Take `fun _ => true`, `{true}` and `{false}`: the sets are disjoint, so the image of the intersection is `∅`, but both images are `{true}`. The two sets must be different and disjoint, and the map must send them to the same point."
+      "hint": "Take `fun _ => true`: the sets `{true}` and `{false}` are disjoint, so the image of the intersection is `∅`, but both images are `{true}`. The map must send both points to the same point."
     }
   ]
 }

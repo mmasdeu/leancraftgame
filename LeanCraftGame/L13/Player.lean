@@ -28,9 +28,15 @@ Dividing by a number that cannot be zero, like `2`, is perfectly fine.
 
 Remember the binding strengths: `a + b / 2` is `a + (b / 2)`.
 
+## When the junk value is the answer you want
+
+For `a b : ℕ`, `(a : ℚ) / b` casts both numbers first and divides as fractions
+(and gives `0` when `b = 0`). But `((a / b : ℕ) : ℚ)` divides in `ℕ` first,
+rounding down, and casts afterwards: too late.
+
 ## Your task
 
-`IsHalf` is done. Define `average`, `IsReciprocal` and `HasSlope`. The tests
+`IsHalf` is done. Define `average`, `IsReciprocal`, `HasSlope` and `ratio`. The tests
 include the cases where a division by zero would hide.
 -/
 namespace L13
@@ -47,5 +53,8 @@ def IsReciprocal (x y : ℚ) : Prop := sorry
 -- the line through the points (x₁, y₁) and (x₂, y₂) has slope m.
 -- A vertical line (x₁ = x₂) has no slope at all.
 def HasSlope (x₁ y₁ x₂ y₂ m : ℚ) : Prop := sorry
+
+-- a divided by b, as a fraction (not rounded down); 0 if b is 0     (ratio 1 2 is 1/2, ratio 5 0 is 0)
+def ratio (a b : ℕ) : ℚ := sorry
 
 end L13

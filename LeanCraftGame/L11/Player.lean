@@ -25,7 +25,7 @@ should not. For the second, give an input that it rejects, and show that it
 should accept it. The tests below say which direction each bug goes; your job
 is to find the input.
 
-Remember the binding strengths from "Or and not": `¬` binds tighter than `∧`,
+Remember the binding strengths from "And, or, not": `¬` binds tighter than `∧`,
 which binds tighter than `∨`.
 
 ## Your task
