@@ -56,7 +56,7 @@ And the other way round: every world ends with a level where you **read** a
 colleague's definition, which compiles but is wrong, and *you* find the input that
 proves it.
 
-A ❌ always comes with evidence: it means the referee found a real Lean proof of the
+A ✗ always comes with evidence: it means the referee found a real Lean proof of the
 opposite of what you meant. The game never tells you that you are wrong without a
 counterexample.
 
@@ -72,17 +72,17 @@ counterexample.
    read as examples. Others contain `sorry`, a placeholder meaning "to be filled in":
    replace each one with your own definition.
 4. Press **Run tests**. Each test appears in the report on the right as soon as it is
-   done: ✅ means that the definition behaves as expected, ❌ that it does not, and
-   ❓ that the referee could not decide.
-5. **Most tests are hidden** (🔒). A hidden test shows up when it fails, so you see the
+   done: ✓ means that the definition behaves as expected, ✗ that it does not, and
+   ? that the referee could not decide.
+5. **Most tests are hidden** (▢). A hidden test shows up when it fails, so you see the
    input that broke your definition, but not the whole list in advance. Do not wait
    for the referee: ask yourself which inputs could break your definition.
-6. A run **stops at the first ❌**. The ▶ button next to a test runs only that test,
+6. A run **stops at the first ✗**. The ▶ button next to a test runs only that test,
    which is handy once you have fixed a definition.
 7. **Hints unlock as you go.** After two failed runs (one in the Basics world), a failing
    test offers the first step of its hint: usually a question. Each further failed run
    unlocks the next step, and the last step gives the answer away. A failed run is one
-   with a ❌. A ❓ (the referee could not decide) is not held against you: it does not
+   with a ✗. A ? (the referee could not decide) is not held against you: it does not
    count as a failure and shows no hint.
 8. When **every test has passed on the same code**, the level is cleared, every test
    is shown, and the next one unlocks. Edit your code, and the earlier results turn
@@ -136,7 +136,7 @@ have a **Challenge** level, a harder task with traps, just before it.
   and relations.
 * **Finite Sums:** adding up and counting over finite sets with `∑`, `∏`,
   `Finset.range` and `Finset.filter`, and seeing exactly which numbers a sum runs through.
-* **Analysis:** limits, continuity, Cauchy sequences and cluster values of real
+* **Analysis:** limits, continuity, Cauchy sequences and subsequences of real
   sequences.
 * **Structure Syntax:** declaring structures, building values with `⟨ , ⟩`, `.mk` and
   `{ x := … }`, writing functions on them, and updating, extending and parameterising them.
