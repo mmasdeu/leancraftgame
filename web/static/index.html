@@ -1,15 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-style="swiss">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lean Craft Game</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text x='4' y='25' font-size='24' font-family='serif'>∀</text></svg>">
   <link rel="stylesheet" href="style.css">
-  <script>
-    // the chosen style is applied before the page is drawn
-    try { const s = JSON.parse(localStorage.getItem("leancraftgame.style")); if (typeof s === "string") document.documentElement.dataset.style = s; } catch { /* default style */ }
-  </script>
   <script>
     // MathJax typesets the functions in test names (n ↦ n mod 2). Without it, they are shown as text.
     window.MathJax = {
@@ -30,7 +26,7 @@
       <span class="logo">Lean Craft Game</span>
       <span class="tagline">a Lean game about definitions, not proofs</span>
     </div>
-    <div class="style-wrap">
+    <div class="style-wrap" hidden>
       <button id="style-btn" aria-haspopup="true" aria-expanded="false" title="Change the look of the game">Style ▾</button>
       <div id="style-menu" hidden role="menu" aria-label="Style"></div>
     </div>

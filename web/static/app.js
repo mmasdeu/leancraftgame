@@ -449,7 +449,7 @@ const STYLES = [
   { id: "notebook", name: "Notebook", note: "paper and ink; chalkboard in dark mode", colors: ["#f1ead6", "#231d14", "#a8321f"] },
   { id: "terminal", name: "Terminal", note: "phosphor on black, all monospace", colors: ["#070c07", "#b9f6b1", "#ffb000"] },
   { id: "blueprint", name: "Blueprint", note: "white lines on drawing-office blue", colors: ["#0a3566", "#e9f2ff", "#ffd24d"] },
-  { id: "swiss", name: "Swiss", note: "white, black and one red", colors: ["#ffffff", "#111111", "#e30613"] },
+  { id: "swiss", name: "Swiss", note: "white, black and one blue", colors: ["#ffffff", "#111111", "#0b57d0"] },
   { id: "brutalist", name: "Brutalist", note: "loud colour, thick outlines", colors: ["#f6e04c", "#000000", "#ff6fa5"] },
 ];
 function applyStyle(id) {
@@ -472,7 +472,7 @@ function toggleStyleMenu(show) {
 $("style-btn").onclick = (ev) => { ev.stopPropagation(); toggleStyleMenu($("style-menu").hidden); };
 document.addEventListener("click", (ev) => { if (!ev.target.closest(".style-wrap")) toggleStyleMenu(false); });
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") toggleStyleMenu(false); });
-applyStyle(store.get("style", "notebook"));
+applyStyle("swiss"); // the style switcher is hidden (index.html); the other styles stay in style.css
 
 /* ------------------------------------------------------------ Home: the map of worlds */
 

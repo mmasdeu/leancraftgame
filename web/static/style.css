@@ -553,12 +553,12 @@ kbd { background: var(--surface); }
 :root[data-style="blueprint"] .map .edge { stroke-dasharray: 8 3 2 3; opacity: .7; }
 :root[data-style="blueprint"] button { text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
 
-/* 4. Swiss: white, black, one red; heavy grotesque type, rules instead of boxes, no shadows. */
+/* 4. Swiss: white, black, one blue; heavy grotesque type, rules instead of boxes, no shadows. */
 :root[data-style="swiss"] {
   --bg: #ffffff; --grid: transparent; --surface: #ffffff; --fg: #111111; --muted: #6a6a6a;
-  --border: #e2e2e2; --rule: #111111; --accent: #e30613; --accent-fg: #ffffff; --mark: #e30613;
+  --border: #e2e2e2; --rule: #111111; --accent: #0b57d0; --accent-fg: #ffffff; --mark: #0b57d0;
   --pass: #0a7a3b; --fail: #e30613; --unknown: #b06500; --fail-bg: #fde7e7; --warn-bg: #fff2d4; --pass-bg: #e3f4ea; --code-bg: #f3f3f3;
-  --kw: #e30613; --ty: #0b4ea2; --str: #0a7a3b; --sym: #b06500; --num: #7a5800; --com: #8c8c8c;
+  --kw: #0b57d0; --ty: #7a3fa0; --str: #0a7a3b; --sym: #b06500; --num: #7a5800; --com: #8c8c8c;
   --font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --font-head: var(--font);
   --bw: 0px; --r: 0; --panel-shadow: none; --btn-shadow: none;
   --caps: normal; --tt: none; --ls: .01em; --logo-style: normal; --logo-mark: "\25CF"; --h1-size: 38px; --hw: 800;
@@ -575,7 +575,7 @@ kbd { background: var(--surface); }
 :root[data-style="swiss"] .prose h2, :root[data-style="swiss"] .report h2 { text-transform: uppercase; font-size: 12px; letter-spacing: .12em; color: #111; }
 :root[data-style="swiss"] .level-tab .num::after { content: ""; }
 :root[data-style="swiss"] .level-tab { font-weight: 600; }
-:root[data-style="swiss"] .level-tab.active { border-bottom-color: #e30613; border-bottom-width: 3px; }
+:root[data-style="swiss"] .level-tab.active { border-bottom-color: #0b57d0; border-bottom-width: 3px; }
 :root[data-style="swiss"] button { border: 1px solid #111; background: #fff; }
 :root[data-style="swiss"] button.primary { border-color: var(--accent); }
 :root[data-style="swiss"] .node { border: 2px solid #111; font-style: normal; background: #fff; }
@@ -642,7 +642,7 @@ kbd { background: var(--surface); }
 
 /* fixes found when looking at each style */
 :root[data-style="swiss"] button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-:root[data-style="swiss"] button.primary:hover:not(:disabled) { background: #b8000d; }
+:root[data-style="swiss"] button.primary:hover:not(:disabled) { background: #0842a0; }
 :root[data-style="brutalist"] button.primary { background: var(--accent); color: #000; }
 :root[data-style="brutalist"] button.primary:hover:not(:disabled) { background: #ff8fba; }
 :root[data-style="brutalist"] .level-tab.home, :root[data-style="brutalist"] .level-tab.welcome { color: #000; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: #ff6fa5; }
