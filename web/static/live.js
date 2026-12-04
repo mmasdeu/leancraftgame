@@ -151,7 +151,7 @@ const LiveRunner = (() => {
   /* Run `job = { level, prelude, code, ids, stopOnFail, timeout }`. */
   // While the online version is paused (config.js `livePaused`, see online/build.py), no
   // connection is opened: a run ends at once with this explanation.
-  const PAUSED = "Checking code in the browser is paused for now, while we work out how to use the Lean Playground (the Lean community's public server) fairly. You can still read every lesson here. To play, download the app from the Lean Craft Game website: it checks your code on your own computer.";
+  const PAUSED = "This copy of the game only shows the lessons. To play, with nothing to download, go to https://mat.uab.cat/~masdeu/leancraft";
 
   async function run(job, emit, signal) {
     if (window.LEANCRAFT?.livePaused) throw new Error(PAUSED);
