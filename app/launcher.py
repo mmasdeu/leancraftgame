@@ -268,7 +268,7 @@ def self_test(setup):
     failures = 0
     cases = [(1, "correct", True), (1, "bug_text", False),
              (13, "correct", True), (13, "bug_divide", False),
-             ("T9", "correct", True), ("T9", "bug_constant", False)]
+             ("T9", "correct", True), ("T9", "bug_constant_map", False)]
     for n, name, should_clear in cases:
         code = (BUNDLE / "variants" / server.level_dir(n) / f"{name}.lean").read_text(encoding="utf-8")
         events, t0 = queue.Queue(), time.time()
