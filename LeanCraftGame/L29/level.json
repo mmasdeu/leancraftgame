@@ -1,6 +1,6 @@
 {
   "world": "Library World",
-  "title": "Using Mathlib",
+  "title": "Mathlib's names, for any type",
   "skill": "writing",
   "predict": [
     {
@@ -12,8 +12,8 @@
       "statement": "TwinPrime 2"
     },
     {
-      "test": "OneToOne (fun n => n / 2) is false",
-      "statement": "OneToOne (fun n => n / 2)"
+      "test": "Between (-3 : ℤ) 3 4 is false",
+      "statement": "Between (-3 : ℤ) 3 4"
     }
   ],
   "checks": [
@@ -26,8 +26,20 @@
       "message": "Keep `CommonDivisor : ℕ → ℕ → ℕ → Prop`."
     },
     {
-      "lean": "example : (ℕ → ℕ) → Prop := L29.OneToOne",
-      "message": "Keep `OneToOne : (ℕ → ℕ) → Prop`."
+      "lean": "example : ℤ → ℤ → ℤ → Prop := L29.Between",
+      "message": "`Between` must work for any ordered type (the tests use ℤ): add `{α : Type*} [Preorder α]` and replace `ℕ` by `α`."
+    },
+    {
+      "lean": "example : ℚ → ℚ → ℚ → Prop := L29.Between",
+      "message": "`Between` must work for any ordered type (the tests use ℚ)."
+    },
+    {
+      "lean": "example : ℤ → ℤ → ℤ := L29.largest",
+      "message": "`largest` must work for any linearly ordered type (the tests use ℤ): add `{α : Type*} [LinearOrder α]`."
+    },
+    {
+      "lean": "example : ℚ → ℚ → ℚ := L29.largest",
+      "message": "`largest` must work for any linearly ordered type (the tests use ℚ)."
     }
   ],
   "hints": [
@@ -58,19 +70,26 @@
       "hint": "`d ∣ a ∧ d ∣ b`, with the divides symbol `\\|`."
     },
     {
-      "match": "OneToOne (fun n => 2 * n)",
-      "hint": "Doubling never sends two numbers to the same place. Are you using `Function.Injective`? (`Surjective` means something else.)"
+      "match": "Between (2 : ℕ) 5 5",
+      "hint": "The ends are included: use `≤`, not `<`."
     },
     {
-      "match": "OneToOne",
+      "match": "Between",
       "steps": [
-        "Which Mathlib name means \"no two inputs give the same output\"?"
+        "Replace `ℕ` by a type variable, and ask for an order on it."
       ],
-      "hint": "`Function.Injective f`."
+      "hint": "`def Between {α : Type*} [Preorder α] (a b x : α) : Prop := a ≤ x ∧ x ≤ b`."
+    },
+    {
+      "match": "largest",
+      "steps": [
+        "An `if` has to *decide* `a ≤ b`. Which class makes that possible?"
+      ],
+      "hint": "An `if` needs to decide `a ≤ b`: use `{α : Type*} [LinearOrder α]` and replace `ℕ` by `α`."
     },
     {
       "match": "",
-      "hint": "Look up the name of the notion in the lesson text."
+      "hint": "Look up Mathlib's name in the lesson text, and for the last two replace `ℕ` by a type variable `α` with an order class."
     }
   ]
 }

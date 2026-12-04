@@ -1,6 +1,6 @@
 {
   "world": "Structure Syntax World",
-  "title": "Functions on structures",
+  "title": "Functions, updates and extends",
   "skill": "writing",
   "predict": [
     {
@@ -8,8 +8,12 @@
       "statement": "Point.dist2 ⟨7, 2⟩ ⟨2, 7⟩ = 50"
     },
     {
-      "test": "midpoint ⟨3, 9⟩ ⟨5, 0⟩ is ⟨4, 4⟩",
-      "statement": "(Point.midpoint ⟨3, 9⟩ ⟨5, 0⟩).y = 4"
+      "test": "move by 4 gives steps = 4",
+      "statement": "(Run.move (Run.mk ⟨2, 3⟩ 7) 4).steps = 4"
+    },
+    {
+      "test": "move by 4 keeps y = 3",
+      "statement": "(Run.move (Run.mk ⟨2, 3⟩ 7) 4).y = 3"
     }
   ],
   "checks": [
@@ -22,16 +26,16 @@
       "message": "Keep `Point.dist2 : Point → Point → ℕ`."
     },
     {
-      "lean": "example : L45.Point → L45.Point → L45.Point := L45.Point.midpoint",
-      "message": "Keep `Point.midpoint : Point → Point → Point`."
+      "lean": "example : L45.Point → ℕ → L45.Point := L45.Point.moveRight",
+      "message": "Keep `Point.moveRight : Point → ℕ → Point`."
     },
     {
-      "lean": "example : L45.Rectangle → ℕ → L45.Rectangle := L45.Rectangle.grow",
-      "message": "Keep `Rectangle.grow : Rectangle → ℕ → Rectangle`."
+      "lean": "example : L45.Point → ℕ → L45.Run := L45.Run.mk",
+      "message": "Keep `Run` as given: it extends `Point` and has the field `steps : ℕ`."
     },
     {
-      "lean": "example : L45.Rectangle → L45.Point := L45.Rectangle.topRight",
-      "message": "Keep `Rectangle.topRight : Rectangle → Point`."
+      "lean": "example : L45.Run → ℕ → L45.Run := L45.Run.move",
+      "message": "Keep `Run.move : Run → ℕ → Run`."
     }
   ],
   "hints": [
@@ -40,14 +44,14 @@
       "steps": [
         "The new point has two fields. What is the new `x`? What is the new `y`?"
       ],
-      "hint": "`⟨p.x + q.x, p.y + q.y⟩`, or with patterns: `| ⟨a, b⟩, ⟨c, d⟩ => ⟨a + c, b + d⟩`."
+      "hint": "`⟨p.x + q.x, p.y + q.y⟩`."
     },
     {
       "match": "dist2 ⟨1, 1⟩ ⟨4, 5⟩",
       "steps": [
-        "Compute `(p.x - q.x)` by hand for `p.x = 1` and `q.x = 4`. In natural numbers, what is `1 - 4`?"
+        "Compute `p.x - q.x` by hand for `p.x = 1` and `q.x = 4`. In natural numbers, what is `1 - 4`?"
       ],
-      "hint": "`1 - 4` is `0` for natural numbers, so the difference is lost. Take the difference in the right order: `(p.x - q.x)^2 + (q.x - p.x)^2` is right, because one of the two terms is 0. (Or use `max` and `min`, or an `if`.)"
+      "hint": "`1 - 4` is `0` for natural numbers, so the difference is lost. `(p.x - q.x)^2 + (q.x - p.x)^2` is right, because one of the two terms is 0. (Or use `max` and `min`, or an `if`.)"
     },
     {
       "match": "dist2",
@@ -58,33 +62,33 @@
       "hint": "For each coordinate, subtract the smaller from the bigger: `(p.x - q.x)^2 + (q.x - p.x)^2` does it for `x` (one term is 0), and the same for `y`."
     },
     {
-      "match": "midpoint ⟨1, 1⟩",
+      "match": "moveRight",
       "steps": [
-        "Try your function by hand on `⟨1, 1⟩` and `⟨1, 1⟩`. Where is the rounding done: before or after adding?"
+        "`{ p with x := ... }` replaces the field `x`. What should the new value be: `n`, or something that uses the old `p.x`?"
       ],
-      "hint": "Add first, then halve: `(p.x + q.x) / 2`. Halving each one first, `p.x / 2 + q.x / 2`, rounds twice and gives `⟨0, 0⟩` here."
+      "hint": "`{ p with x := p.x + n }`. The field `y` is copied from `p` automatically."
     },
     {
-      "match": "midpoint",
-      "hint": "`⟨(p.x + q.x) / 2, (p.y + q.y) / 2⟩`: the average of each coordinate, rounded down by `/`."
+      "match": "move by 4 gives steps",
+      "steps": [
+        "Two fields change. The new count is the old count plus something: what?"
+      ],
+      "hint": "`{ r with x := r.x + k, steps := r.steps + k }`: the new count is `r.steps + k`, not `k`."
     },
     {
-      "match": "grow",
-      "steps": [
-        "Compare with the example: `⟨7, 2⟩` grown by `1` is `⟨9, 4⟩`. Which field did you change, and by how much?"
-      ],
-      "hint": "`⟨r.width + 2 * k, r.height + 2 * k⟩`. Keep `width` in the first place and `height` in the second."
+      "match": "Run.mk",
+      "hint": "`Run` is declared for you; its constructor takes the parent point first: `Run.mk ⟨2, 3⟩ 7`."
     },
     {
-      "match": "topRight",
+      "match": "move",
       "steps": [
-        "What are the coordinates of the corner opposite to the origin of a 7 by 2 rectangle?"
+        "Which fields change? What happens to the fields you do not mention in `{ r with … }`?"
       ],
-      "hint": "`⟨r.width, r.height⟩`: the `x` of the point is the width, the `y` is the height."
+      "hint": "`{ r with x := r.x + k, steps := r.steps + k }`. The inherited field `x` can be updated like any other, and `y` is copied."
     },
     {
       "match": "",
-      "hint": "Build the result with `⟨_, _⟩` in the declared order of the fields, reading the inputs with `p.x`, `r.width`, …"
+      "hint": "Build the result with `⟨_, _⟩` in the declared order of the fields, or update a copy with `{ p with … }`, reading the inputs with `p.x`, `r.steps`, …"
     }
   ]
 }

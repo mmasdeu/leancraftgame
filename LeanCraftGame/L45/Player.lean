@@ -1,66 +1,51 @@
 /-
 # Functions on structures
 
-A structure is a type like any other, so a function can take structures as
-inputs and give a structure as its output.
+A function can take structures as inputs and give a structure as its output.
+Name it *inside* the name of the structure and you get **dot notation**:
 
 ```lean
 structure Point where
   x : ℕ
   y : ℕ
 
-def Point.add (p q : Point) : Point :=
-  ⟨p.x + q.x, p.y + q.y⟩
-```
-
-* `(p q : Point)` declares two inputs of the same type `Point`.
-* The output is a new `Point`, built with `⟨ , ⟩`: first the new `x`, then the
-  new `y`. The fields of the inputs are read with `p.x`, `q.y`, …
-* The function is called `Point.add`, **inside the name `Point`**. This is not
-  just a habit: it enables *dot notation*. For a point `p` and a point `q`,
-  `p.add q` means `Point.add p q`.
-
-## Grouping with `namespace`
-
-Instead of writing `Point.` in front of every name, open a `namespace`:
-
-```lean
 namespace Point
 
 def add (p q : Point) : Point := ⟨p.x + q.x, p.y + q.y⟩
 
-def double (p : Point) : Point := p.add p
-
 end Point
 ```
 
-Inside the namespace, `add` and `double` are really called `Point.add` and
-`Point.double`, and `double` can use `add` by its short name.
+* Inside `namespace Point`, `add` is really called `Point.add`, and for two
+  points `p` and `q`, `p.add q` means `Point.add p q`.
+* The result is built with `⟨ , ⟩`: first the new `x`, then the new `y`.
 
-## Pattern matching on a structure
-
-Instead of reading the fields with `p.x`, a function may *take the structure
-apart* in its patterns, as `Recursion` did with numbers:
+## Updating with `with`
 
 ```lean
-def Point.add : Point → Point → Point
-  | ⟨a, b⟩, ⟨c, d⟩ => ⟨a + c, b + d⟩
+def Point.up (p : Point) : Point := { p with y := p.y + 1 }
 ```
 
-The pattern `⟨a, b⟩` matches a point and names its two fields `a` and `b`.
-Two inputs, two patterns, separated by a comma. Both styles are equally good.
+`{ p with y := e }` is a copy of `p` in which `y` is `e`; the new value may use
+the old one. Every field you do not mention is copied.
 
-## Take care
+## Extending a structure
 
-* The fields of the *output* `⟨_, _⟩` must come in the declared order.
-* Natural numbers still stop at zero: `3 - 5` is `0`, and division rounds
-  down: `7 / 2` is `3`.
+```lean
+structure Point3 extends Point where
+  z : ℕ
+```
+
+A `Point3` has all the fields of a `Point`, plus `z`. The parent comes first in
+the constructor: `Point3.mk ⟨1, 2⟩ 3` has `x = 1`, `y = 2`, `z = 3`. Read the
+inherited fields directly, `q.x`; `{ q with z := 0 }` copies `x` and `y`.
+
+Take care: natural numbers stop at zero, `3 - 5` is `0`.
 
 ## Your task
 
-`Point` and `Rectangle` are declared for you (a `Rectangle` has a `width` and
-a `height`; it sits with one corner at the point `⟨0, 0⟩`). Fill in the five
-functions. The comments give examples.
+`Point` and `Run` (a point with the number of `steps` taken so far) are
+declared for you. Write the four functions; the comments give examples.
 -/
 namespace L45
 
@@ -68,35 +53,26 @@ structure Point where
   x : ℕ
   y : ℕ
 
-structure Rectangle where
-  width : ℕ
-  height : ℕ
+structure Run extends Point where
+  steps : ℕ
 
 namespace Point
 
 -- add the two coordinates separately    (add ⟨1, 2⟩ ⟨3, 4⟩ is ⟨4, 6⟩)
 def add (p q : Point) : Point := sorry
 
--- the squared distance between two points: (difference of the x's)² plus
--- (difference of the y's)², where a difference is never negative
+-- the squared distance: (difference of the x's)² plus (difference of the y's)²,
+-- where a difference is never negative
 --   (dist2 ⟨0, 0⟩ ⟨3, 4⟩ is 25, and so is dist2 ⟨3, 4⟩ ⟨0, 0⟩)
 def dist2 (p q : Point) : ℕ := sorry
 
--- the point halfway between two points: each coordinate is the average of the
--- two, rounded down     (midpoint ⟨0, 0⟩ ⟨3, 5⟩ is ⟨1, 2⟩, midpoint ⟨1, 1⟩ ⟨1, 1⟩ is ⟨1, 1⟩)
-def midpoint (p q : Point) : Point := sorry
+-- `n` more to the right: x grows by `n`, y stays     (moveRight ⟨3, 4⟩ 2 is ⟨5, 4⟩)
+def moveRight (p : Point) (n : ℕ) : Point := sorry
 
 end Point
 
-namespace Rectangle
-
--- the rectangle with a margin of `k` added on every side: both the width and
--- the height grow by 2 * k     (grow ⟨7, 2⟩ 1 is ⟨9, 4⟩)
-def grow (r : Rectangle) (k : ℕ) : Rectangle := sorry
-
--- the corner opposite to the origin, as a point    (topRight ⟨7, 2⟩ is ⟨7, 2⟩)
-def topRight (r : Rectangle) : Point := sorry
-
-end Rectangle
+-- move `k` to the right: x and steps both grow by `k`, y stays
+--   (Run.move (Run.mk ⟨2, 3⟩ 7) 4 has x = 6, y = 3 and steps = 11)
+def Run.move (r : Run) (k : ℕ) : Run := sorry
 
 end L45

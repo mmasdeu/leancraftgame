@@ -134,7 +134,7 @@
     },
     {
       "match": "implies",
-      "hint": "A user of your definitions needs this lemma. If it is ❓, the referee could not derive it: check the quantifiers and try the standard formulations."
+      "hint": "A user of your definitions needs this lemma. If it is ?, the referee could not derive it: check the quantifiers and try the standard formulations."
     }
   ]
 }

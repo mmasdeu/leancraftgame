@@ -66,9 +66,9 @@ python3 web/server.py --run 1 LeanCraftGame/L1/Player.lean
 
 ## The levels
 
-The game starts from zero: no Lean knowledge is assumed. A Welcome page (`LeanCraftGame/Intro.md`)
-introduces Lean and the game to first-time visitors, and then each level teaches one
-construct, with a worked example in the lesson text. There are 75 levels
+The game starts from zero: no Lean knowledge is assumed. The Home page (`LeanCraftGame/Intro.md`, a
+short introduction above the map of worlds) greets first-time visitors, and each level teaches one
+construct, with a worked example in the lesson text. There are 56 levels
 in thirteen worlds; [CURRICULUM.md](CURRICULUM.md) lists what each one teaches and
 which mistakes its tests catch, and how predictions, hidden tests and hints are
 set in `level.json`.
@@ -86,8 +86,8 @@ set in `level.json`.
   auditing a formal statement (the three original levels are described below).
 * **Home:** the map of worlds and what each needs (`web/static/worlds.json`); worlds open as their
   prerequisites are completed, levels inside a world in any order.
-* **Topology:** T1–T15 form a coherent course from sets and topology axioms through
-  examples, continuity, homeomorphisms, subspaces, products, compactness, connectedness,
+* **Topology:** the twelve levels T1, T4–T10 and T12–T15 (the ids keep the gaps left by merged levels) form a coherent course from sets and topology axioms through
+  examples, continuity, homeomorphisms, subspaces and products, compactness, connectedness,
   separation and neighbourhood-filter convergence. The detailed curriculum is in
   [docs/topology-curriculum.md](docs/topology-curriculum.md).
 * **Spot the bug** (the last level of most worlds) and **Be the referee**: reading a
@@ -160,7 +160,7 @@ know the answer.**
 ## Usage counts
 
 Both versions count, anonymously, how often each level is run and cleared (GoatCounter; only the level
-number is sent, never code, no cookies). The Welcome page says so and has a checkbox to switch it off.
+number is sent, never code, no cookies). The Home page says so and has a checkbox to switch it off.
 Events are kept per mode (`/online/…`, `/windows/…`, `/mac/…`, `/linux/…`) and aggregated (`/all/level/<n>/…`,
 `/all/run`, `/all/cleared`); the landing page shows the last two (enable *public counters* in GoatCounter's
 settings for this). The site code is in `web/static/config.js` (local) and `online/build.py` (online); remove it to disable
@@ -184,7 +184,7 @@ python3 online/build.py          # writes dist/online/: upload it to any static 
 * A run takes about a minute for most levels, and a few minutes for the hardest. A test that
   runs more than 60 s is dropped (✅ for a test that should stay open, ❓ otherwise), and a
   cut-off session continues with the remaining tests.
-* The Welcome page tells the player that the code goes to a public server.
+* The Home page tells the player that the code goes to a public server.
 * It depends on the Playground: its Lean and Mathlib versions (this project pins
   `lean-toolchain`; the Playground follows the latest Mathlib), its availability and its limits.
   Ask the Lean community before sending real traffic its way.

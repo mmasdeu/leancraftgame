@@ -1,6 +1,6 @@
 {
   "world": "Basics World",
-  "title": "Naming things",
+  "title": "Definitions and functions",
   "skill": "syntax",
   "public": "all",
   "hintsAfter": 1,
@@ -14,13 +14,21 @@
       "message": "Keep the name and the type: `language : String`."
     },
     {
-      "lean": "example : Nat := L1.successor",
-      "message": "Keep the name and the type: `successor : Nat`."
+      "lean": "example : Nat → Nat := L1.half",
+      "message": "Keep `half : Nat → Nat`."
+    },
+    {
+      "lean": "example : Nat → Nat := L1.lastDigit",
+      "message": "Keep `lastDigit : Nat → Nat`."
+    },
+    {
+      "lean": "example : Nat → Nat := L1.untilAnswer",
+      "message": "Keep `untilAnswer : Nat → Nat`."
     }
   ],
   "hints": [
     {
-      "match": "answer",
+      "match": "answer = 42",
       "hint": "The answer to everything is 42. Write it after `:=`, as in `def answer : Nat := 42`."
     },
     {
@@ -28,8 +36,31 @@
       "hint": "Text goes in double quotes: `\"Lean\"`, with a capital L."
     },
     {
-      "match": "successor",
-      "hint": "You can use `answer` inside another definition. One more than `answer` is `answer + 1`."
+      "match": "half 7",
+      "hint": "Division on natural numbers drops the remainder, so `7 / 2` is already 3: write `n / 2`."
+    },
+    {
+      "match": "half",
+      "hint": "Half of `n` is `n / 2`."
+    },
+    {
+      "match": "lastDigit",
+      "hint": "The last digit is the remainder when dividing by 10: `n % 10`."
+    },
+    {
+      "match": "subtraction stops at zero",
+      "hint": "Natural subtraction stops at zero, so `answer - n` already gives `0` when `n` is bigger than `answer`."
+    },
+    {
+      "match": "untilAnswer",
+      "steps": [
+        "How far is 40 below 42? Which of `answer - n` and `n - answer` gives that?"
+      ],
+      "hint": "`answer - n`: you can use `answer` inside another definition."
+    },
+    {
+      "match": "",
+      "hint": "Re-read the examples in the comment above the definition."
     }
   ]
 }

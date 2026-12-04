@@ -10,3 +10,6 @@ def IsReciprocal (x y : ℚ) : Prop := x * y = 1
 -- the line through the points (x₁, y₁) and (x₂, y₂) has slope m.
 -- A vertical line (x₁ = x₂) has no slope at all.
 def HasSlope (x₁ y₁ x₂ y₂ m : ℚ) : Prop := m * (x₂ - x₁) = y₂ - y₁
+
+-- a divided by b, as a fraction (not rounded down); 0 if b is 0     (ratio 1 2 is 1/2, ratio 5 0 is 0)
+def ratio (a b : ℕ) : ℚ := (a : ℚ) / b

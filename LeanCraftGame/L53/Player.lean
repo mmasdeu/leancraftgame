@@ -40,7 +40,7 @@ instance : Size ℕ where
 def bigger {α : Type} [Size α] (a b : α) : Prop := Size.size b < Size.size a
 ```
 
-`[Size α]` is an instance argument (you met it in "Generality" as
+`[Size α]` is an instance argument (you met it in "Mathlib's names, for any type" as
 `[Preorder α]`): `bigger` works for every type that has a `Size`, and Lean
 supplies the instance when you use it.
 

@@ -20,7 +20,9 @@ try:
   page.on('console',lambda m:console_errors.append(m.text) if m.type=='error' else None)
   started=time.time()
   for i in range(1,16):
-   level=f'T{i}';expected=len(server.load_level(level)['tests'])
+   level=f'T{i}'
+   if not (ROOT/'LeanCraftGame'/level).is_dir(): continue
+   expected=len(server.load_level(level)['tests'])
    page.goto(f'{base}/?level={level}',wait_until='networkidle')
    page.wait_for_function("!document.querySelector('#run').disabled")
    assert page.evaluate("document.querySelector('#src') !== null")
@@ -34,10 +36,10 @@ try:
    print(f'{level}: UI Level cleared, {score}; no page errors.',flush=True)
    if i==1:
     page.click('#next')
-    page.wait_for_function("location.search.includes('level=T2')")
+    page.wait_for_function("location.search.includes('level=T4')")
   assert 'last level' in page.locator('#summary').inner_text()
   assert not errors,errors
-  print(f'All 15 levels cleared through the browser UI in {time.time()-started:.1f}s; Next navigation and T15 completion passed.')
+  print(f'All topology levels cleared through the browser UI in {time.time()-started:.1f}s; Next navigation and T15 completion passed.')
   if console_errors: print('Console errors (information may include third-party analytics):',console_errors)
   browser.close()
 finally:

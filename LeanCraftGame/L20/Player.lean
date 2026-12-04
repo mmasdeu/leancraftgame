@@ -1,40 +1,50 @@
 /-
-# Bounded quantifiers
+# If … then, and bounded quantifiers
 
 Mathematicians write "for all n ≥ N" and "there is an n > 0". Lean (with
-Mathlib) has the same shorthand:
+Mathlib) has the same shorthand, and it hides a connective:
 
 * `∀ n ≥ N, P n` means `∀ n, n ≥ N → P n`;
 * `∃ n > 0, P n` means `∃ n, n > 0 ∧ P n`.
 
-Notice the difference: the bound becomes an **implication** under `∀` and a
-**conjunction** under `∃`. This is exactly the `→` versus `∧` lesson from
-"If … then …". Writing the long form by hand with the wrong connective is a
-classic mistake:
+`p → q` reads "**if** `p` **then** `q`" (type `\to`, or write `->`). It is true
+whenever `p` is false: an implication with a false premise says nothing.
 
+So: under `∀` the bound becomes an **implication**, under `∃` a
+**conjunction**. Swap them and the statement changes completely:
+
+* `∀ n, n ≥ 3 ∧ P n` says that *every* `n`, even `0`, is at least 3: false.
 * `∃ n, n > 0 → f n = 0` is true for *every* `f`: take `n = 0`, then `0 > 0`
-  is false, and an implication with a false premise is true.
+  is false and the implication holds trivially.
 
-The same shorthand exists for `≤`, `<`, `≠` and, as you will see with sets,
-for `∈`. Several variables can share a quantifier: `∀ a b, …`.
+The same shorthand works with `≤`, `<`, `≠` and `∈`. A `Finset ℕ` is a finite
+set of numbers such as `{1, 3, 5}`; `x ∈ s` says that `x` belongs to `s`.
+`∀ x ∈ s, P x` is true for the empty set.
 
 ```lean
-def EventuallyBig (u : ℕ → ℕ) : Prop := ∃ N, ∀ n ≥ N, 10 ≤ u n
+def AllBig (s : Finset ℕ) : Prop := ∀ x ∈ s, 10 ≤ x
 ```
 
 ## Your task
 
-`EventuallyBig` is done. Define `HasPositiveRoot f` and `EventuallyZero u`.
+`AllBig` is done. Define `HasPositiveRoot f`, `EventuallyConstant u`,
+`PositiveBelow u k` and `HasEvenMember s`.
 -/
 namespace L20
 
--- from some index on, every term is at least 10 (already done)
-def EventuallyBig (u : ℕ → ℕ) : Prop := ∃ N, ∀ n ≥ N, 10 ≤ u n
+-- every member of s is at least 10 (already done)
+def AllBig (s : Finset ℕ) : Prop := ∀ x ∈ s, 10 ≤ x
 
 -- f is zero at some n other than 0
 def HasPositiveRoot (f : ℕ → ℕ) : Prop := sorry
 
--- from some index on, every term is 0
-def EventuallyZero (u : ℕ → ℕ) : Prop := sorry
+-- from some index on, u stays at one fixed value
+def EventuallyConstant (u : ℕ → ℕ) : Prop := sorry
+
+-- every term of u with index below k is positive
+def PositiveBelow (u : ℕ → ℕ) (k : ℕ) : Prop := sorry
+
+-- some member of s is even
+def HasEvenMember (s : Finset ℕ) : Prop := sorry
 
 end L20

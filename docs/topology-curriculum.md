@@ -1,6 +1,6 @@
 # Topology world: curriculum and exercise contract
 
-This is the content contract for T1–T15. It follows the attached implementation plan and
+This is the content contract for the topology levels (T1, T4–T10, T12–T15; the gaps are levels merged into others). It follows the attached implementation plan and
 records the precise success conditions used by the implementation. Early levels use a small
 pedagogical layer; Mathlib's topology API is introduced explicitly after the underlying ideas.
 None of these exercises treats an inconclusive automated check as a refutation.
@@ -30,57 +30,26 @@ kept in specialised finite tests; general claims use Lean theorems.
 
 ## Dependency order
 
-Sets and families (T1–T2) precede relations (T3) and the topology structure (T4). Standard
+Sets and families (T1) precede the topology structure (T4). Standard
 examples (T5) feed every later level. Closure and bases (T6–T7) precede continuity (T8), and
-continuity precedes homeomorphisms, subspaces and products (T9–T11). Those constructions feed
+continuity precedes homeomorphisms, subspaces and products (T9–T10). Those constructions feed
 compactness, connectedness and separation (T12–T14). Neighbourhoods, filters and convergence
 (T15) come last; mathematical filters are not used earlier.
 
-## T1 — Sets and operations
+## T1 — Sets and families
 
-**Objective:** use membership, set operations and inverse images without confusing element
-and subset statements.
+**Objective:** use membership, set operations, inverse images and families of sets (unions and
+intersections of subfamilies, the empty family) without confusing element and subset statements.
 
-1. **Construct — disjointness:** define `MyDisjoint s t`; success checks `s` against `sᶜ`, `∅` against
-   every set, `{0, 1}` and `{2, 3}` (disjoint) and `{0, 1}` and `{1}` (not disjoint).
-2. **Construct — cover:** define `IsCover s C`, every point of `s` lies in some member of `C`; success
+1. **Construct — cover:** define `IsCover s C`, every point of `s` lies in some member of `C`; success
    checks `{0, 1}` by `{{0}, {1}}`, the failing `{0, 1, 2}` by `{{0, 1}, {1}}`, members sticking out
    of `s`, and the empty set covered by any family.
-3. **Connect — inverse images:** define `PreimagesPreserveOperations f` (unions and intersections);
-   success proves both equalities for all sets and checks `n / 2` on `ℕ`.
-4. **Refute — direct images:** supply `counterexampleMap : Bool → Bool` and sets `counterexampleS`,
-   `counterexampleT` with `f '' (s ∩ t) ≠ f '' s ∩ f '' t`; success checks the inequality.
-
-## T2 — Families of sets
-
-**Objective:** distinguish indexed/arbitrary unions from finite intersections and subcovers.
-
-1. **Construct — unions:** define `ClosedUnderUnions C` over every subfamily `D ⊆ C`; success checks
-   `⋃₀ D ∈ C`, that the empty family is not closed (`∅` is missing) and that `{∅, univ}` is closed.
-2. **Construct — arbitrary intersections:** define `ClosedUnderIntersections C`; success checks
-   `⋂₀ D ∈ C`, the empty family not closed (`univ` is missing) and `{univ}` closed.
-3. **Construct — binary intersections:** define `ClosedUnderBinaryIntersections C` (pairs only); success
-   checks the pair statement, the empty family closed and `{∅, univ}` closed.
-4. **Refute — unions versus intersections:** give `interOnly` and `unionOnly` as
-   `List (Finset (Fin 3))`, both containing `∅` and `Finset.univ`; the shared finite checker
-   (`badIntersection`, `badUnion`) verifies that `interOnly` is closed under intersections but not
-   unions, and `unionOnly` the other way round.
-
-## T3 — Relations and partitions
-
-**Objective:** connect equivalence axioms, classes, partitions and fibres.
-
-1. **Construct — relation axioms:** define `MyReflexive`, `MySymmetric`, `MyTransitive`; success tests
-   each on a relation having it and one lacking it (`≤`, `≠`, and "at most 1 apart" on `Fin 4`,
-   which is not transitive).
-2. **Construct — equivalence relation:** fill the three fields of `MyEquivalence`; success accepts
-   equality and having the same remainder mod 3 (`#expect_model`).
-3. **Construct — equivalence class:** define `EquivClass R x`, the elements related to `x`, in the right
-   direction; success checks membership in general and on `≤` and congruence mod 3.
-4. **Connect — partition to relation:** define `SameBlock P x y`, some block contains both; success
-   checks `{{0, 1}, {2}}` on `Fin 3` (0 and 1 related, 1 and 2 not, 2 with itself).
-
-The worked example `SameFiber` (fibres of `f`) is given in the level text and is not tested.
+2. **Construct — closed under unions:** define `ClosedUnderUnions C` over every subfamily `D ⊆ C`;
+   success checks `⋃₀ D ∈ C`, that the empty family is not closed (`∅` is missing) and that
+   `{∅, univ}` is closed.
+3. **Construct — binary intersections:** define `ClosedUnderBinaryIntersections C` (pairs only).
+4. **Refute — direct images:** supply `counterexampleMap : Bool → Bool` with
+   `f '' (s ∩ t) ≠ f '' s ∩ f '' t` for `{true}` and `{false}`; success checks the inequality.
 
 ## T4 — The definition of a topology
 
@@ -146,28 +115,18 @@ cofinite topologies from the shared `LeanCraftGame.Topology` recipes.
 2. **Refute — a continuous bijection is not a homeomorphism:** two topologies on `Bool`, a continuous
    `badMap` and an inverse `badInv` that is not continuous.
 
-## T10 — Subspace topology
+## T10 — Subspace and product
 
-**Objective:** construct the induced topology and understand relative openness.
+**Objective:** construct the induced and product topologies; relative openness; finite versus
+infinite restriction in arbitrary products.
 
 1. **Construct — relative openness:** `SubspaceOpen τ A s` means `s = A ∩ U` for an open `U`; checked in
    the particular-point topology on `Fin 3`.
 2. **Construct — induced topology:** `subspaceTopology` equals `TopologicalSpace.induced Subtype.val`
    (the inclusion must be continuous: a `check`).
-3. **Refute — open in A, not in X:** a subset `subsetA` and `openInA ⊆ subsetA` open in the subspace
-   but not in `threePoints`.
-
-## T11 — Product topology
-
-**Objective:** the product topology, and finite versus infinite restriction in arbitrary products.
-
-1. **Construct — product topology:** `induced fst ⊓ induced snd`; checks: both projections and
-   open rectangles are continuous/open.
-2. **Construct — cylinder:** restrict one coordinate (`f i ∈ U`); concrete membership tests.
-3. **Construct — finite box:** `∀ i ∈ S, f i ∈ U i` for `S : Finset ι`; coordinates outside `S`
-   are free, `S = ∅` restricts nothing, each coordinate has its own set.
-4. **Classify — box:** `∀ i, f i ∈ U i`; it lies in every finite box, but a function that is
-   `true` only up to coordinate 100 is not in the box.
+3. **Construct — product topology:** `induced fst ⊓ induced snd`; both projections are continuous.
+4. **Construct — finite box:** `FiniteBox S U`, `∀ i ∈ S, f i ∈ U i` for `S : Finset ι`; coordinates
+   outside `S` are free and `S = ∅` restricts nothing.
 
 ## T12 — Compactness
 
@@ -221,7 +180,7 @@ positive, negative and nearby-property check: Sierpiński (T0 not T1, connected 
 infinite cofinite (T1 not Hausdorff, compact not Hausdorff), and discrete-to-indiscrete identity
 (continuous bijection not homeomorphism).
 
-The first end-to-end vertical slice is fixed as T2 family construction, T4 topology structure,
+The first end-to-end vertical slice is fixed as T1 family construction, T4 topology structure,
 T5 Sierpiński, T8 continuity and T9 continuous bijection. It must share the standard format,
 include finite-model and genuine Lean checks, and include an explicit counterexample before
 the remaining content is considered complete.

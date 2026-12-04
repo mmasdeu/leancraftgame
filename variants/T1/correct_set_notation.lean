@@ -1,15 +1,10 @@
-def MyDisjoint {α : Type*} (s t : Set α) : Prop :=
-  s ∩ t = ∅
-
 def IsCover {α : Type*} (s : Set α) (C : Set (Set α)) : Prop :=
-  s ⊆ ⋃₀ C
+  ∀ x ∈ s, x ∈ ⋃₀ C
 
-def PreimagesPreserveOperations {α β : Type*} (f : α → β) : Prop :=
-  (∀ s t : Set β, f ⁻¹' (s ∪ t) = (f ⁻¹' s) ∪ (f ⁻¹' t)) ∧
-  (∀ s t : Set β, f ⁻¹' (s ∩ t) = (f ⁻¹' s) ∩ (f ⁻¹' t))
+def ClosedUnderUnions {α : Type*} (C : Set (Set α)) : Prop :=
+  ∀ D, D ⊆ C → ⋃₀ D ∈ C
 
-def counterexampleMap : Bool → Bool := fun _ => true
+def ClosedUnderBinaryIntersections {α : Type*} (C : Set (Set α)) : Prop :=
+  ∀ s ∈ C, ∀ t ∈ C, s ∩ t ∈ C
 
-def counterexampleS : Set Bool := {true}
-
-def counterexampleT : Set Bool := {false}
+def counterexampleMap : Bool → Bool := fun b => false

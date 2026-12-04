@@ -7,6 +7,7 @@ open L13
 #no_sorry average
 #no_sorry IsReciprocal
 #no_sorry HasSlope
+#no_sorry ratio
 #level_start "Division by zero"
 
 -- the worked example
@@ -37,5 +38,11 @@ open L13
   HasSlope 1 0 1 5 0
 #expect_false "HasSlope 1 2 1 2 0 is false (one point does not determine a line)" unfolding HasSlope :
   HasSlope 1 2 1 2 0
+#expect_true "ratio 1 2 = 1 / 2 (not rounded down)" unfolding ratio :
+  ratio 1 2 = 1 / 2
+#expect_true "ratio 7 2 = 7 / 2 (not rounded down)" unfolding ratio :
+  ratio 7 2 = 7 / 2
+#expect_true "ratio 5 0 = 0 (division by zero)" unfolding ratio :
+  ratio 5 0 = 0
 
 #level_report

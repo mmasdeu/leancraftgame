@@ -201,7 +201,7 @@ LEANCRAFT_DEPS=dist/deps.json LEANCRAFT_PACK_FILE=$(ls dist/mathlib-*.tar.xz) py
 
 ## Adding or changing a level
 
-The Welcome page that first-time visitors see is `LeanCraftGame/Intro.md` (the same Markdown
+The introduction at the top of Home, which first-time visitors see, is `LeanCraftGame/Intro.md` (the same Markdown
 subset as the lesson texts); edit it like any level. A level is a directory
 `LeanCraftGame/L<n>/` with three files:
 

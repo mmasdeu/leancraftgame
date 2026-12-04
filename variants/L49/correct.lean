@@ -4,7 +4,8 @@ structure Interval where
   hi : Nat
   h : lo ≤ hi
 
--- a number `val` with an axiom saying that it is positive
-structure PosNat where
-  val : Nat
-  pos : 0 < val
+-- a relation `lt` with the axioms `irrefl` and `trans`
+structure StrictOrder' (α : Type) where
+  lt : α → α → Prop
+  irrefl : ∀ a, ¬ lt a a
+  trans : ∀ a b c, lt a b → lt b c → lt a c

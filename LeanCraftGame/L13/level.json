@@ -12,8 +12,8 @@
       "statement": "IsReciprocal 0 0"
     },
     {
-      "test": "HasSlope 1 2 1 2 0 is false (one point does not determine a line)",
-      "statement": "HasSlope 1 2 1 2 0"
+      "test": "ratio 7 2 = 7 / 2 (not rounded down)",
+      "statement": "ratio 7 2 = 7 / 2"
     }
   ],
   "checks": [
@@ -28,6 +28,10 @@
     {
       "lean": "example : ℚ → ℚ → ℚ → ℚ → ℚ → Prop := L13.HasSlope",
       "message": "Keep `HasSlope` with five rational inputs."
+    },
+    {
+      "lean": "example : ℕ → ℕ → ℚ := L13.ratio",
+      "message": "Keep `ratio : ℕ → ℕ → ℚ`."
     }
   ],
   "hints": [
@@ -67,6 +71,17 @@
         "What happens to your definition when `x₁ = x₂`?"
       ],
       "hint": "`x₁ ≠ x₂ ∧ m * (x₂ - x₁) = y₂ - y₁`."
+    },
+    {
+      "match": "ratio 5 0",
+      "hint": "`(a : ℚ) / b` already gives 0 when `b = 0`. Nothing else to do."
+    },
+    {
+      "match": "ratio",
+      "steps": [
+        "What is `7 / 2` in `ℕ`? Where is your cast: before or after the division?"
+      ],
+      "hint": "Cast each number first: `(a : ℚ) / b`."
     },
     {
       "match": "",

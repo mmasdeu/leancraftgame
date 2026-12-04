@@ -1,19 +1,19 @@
 {
   "world": "Statements World",
-  "title": "And",
+  "title": "And, or, not",
   "skill": "syntax",
   "predict": [
     {
-      "test": "InRange 10 20 10 is true",
-      "statement": "InRange 10 20 10"
+      "test": "CommonDivisor 12 18 1 is true",
+      "statement": "CommonDivisor 12 18 1"
     },
     {
-      "test": "CommonDivisor 12 18 4 is false",
-      "statement": "CommonDivisor 12 18 4"
+      "test": "Outside 10 20 20 is false (the ends are not outside)",
+      "statement": "Outside 10 20 20"
     },
     {
-      "test": "EvenInRange 1 10 12 is false",
-      "statement": "EvenInRange 1 10 12"
+      "test": "ExactlyOneEven 3 6 5 is true",
+      "statement": "ExactlyOneEven 3 6 5"
     }
   ],
   "checks": [
@@ -22,8 +22,16 @@
       "message": "Keep `CommonDivisor : Nat → Nat → Nat → Prop`."
     },
     {
-      "lean": "example : Nat → Nat → Nat → Prop := L8.EvenInRange",
-      "message": "Keep `EvenInRange : Nat → Nat → Nat → Prop`."
+      "lean": "example : Nat → Nat → Nat → Prop := L8.Outside",
+      "message": "Keep `Outside : Nat → Nat → Nat → Prop`."
+    },
+    {
+      "lean": "example : Nat → Prop := L8.NotTiny",
+      "message": "Keep `NotTiny : Nat → Prop`."
+    },
+    {
+      "lean": "example : Nat → Nat → Nat → Prop := L8.ExactlyOneEven",
+      "message": "Keep `ExactlyOneEven : Nat → Nat → Nat → Prop`."
     }
   ],
   "hints": [
@@ -36,10 +44,6 @@
       "hint": "9 divides 18 but not 12. You need *both* conditions: join them with `∧`."
     },
     {
-      "match": "CommonDivisor 12 18 5",
-      "hint": "5 divides neither number. Check each condition: `a % d = 0` and `b % d = 0`."
-    },
-    {
       "match": "CommonDivisor",
       "steps": [
         "Two conditions must hold at once: `d` divides `a`, and `d` divides `b`. Which connective says that? How do you say \"`d` divides `a`\"?"
@@ -47,23 +51,48 @@
       "hint": "`a % d = 0 ∧ b % d = 0`."
     },
     {
-      "match": "EvenInRange 1 10 5",
-      "hint": "5 is in range but odd. You need *both* conditions: join them with `∧`."
+      "match": "are not outside",
+      "hint": "10 and 20 themselves are not outside: use `<`, not `≤`."
     },
     {
-      "match": "EvenInRange 1 10 12",
-      "hint": "12 is even but out of range. You need *both* conditions: join them with `∧`."
+      "match": "Outside 10 20 15",
+      "hint": "15 is inside. Check that you used `∨` and not `∧`, and that you compare with the right ends."
     },
     {
-      "match": "EvenInRange",
+      "match": "Outside",
       "steps": [
-        "Two conditions must hold at once. Which connective says that?"
+        "Outside means: below `lo`, *or* above `hi`. Which connective is that? Or: is it the opposite of something already defined above?"
       ],
-      "hint": "`n % 2 = 0 ∧ InRange lo hi n`."
+      "hint": "`n < lo ∨ hi < n`, or `¬ InRange lo hi n`."
+    },
+    {
+      "match": "NotTiny",
+      "steps": [
+        "Is `n ≠ 0 ∨ n ≠ 1` ever false? Try `n = 0` and `n = 1`. Remember that `¬` binds tighter than `∨`."
+      ],
+      "hint": "`¬ (n = 0 ∨ n = 1)`, or `n ≠ 0 ∧ n ≠ 1`. Careful with the parentheses and with `∧` versus `∨`."
+    },
+    {
+      "match": "two even",
+      "steps": [
+        "Is your definition \"at least one is even\"? How many even numbers are allowed?"
+      ],
+      "hint": "Exactly one: list the three ways (a alone, b alone, c alone) and join them with `∨`."
+    },
+    {
+      "match": "all even",
+      "hint": "If you only say \"one of them is even\", you accept 2 4 6. Say also that the other two are odd (`% 2 ≠ 0`)."
+    },
+    {
+      "match": "ExactlyOneEven",
+      "steps": [
+        "Case by case: a is even and b, c are odd; or b is even and a, c are odd; or ..."
+      ],
+      "hint": "`(a % 2 = 0 ∧ b % 2 ≠ 0 ∧ c % 2 ≠ 0) ∨ (a % 2 ≠ 0 ∧ b % 2 = 0 ∧ c % 2 ≠ 0) ∨ (a % 2 ≠ 0 ∧ b % 2 ≠ 0 ∧ c % 2 = 0)`."
     },
     {
       "match": "",
-      "hint": "Check the examples in the comment above the predicate."
+      "hint": "Check the examples in the comment above the predicate, and add parentheses around every `∧` group."
     }
   ]
 }

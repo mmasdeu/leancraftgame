@@ -1,7 +1,0 @@
-def subMod (n a b : ℕ) : ℕ := (((a : ℤ) - b) % n).toNat
-
-def signum (x : ℤ) : ℤ := if x < 0 then -1 else if x = 0 then 0 else 1
-
-def ratio (a b : ℕ) : ℚ := (a : ℚ) / b
-
-def percent (a b : ℕ) : ℕ := (200 * a + b - 1) / (2 * b)

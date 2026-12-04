@@ -17,6 +17,16 @@ def both : Nat → Nat → Nat       -- both 0 k is 1, both 2 5 is 11
 * A recursive call may be on **any** smaller input, and a function may call
   itself several times. `if … then … else …` can be used inside a case.
 
+## Predict, then run
+
+In levels like this one, the report first asks you a few questions: should
+*this* statement be true or false? Answer from the lesson, then lock in your
+answers; they cannot be changed. Knowing what a definition *should* say before
+you see what yours does is the habit this game trains. Some tests take several
+seconds, because the referee really is searching for proofs; **Stop** cancels a run.
+A cleared level earns up to three stars: for clearing it, for doing it without a
+hint, and for predicting every statement right.
+
 ## Your task
 
 * `stairs n`: in how many ways can you climb `n` steps, taking 1 or 2 steps
