@@ -10,7 +10,7 @@ It contains the game's web page (web/static), plus
 
     config.js           turns the online mode on
     data/levels.json    every level: text, template, hints and the hidden tests
-    data/intro.md       the Welcome page
+    data/intro.md       the Home page
     data/prelude.lean   the referee as one self-contained piece of Lean, pasted into every
                         submission (the live editor cannot import LeanCraftGame.Referee)
 """
@@ -27,7 +27,7 @@ import server  # noqa: E402  (its level loading is reused as it is)
 
 INITIALIZE = re.compile(r"^initialize (\w+) : (.+?) ← (.+)$", re.M)
 
-# What the Welcome page says about saving and privacy, locally and online.
+# What the Home page says about saving and privacy, locally and online.
 LOCAL_NOTE = re.compile(r"Your code never leaves your computer,.*?which you send yourself\.", re.S)
 # Checking code online is paused: the online version does not contact the Lean Playground.
 LIVE_PAUSED = True
@@ -89,7 +89,7 @@ def main():
     shutil.copytree(ROOT / "web" / "static", out)
     (out / "data").mkdir()
     # `livePaused`: the online version does not contact the Lean Playground at all (live.js
-    # refuses to run, and the Welcome page says why). Set LIVE_PAUSED to False to re-enable it.
+    # refuses to run, and the Home page says why). Set LIVE_PAUSED to False to re-enable it.
     (out / "config.js").write_text(
         'window.LEANCRAFT = { online: true, goatcounter: "mmasdeu"'
         + (', livePaused: true' if LIVE_PAUSED else '') + ' };\n', encoding="utf-8")

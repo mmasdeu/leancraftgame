@@ -339,7 +339,7 @@ const STATIC_API = Boolean(window.LEANCRAFT?.staticApi);   // static files plus 
 const HOSTED = Boolean(window.LEANCRAFT?.hosted);   // a public server checks the code (deploy/): like online, for counting
 
 /* Anonymous usage counts: which levels are run and cleared, in the online and in the local version.
-   Nothing but the level number is sent, never the code. The player can switch it off on the Welcome
+   Nothing but the level number is sent, never the code. The player can switch it off on the Home
    page (stored as "analytics", on by default). See https://www.goatcounter.com/ */
 const GOATCOUNTER = window.LEANCRAFT?.goatcounter;
 const countingOn = () => Boolean(GOATCOUNTER) && store.get("analytics", true);
@@ -396,16 +396,15 @@ async function loadLevels() {
   await loadWorlds();
   labelLevels();
   migrateProgress();
-  // the Welcome page for a first visit; otherwise where the player was (a link wins)
-  const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "intro");
-  if (want === "intro") return openIntro();
-  if (want === "home") return openHome();
+  // Home for a first visit; otherwise where the player was (a link wins)
+  const want = new URLSearchParams(location.search).get("level") ?? store.get("level", "home");
+  if (want === "home" || want === "intro") return openHome();
   const id = /^\d+$/.test(want) ? Number(want) : want;
   await openLevel(levels.some((l) => l.id === id) ? id : levels[0].id);
 }
 
 /* The level menu shows the levels of the world being played; other worlds are reached through
-   Home (the map of worlds). On the Welcome page and on Home there are no levels in the menu. */
+   Home (the map of worlds and the introduction). On Home there are no levels in the menu. */
 /* The number shown for a level is its position (levels that were merged or removed leave gaps in the ids,
    never in what the player sees): 1, 2, 3 … for the numbered levels, and T1, T2 … for a prefixed series. */
 const levelLabel = (l) => l.label ?? String(l.id);
@@ -422,9 +421,7 @@ function renderTabs() {
   const cleared = store.get("cleared", []);
   const atHome = document.body.classList.contains("home-mode");
   let html = `<button class="level-tab home${atHome ? " active" : ""}" data-id="home"
-    title="The map of worlds"><span class="ttl">⌂ Home</span></button>
-    <button class="level-tab welcome${level || atHome ? "" : " active"}" data-id="intro"
-    title="What Lean is, and how this game works"><span class="ttl">Welcome</span></button>`;
+    title="The map of worlds"><span class="ttl">⌂ Home</span></button>`;
   if (level) {
     const inWorld = levels.filter((l) => l.world === level.world);
     const done = inWorld.filter((l) => cleared.includes(l.id)).length;
@@ -437,7 +434,7 @@ function renderTabs() {
   }
   $("levels").innerHTML = html;
   for (const b of $("levels").querySelectorAll("button")) {
-    b.onclick = () => (b.dataset.id === "intro" ? openIntro() : b.dataset.id === "home" ? openHome(level ? level.world : null)
+    b.onclick = () => (b.dataset.id === "home" ? openHome(level ? level.world : null)
       : openLevel(/^\d+$/.test(b.dataset.id) ? Number(b.dataset.id) : b.dataset.id));
   }
 }
@@ -629,12 +626,18 @@ function curve(pts) {
 }
 
 let homeSelected = null;
+let introText = null;
 async function openHome(select = null) {
   stopRun();
+  if (introText === null) {
+    try {
+      introText = ONLINE ? await (await fetch("data/intro.md")).text() : (await (await fetch(apiUrl("intro"))).json()).markdown;
+    } catch { introText = ""; }
+  }
   level = null;
   store.set("level", "home");
   history.replaceState(null, "", "?level=home");
-  document.title = "Lean Craft Game · Home";
+  document.title = "Lean Craft Game";
   document.body.classList.add("intro-mode", "home-mode");
   const open = worlds.filter((w) => !isLocked(w.name) && !worldDone(w.name));
   homeSelected = select ?? (homeSelected && worlds.some((w) => w.name === homeSelected) ? homeSelected
@@ -663,9 +666,10 @@ function renderHome() {
       <span class="nbar"><span style="width:${(100 * done) / ls.length}%"></span></span>
       <span class="ncount">${done}/${ls.length} levels</span></button>`;
   }).join("");
-  $("intro").innerHTML = `<h1>Home</h1>
-    <p>The worlds of the game and what each one needs. A world opens when the worlds that lead to it are
-    complete; inside a world, play the levels in any order. Click a world to see its levels.</p>
+  $("intro").innerHTML = `${markdown(introText)}
+    <h2>The worlds</h2>
+    <p>A world opens when the worlds that lead to it are complete; inside a world, play the levels in any order.
+    Click a world to see its levels.</p>
     <div class="mapwrap"><div class="map" style="width:${width}px;height:${height}px">
       <svg width="${width}" height="${height}" aria-hidden="true"><defs>
         <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
@@ -673,7 +677,10 @@ function renderHome() {
     <p class="map-key muted"><span class="k open"></span> open <span class="k done"></span> complete
       <span class="k locked"></span> locked (finish the worlds that lead to it)
       · <label><input type="checkbox" id="unlock-all"${store.get("unlockAll", false) ? " checked" : ""}> Unlock every world</label></p>
-    <div id="world-panel"></div>`;
+    <div id="world-panel"></div>${GOATCOUNTER ? `<p class="counting"><label>
+      <input type="checkbox" id="analytics"${countingOn() ? " checked" : ""}>
+      Share anonymous usage counts (which levels are run and cleared; never your code)</label></p>` : ""}`;
+  if (GOATCOUNTER) $("analytics").onchange = (ev) => { store.set("analytics", ev.target.checked); loadCounter(); };
   for (const b of $("intro").querySelectorAll(".node")) b.onclick = () => { homeSelected = b.dataset.world; renderHome(); };
   $("unlock-all").onchange = (ev) => { store.set("unlockAll", ev.target.checked); renderTabs(); renderHome(); };
   renderWorldPanel();
@@ -702,32 +709,6 @@ function renderWorldPanel() {
   };
   for (const b of $("world-panel").querySelectorAll(".chip")) b.onclick = () => { homeSelected = b.dataset.goto; renderHome(); };
   if ($("continue")) $("continue").onclick = () => openLevel(next.id);
-}
-
-/* The Welcome page: the introduction replaces the editor and the report. */
-async function openIntro() {
-  stopRun();
-  const text = ONLINE ? await (await fetch("data/intro.md")).text()
-    : (await (await fetch(apiUrl("intro"))).json()).markdown;
-  level = null;
-  store.set("level", "intro");
-  history.replaceState(null, "", "?level=intro");
-  document.title = "Lean Craft Game · Welcome";
-  document.body.classList.add("intro-mode");
-  document.body.classList.remove("home-mode");
-  renderTabs();
-  $("intro").innerHTML = markdown(text) + `<p class="start"><button class="primary" id="start">
-    Start with level 1: ${esc(levels[0].title)} →</button>
-    <button id="to-map">Or open the map of worlds</button></p>`;
-  $("start").onclick = () => openLevel(levels[0].id);
-  $("to-map").onclick = () => openHome();
-  if (GOATCOUNTER) {
-    $("start").parentElement.insertAdjacentHTML("beforebegin", `<p class="counting"><label>
-      <input type="checkbox" id="analytics"${countingOn() ? " checked" : ""}>
-      Share anonymous usage counts (which levels are run and cleared; never your code)</label></p>`);
-    $("analytics").onchange = (ev) => { store.set("analytics", ev.target.checked); loadCounter(); };
-  }
-  window.scrollTo(0, 0);
 }
 
 async function openLevel(id) {
@@ -1248,7 +1229,7 @@ function buildSymbols() {
     </button>`).join("");
   for (const b of $("symtable").querySelectorAll("button")) {
     b.onclick = () => {
-      if (!level) return;                       // the Welcome page has no editor
+      if (!level) return;                       // Home has no editor
       const sym = SYMBOLS[Number(b.dataset.i)][0].split(" ")[0];
       replaceRange(src, src.selectionStart, src.selectionEnd, sym);
       diagnostics = [];
@@ -1279,7 +1260,7 @@ $("run").onclick = () => runTests();
    file is cut and the whole of it is copied to the clipboard for pasting instead. */
 function reportProblem() {
   const lines = ["**What went wrong?**", "", "<!-- Describe the problem here. -->", "", "---",
-    `Level: ${level ? `${levelLabel(level)} · ${level.title}` : "Welcome page"}`,
+    `Level: ${level ? `${levelLabel(level)} · ${level.title}` : "Home"}`,
     `Browser: ${navigator.userAgent}`];
   if (level) {
     const failing = tests.filter((t) => view(t) === "fail").map((t) => `- ✗ ${t.name}`);

@@ -66,7 +66,7 @@ LEAN_SLOTS = None   # at most this many Lean processes at once, over all players
 MAX_CODE = 100_000  # characters of player code accepted per run, hosted mode
 UTF8 = {"encoding": "utf-8", "errors": "replace"}
 
-# What the Welcome page says when the code goes to the hosting server (see Intro.md)
+# What the Home page says when the code goes to the hosting server (see Intro.md)
 LOCAL_NOTE = re.compile(r"Your code never leaves your computer,.*?which you send yourself\.", re.S)
 HOSTED_NOTE = ("When you run the tests, your code is sent to this website's server, which checks it with Lean: "
                "do not put anything private in it. It is not stored. "

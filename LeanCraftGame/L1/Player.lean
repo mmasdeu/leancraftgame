@@ -38,9 +38,20 @@ On natural numbers, division drops the remainder (`7 / 2` is `3`, and
 ## How to play
 
 Replace every `sorry` with a value; the tests only run once no `sorry` is
-left. A line starting with `--` is a comment. Press **Run tests** (or
-`Ctrl`+`Enter`): ✓ is a passed test, ✗ a failed one, and a **Hint** appears
-under a failed test after a failed run.
+left. A line starting with `--` is a comment. Spelling counts: `Nat` is a
+type, `nat` is nothing at all.
+
+Press **Run tests** (or `Ctrl`+`Enter`). Each test appears in the report as
+✓ (as expected), ✗ (the referee proved the opposite: it shows the input that
+broke your definition) or ? (it could not decide). Most tests are hidden (▢)
+and show up when they fail, so ask yourself which inputs could break your
+definition. A run stops at the first ✗; the ▶ next to a test runs only that
+one. After a failed run, a failing test offers a **Hint**, and each further
+failed run unlocks the next step. The level is cleared when every test passes
+on the same code.
+
+If Lean cannot read your code, the editor marks the line and the message
+appears under it: click it to jump there, and read the *first* error first.
 -/
 namespace L1
 

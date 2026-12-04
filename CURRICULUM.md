@@ -69,13 +69,11 @@ hint, and one for predicting every statement right (or, in a level without
 predictions, for clearing it without a failed run). `python3 check_levels.py --static`
 checks that every `predict` and `public` entry names a test of the level.
 
-Before level 1 comes a **Welcome page** (`LeanCraftGame/Intro.md`, the first tab in the
-browser), which a first-time visitor sees on arrival. It is written for someone who has
-never seen Lean: what Lean is, the difference between a definition and a theorem, why a
-definition can be accepted and still be wrong (the referee exists to catch that), how a
-level works (editor, **Run tests**, ✅ ❌ ❓, hints, `sorry`), five things to know about
-reading Lean, how to type the symbols, and a map of the worlds ahead. Returning players
-resume where they left off.
+The **Home** page (`LeanCraftGame/Intro.md` above the map of worlds) is what a first-time visitor
+sees: two short paragraphs (what the game is, where to start, saving and privacy). How a level works
+is taught where it is first needed: L1 (**Run tests**, ✓ ✗ ?, hidden tests, hints, `sorry`, spelling,
+errors), L3 (typing symbols, `=` is a statement), L5 (predicting, stars, slow tests). Returning
+players resume where they left off.
 
 The number is the position in the browser, and also the name of the directory
 (`LeanCraftGame/L<n>`, `variants/L<n>`); `LEVELS` in `web/server.py` lists the
