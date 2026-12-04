@@ -35,7 +35,7 @@ def IsBig (n : Nat) : Prop := 100 ≤ n
 -- n is even                        (IsEven 10 is true, IsEven 7 is false)
 def IsEven (n : Nat) : Prop := sorry
 
--- n is smaller than 10             (IsSmall 3 is true, IsSmall 10 is false)
+-- n is smaller than 10             (IsSmall 3 is true, IsSmall 17 is false)
 def IsSmall (n : Nat) : Prop := sorry
 
 -- dividing b by a leaves no remainder   (GoesInto 3 12 is true, GoesInto 5 12 is false)
